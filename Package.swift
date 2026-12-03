@@ -211,6 +211,13 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "Grammar Parser Tests",
+            dependencies: [
+                .target(name: "Parser"),
+                .product(name: "Checkpoint", package: "checkpoint"),
+            ]
+        ),
+        .testTarget(
             name: "Always Parser Tests",
             dependencies: [
                 .target(name: "Parser"),
