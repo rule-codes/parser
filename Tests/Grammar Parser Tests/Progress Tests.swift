@@ -15,7 +15,7 @@ extension `Parser.Progress Tests` {
 
             typealias Input = Substring.UTF8View
             typealias Output = Void
-            typealias Failure = Match.Error
+            typealias Failure = Parser.Match.Error
 
             let calls: Calls
 
@@ -31,7 +31,7 @@ extension `Parser.Progress Tests` {
 
             typealias Input = Substring.UTF8View
             typealias Output = Int
-            typealias Failure = Match.Error
+            typealias Failure = Parser.Match.Error
 
             let nullable: Bool
 
@@ -49,7 +49,7 @@ extension `Parser.Progress Tests` {
 
             typealias Input = Substring.UTF8View
             typealias Output = Void
-            typealias Failure = Match.Error
+            typealias Failure = Parser.Match.Error
 
             func parse(_ input: inout Input) throws(Failure) {
                 guard input.first == UInt8(ascii: "+") else { throw .predicateFailed(description: "+") }
@@ -95,10 +95,10 @@ extension `Parser.Progress Tests` {
         static func climbing(
             atom: Digit,
             calls: Calls,
-            associativity: Expression.Associativity,
+            associativity: Parser.Expression.Associativity,
             prefix: Bool = false
-        ) -> Expression.Climbing<Digit, Budgeted> {
-            Expression.Climbing(
+        ) -> Parser.Expression.Climbing<Digit, Budgeted> {
+            Parser.Expression.Climbing(
                 atom: atom,
                 operators: [
                     .init(parser: Budgeted(calls: calls), precedence: 1, associativity: associativity) { a, b in a - b }
@@ -107,9 +107,9 @@ extension `Parser.Progress Tests` {
             )
         }
 
-        @Test(arguments: [Expression.Associativity.left, .right, .none])
+        @Test(arguments: [Parser.Expression.Associativity.left, .right, .none])
         func `expression stops when an empty operator and a nullable atom consume nothing`(
-            _ associativity: Expression.Associativity
+            _ associativity: Parser.Expression.Associativity
         ) throws {
             let calls = Calls()
             var input = "7"[...].utf8
@@ -131,9 +131,9 @@ extension `Parser.Progress Tests` {
         func `an empty prefix operator is skipped instead of recursing`() throws {
             let calls = Calls()
             var input = "7"[...].utf8
-            let result = try Expression.Climbing(
+            let result = try Parser.Expression.Climbing(
                 atom: Digit(nullable: false),
-                operators: [Expression.Operator<Int, Budgeted>](),
+                operators: [Parser.Expression.Operator<Int, Budgeted>](),
                 prefix: [.init(parser: Budgeted(calls: calls)) { -$0 }]
             ).parse(&input)
             #expect(result == 7)

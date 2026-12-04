@@ -82,14 +82,14 @@
             @Test(arguments: [false, true])
             func `a copyable upstream makes the wrapper copyable even when downstream owners are linear`(_ fluent: Bool) throws {
                 let lifetime = Lifetime()
-                let upstream = Parser<Int, Int, Never> { input in
+                let upstream = Parser.Witness<Int, Int, Never> { input in
                     input += 1
                     return input
                 }
                 let transform = { (number: consuming Int) in
                     Downstream(seed: Seed(number: number, lifetime: lifetime), fails: false, lifetime: lifetime)
                 }
-                let parser: FlatMap::FlatMap<Parser<Int, Int, Never>.Output, Downstream>.Parser<Parser<Int, Int, Never>>
+                let parser: FlatMap::FlatMap<Parser.Witness<Int, Int, Never>.Output, Downstream>.Parser<Parser.Witness<Int, Int, Never>>
                 parser =
                     if fluent {
                         upstream.flatMap(transform)
@@ -115,7 +115,7 @@
         failing: Stage? = nil,
         lifetime: Lifetime
     ) -> FlatMap::FlatMap<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>.Output, Downstream>.Parser<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>> {
-        let upstream = Upstream(fails: failing == .upstream, lifetime: lifetime).mapFailure { error -> Remapped in
+        let upstream = Upstream(fails: failing == .upstream, lifetime: lifetime).mapError { error -> Remapped in
             lifetime.errorMaps += 1
             return .upstream(error)
         }

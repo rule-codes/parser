@@ -128,7 +128,7 @@
     extension `Lazy.Parser Tests`.`Lazy Parser Tests` {
         @Test func `a lazy factory creates and destroys a fresh noncopyable parser per call`() {
             let lifetime = Lifetime()
-            let parser = Parser { DeferredOwner(lifetime: lifetime) }
+            let parser = Parser.Witness { DeferredOwner(lifetime: lifetime) }
             var input: Substring = "abc"
             #expect(lifetime.built == 0)
             #expect(parser.parse(&input) == 3)
@@ -150,7 +150,7 @@
                 if attempts == 1 { throw .unavailable }
                 return Literal("a")
             }
-            let parser = Parser { lazy }
+            let parser = Parser.Witness { lazy }
             var input: Substring = "ab"
             #expect(throws: Either<FactoryError, LiteralError>.left(.unavailable)) {
                 try parser.parse(&input)

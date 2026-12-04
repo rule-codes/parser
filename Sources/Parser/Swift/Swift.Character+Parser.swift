@@ -1,5 +1,3 @@
-public import Parser_Core
-
 extension Swift::Character {
 
     public struct Parser: Parser::Parsing {
@@ -30,7 +28,7 @@ extension Swift::Character.Parser {
     }
 }
 
-extension Parser::Builder where Input == Substring {
+extension Parser::Parser.Builder where Input == Substring {
     @inlinable
     public static func buildExpression(_ literal: Swift::Character) -> Swift::Character.Parser {
         .init(literal)

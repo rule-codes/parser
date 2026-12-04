@@ -6,24 +6,31 @@ private struct UserRecordsExample {
 }
 
 extension UserRecordsExample {
-    static func main() throws {
+    static func main() {
         let paths = Array(CommandLine.arguments.dropFirst())
-        let samples: [(String, String)]
-        if paths.isEmpty {
-            samples = try ["complete", "rejected", "invalid-age"].map { name in
-                let url = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-                    .appendingPathComponent("Samples/\(name).txt")
-                return (name, try String(contentsOf: url, encoding: .utf8))
+        var samples: [(String, String)] = []
+        do {
+            if paths.isEmpty {
+                let directory = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+                for name in ["complete", "rejected", "invalid-age"] {
+                    let url = directory.appendingPathComponent("Samples/\(name).txt")
+                    samples.append((name, try String(contentsOf: url, encoding: .utf8)))
+                }
+            } else {
+                for path in paths {
+                    samples.append((path, try String(contentsOfFile: path, encoding: .utf8)))
+                }
             }
-        } else {
-            samples = try paths.map { ($0, try String(contentsOfFile: $0, encoding: .utf8)) }
+        } catch {
+            print("Cannot read the samples.")
+            return
         }
 
         for (name, text) in samples {
             print("\n--- \(name) ---")
             var input = text[...]
             do {
-                let users = try UserRecords().parse(&input)
+                let users = try User.Records().parse(&input)
                 for user in users { print("User(name: \(user.name.debugDescription), age: \(user.age))") }
                 print(input.isEmpty ? "Complete: \(users.count) records" : "Stopped: \(users.count) records; next record rejected")
             } catch {

@@ -1,3 +1,5 @@
 #if IteratorLeaves
-    public enum First {}
+    extension Parser {
+        public enum First {}
+    }
 #endif

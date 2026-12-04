@@ -12,7 +12,7 @@ extension Linear {
 
 func probe() {
     let owner = Linear()
-    let parser = Parser::Parser {
+    let parser = Parser::Parser.Witness {
         consume owner
     }
     var input = 0

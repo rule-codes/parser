@@ -1,4 +1,4 @@
-@_exported public import Parser_Core
+@_exported public import Cardinal
 
 #if Append
     @_exported public import Append
@@ -58,7 +58,6 @@
 
 #if Repetition
     @_exported public import Repetition
-    @_exported public import Cardinal
 #endif
 
 #if Repetition

@@ -54,7 +54,7 @@
 
             @Test
             func `copyable values resolve to the atom's Append`() throws(any Swift::Error) {
-                let node = Builder<Substring>.buildPartialBlock(accumulated: Literal("a"), next: Literal("b"))
+                let node = Parser.Builder<Substring>.buildPartialBlock(accumulated: Literal("a"), next: Literal("b"))
                 requireAppend(node)
                 var input: Substring = "ab"
                 let output = try node.parse(&input)
@@ -64,7 +64,7 @@
 
             @Test
             func `a noncopyable value resolves to Pair.Parser`() throws(any Swift::Error) {
-                let node = Builder<Substring>.buildPartialBlock(accumulated: TokenLiteral("a"), next: Literal("b"))
+                let node = Parser.Builder<Substring>.buildPartialBlock(accumulated: TokenLiteral("a"), next: Literal("b"))
                 requirePair(node)
                 var input: Substring = "ab"
                 let output = try node.parse(&input)

@@ -13,7 +13,7 @@ extension Linear {
 
 func probe() {
     let owner = Linear()
-    let parser = Builder<Int>.buildPartialBlock(accumulated: owner, next: Linear())
+    let parser = Parser.Builder<Int>.buildPartialBlock(accumulated: owner, next: Linear())
     var input = 0
     _ = owner.parse(&input)
     _ = parser.parse(&input)

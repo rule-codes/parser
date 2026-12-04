@@ -1,5 +1,4 @@
 #if Either
-    public import Parser_Core
     public import Either
 
     extension Either

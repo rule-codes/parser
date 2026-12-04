@@ -1,5 +1,4 @@
 #if Search
-    public import Parser_Core
     public import Search
 
     extension Search.Selection where Pattern: Swift::Collection, Pattern.Element: Equatable {
@@ -42,7 +41,7 @@
         }
     }
 
-    extension Parser::Builder where Input: Swift::Collection, Input.SubSequence == Input {
+    extension Parser::Parser.Builder where Input: Swift::Collection, Input.SubSequence == Input {
         public static func buildExpression<D: Swift::Collection>(_ selection: Search<D>.Selection) -> Search<D>.Selection.Parser<Input>
         where D.Element: Equatable, D.Element == Input.Element {
             .init(selection)

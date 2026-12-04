@@ -146,7 +146,7 @@ private struct ScopedBody: Parsing {
 
 extension ScopedBody {
     var body: some Parsing<ScopedInput, Int, ScopedFailure> {
-        Parser<ScopedInput, Int, ScopedFailure> { input throws(ScopedFailure) in
+        Parser.Witness<ScopedInput, Int, ScopedFailure> { input throws(ScopedFailure) in
             guard input.position < input.values.count else { throw .exhausted }
             defer { input.position += 1 }
             return input.values[input.position]

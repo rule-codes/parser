@@ -1,5 +1,4 @@
 #if Pair
-    public import Parser_Core
     public import Either
     public import Pair
 
@@ -22,9 +21,7 @@
 
             public let second: Second
 
-            public let firstFailure: (First.Failure) -> Failure
-
-            public let secondFailure: (Second.Failure) -> Failure
+            public let failure: (first: (First.Failure) -> Failure, second: (Second.Failure) -> Failure)
 
             @inlinable
             public init(
@@ -35,8 +32,7 @@
             ) {
                 self.first = first
                 self.second = second
-                self.firstFailure = firstFailure
-                self.secondFailure = secondFailure
+                self.failure = (first: firstFailure, second: secondFailure)
             }
         }
 
@@ -81,13 +77,13 @@
             do throws(First.Failure) {
                 firstOutput = try first.parse(&input)
             } catch {
-                throw firstFailure(error)
+                throw failure.first(error)
             }
             let secondOutput: Second.Output
             do throws(Second.Failure) {
                 secondOutput = try second.parse(&input)
             } catch {
-                throw secondFailure(error)
+                throw failure.second(error)
             }
             return Output(firstOutput, secondOutput)
         }

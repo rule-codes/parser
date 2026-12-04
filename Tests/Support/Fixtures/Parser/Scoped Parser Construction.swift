@@ -7,7 +7,7 @@ struct Cursor: ~Copyable, ~Escapable {
 }
 
 func directScopedResult() {
-    let parser = Parser<Cursor, Span<Int>, Never> { input in input.values }
+    let parser = Parser.Witness<Cursor, Span<Int>, Never> { input in input.values }
     let values = [1, 2]
     var input = Cursor(values.span)
     let output = parser.parse(&input)
@@ -15,8 +15,8 @@ func directScopedResult() {
 }
 
 func builderScopedInput() {
-    let parser = Parser {
-        Parser<Cursor, Int, Never> { input in input.values.count }
+    let parser = Parser.Witness {
+        Parser.Witness<Cursor, Int, Never> { input in input.values.count }
     }
     let values = [1, 2]
     var input = Cursor(values.span)
@@ -24,8 +24,8 @@ func builderScopedInput() {
 }
 
 func resultScopedOutput() {
-    let parser = Result<Parser<Cursor, Span<Int>, Never>, Never>.Parser(
-        .success(Parser { input in input.values })
+    let parser = Result<Parser.Witness<Cursor, Span<Int>, Never>, Never>.Parser(
+        .success(Parser.Witness { input in input.values })
     )
     let values = [1, 2]
     var input = Cursor(values.span)

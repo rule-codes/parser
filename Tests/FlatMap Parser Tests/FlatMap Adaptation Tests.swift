@@ -10,14 +10,14 @@
         struct `FlatMap adapts selected parsers` {
             @Test
             func `an instance adapts its selected parser`() throws {
-                let flatMap = FlatMap::FlatMap<Int, Parser<Int, Int, Never>> { seed in
-                    Parser { input in
+                let flatMap = FlatMap::FlatMap<Int, Parser.Witness<Int, Int, Never>> { seed in
+                    Parser.Witness { input in
                         input += 1
                         return seed + input
                     }
                 }
                 let parser = flatMap.parser(
-                    Parser<Int, Int, Never> { input in
+                    Parser.Witness<Int, Int, Never> { input in
                         input += 1
                         return input
                     }

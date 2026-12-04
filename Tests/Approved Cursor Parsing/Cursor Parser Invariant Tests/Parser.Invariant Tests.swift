@@ -3,7 +3,7 @@
     import Checkpoint
     import Always
     import Either
-    import Cursor_Parser_Test_Support
+    import Parser_Cursor_Test_Support
     import Cursor
     import Testing
 
@@ -54,7 +54,7 @@
 
         @Test
         func `Peek does not advance input on success`() throws(any Swift::Error) {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>().peek()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>().peek()
             var input = ArraySlice<UInt8>([0x41, 0x42])
             let checkpoint = input.checkpoint
 
@@ -65,7 +65,7 @@
 
         @Test
         func `Not does not advance input on success`() throws(any Swift::Error) {
-            let parser = Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.not(rejected: { _ in true })
+            let parser = Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.not(rejected: { _ in true })
             var input = ArraySlice<UInt8>([0x01, 0x02])
             let checkpoint = input.checkpoint
 
@@ -87,7 +87,7 @@
 
         @Test
         func `First.Element advances exactly one position`() throws(any Swift::Error) {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
             var input = ArraySlice<UInt8>([0x0A, 0x0B, 0x0C])
 
             _ = try parser.parse(&input)
@@ -127,10 +127,10 @@
         }
 
         @Test
-        func `OneOf restores position on failed first branch`() throws(any Swift::Error) {
-            let parser = Parser::OneOf.Two(
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF },
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0x42 },
+        func `Parser.Choice restores position on failed first branch`() throws(any Swift::Error) {
+            let parser = Parser::Parser.Choice.Two(
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF },
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x42 },
                 rejectFirst: { _ in true },
                 rejectSecond: { _ in true }
             )
@@ -143,8 +143,8 @@
 
         @Test
         func `Optional restores position on failure`() throws {
-            let parser = Parser::Optionally<Parser::First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
+            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
             }
             var input = ArraySlice<UInt8>([0x01, 0x02])
             let checkpoint = input.checkpoint
@@ -158,7 +158,7 @@
     extension `Parser.Invariant Tests`.`Parser.Invariant`.Algebra {
         @Test
         func `map identity law`() throws(any Swift::Error) {
-            let base = Parser::First.Element<ArraySlice<UInt8>>()
+            let base = Parser::Parser.First.Element<ArraySlice<UInt8>>()
             let mapped = base.map { $0 }
             var input1 = ArraySlice<UInt8>([0x42])
             var input2 = ArraySlice<UInt8>([0x42])
@@ -175,8 +175,8 @@
             let f: @Sendable (UInt8) -> Int = { Int($0) }
             let g: @Sendable (Int) -> String = { "\($0)" }
 
-            let chained = Parser::First.Element<ArraySlice<UInt8>>().map(f).map(g)
-            let composed = Parser::First.Element<ArraySlice<UInt8>>().map { g(f($0)) }
+            let chained = Parser::Parser.First.Element<ArraySlice<UInt8>>().map(f).map(g)
+            let composed = Parser::Parser.First.Element<ArraySlice<UInt8>>().map { g(f($0)) }
 
             var input1 = ArraySlice<UInt8>([0x0A])
             var input2 = ArraySlice<UInt8>([0x0A])
@@ -210,7 +210,7 @@
 
         @Test
         func `flatMap right identity`() throws(any Swift::Error) {
-            let base = Parser::First.Element<ArraySlice<UInt8>>()
+            let base = Parser::Parser.First.Element<ArraySlice<UInt8>>()
             let lifted = base.flatMap { Always<UInt8>.Parser<ArraySlice<UInt8>>($0) }
 
             var input1 = ArraySlice<UInt8>([0x42, 0x43])
@@ -227,7 +227,7 @@
     extension `Parser.Invariant Tests`.`Parser.Invariant`.`Error Propagation` {
         @Test
         func `FlatMap tags upstream error as left`() throws {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
                 .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(0) }
             var input = ArraySlice<UInt8>([])
 
@@ -237,7 +237,7 @@
                 guard
                     let either = error
                         as? Either<
-                            Parser::EndOfInput.Error,
+                            Parser::Parser.First.Error,
                             Never
                         >
                 else { return false }
@@ -268,10 +268,10 @@
         }
 
         @Test
-        func `OneOf exposes error when all branches fail`() throws {
-            let parser = Parser::OneOf.Two(
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0x41 },
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0x42 },
+        func `Parser.Choice exposes error when all branches fail`() throws {
+            let parser = Parser::Parser.Choice.Two(
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 },
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x42 },
                 rejectFirst: { _ in true },
                 rejectSecond: { _ in true }
             )
@@ -285,10 +285,10 @@
 
     extension `Parser.Invariant Tests`.`Parser.Invariant`.`Checkpoint Restore` {
         @Test
-        func `OneOf.Two restores position on first-branch failure`() throws(any Swift::Error) {
-            let parser = Parser::OneOf.Two(
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.map { _ in "first" },
-                Parser::First.Element<ArraySlice<UInt8>>().map { _ in "second" },
+        func `Parser.Choice.Two restores position on first-branch failure`() throws(any Swift::Error) {
+            let parser = Parser::Parser.Choice.Two(
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.map { _ in "first" },
+                Parser::Parser.First.Element<ArraySlice<UInt8>>().map { _ in "second" },
                 rejectFirst: { _ in true },
                 rejectSecond: { _ in true }
             )
@@ -302,7 +302,7 @@
 
         @Test
         func `Peek does not consume on success`() throws(any Swift::Error) {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>().peek()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>().peek()
             var input = ArraySlice<UInt8>([0x41, 0x42])
             let before = input.checkpoint
 
@@ -313,7 +313,7 @@
 
         @Test
         func `Not does not consume on success when inner fails`() throws(any Swift::Error) {
-            let parser = Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.not(rejected: { _ in true })
+            let parser = Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }.not(rejected: { _ in true })
             var input = ArraySlice<UInt8>([0x01])
             let before = input.checkpoint
 
@@ -324,13 +324,13 @@
 
         @Test
         func `Optional restores on inner failure`() throws {
-            let parser = Parser::Optionally<Parser::First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
-                Parser::First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
+            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
+                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
             }
             var input = ArraySlice<UInt8>([0x01, 0x02, 0x03])
             let before = input.checkpoint
 
-            let result: Parser::First.Where<ArraySlice<UInt8>>.Output? = try parser.parse(&input)
+            let result: Parser::Parser.First.Where<ArraySlice<UInt8>>.Output? = try parser.parse(&input)
 
             #expect(result == nil)
             #expect(input.checkpoint == before)
@@ -339,11 +339,11 @@
 
     extension `Parser.Invariant Tests`.`Parser.Invariant`.Boundary {
         @Test
-        func `empty input - First.Element fails`() throws {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+        func `empty input - Parser.First.Element fails`() throws {
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
             var input = ArraySlice<UInt8>([])
 
-            #expect(throws: Parser::EndOfInput.Error.self) {
+            #expect(throws: Parser::Parser.First.Error.self) {
                 try parser.parse(&input)
             }
         }
@@ -367,8 +367,8 @@
         }
 
         @Test
-        func `single element - First.Element consumes all`() throws(any Swift::Error) {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+        func `single element - Parser.First.Element consumes all`() throws(any Swift::Error) {
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
             var input = ArraySlice<UInt8>([0xFF])
 
             _ = try parser.parse(&input)
@@ -412,18 +412,18 @@
 
     extension `Parser.Invariant Tests`.`Parser.Invariant`.Boundary {
         @Test func `zero maximum does not attempt element or separator`() throws {
-            let element = Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { _ throws(ClassifiedFailure) in
+            let element = Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { _ throws(ClassifiedFailure) in
                 Issue.record("maximum zero must not execute the element")
                 throw .committed
             }
-            let separator = Parser::Parser<ArraySlice<UInt8>, Void, ClassifiedFailure> { _ throws(ClassifiedFailure) in
+            let separator = Parser::Parser.Witness<ArraySlice<UInt8>, Void, ClassifiedFailure> { _ throws(ClassifiedFailure) in
                 Issue.record("maximum zero must not execute the separator")
                 throw .committed
             }
             var input: ArraySlice<UInt8> = [1]
-            let plain = Parser::Many(0...0, element, rejected: { $0 == .mismatch })
+            let plain = Parser::Parser.Many(0...0, element, rejected: { $0 == .mismatch })
             #expect(try plain.parse(&input).isEmpty)
-            let separated = Parser::Many<ArraySlice<UInt8>, Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Separated(
+            let separated = Parser::Parser.Many<ArraySlice<UInt8>, Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Separated(
                 0...0,
                 element,
                 separator: separator,
@@ -435,31 +435,31 @@
         }
 
         @Test func `committed repetition failure retains consumption`() {
-            let element = Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
+            let element = Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
                 _ = input.popFirst()
                 throw .committed
             }
-            let many = Parser::Many(element, rejected: { $0 == .mismatch })
+            let many = Parser::Parser.Many(element, rejected: { $0 == .mismatch })
             var input: ArraySlice<UInt8> = [1, 2]
-            #expect(throws: Parser::Many<ArraySlice<UInt8>, Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error.element(.committed)) {
+            #expect(throws: Parser::Parser.Many<ArraySlice<UInt8>, Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error.element(.committed)) {
                 try many.parse(&input)
             }
             #expect(input == [2])
         }
 
         @Test func `choice retains both rejections and restores final branch`() {
-            let rejected = Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
+            let rejected = Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
                 _ = input.popFirst()
                 throw .mismatch
             }
-            let choice = Parser::OneOf.Two(
+            let choice = Parser::Parser.Choice.Two(
                 rejected,
                 rejected,
                 rejectFirst: { $0 == .mismatch },
                 rejectSecond: { $0 == .mismatch }
             )
             var input: ArraySlice<UInt8> = [1, 2]
-            do throws(Parser::OneOf.Two<Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>, Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error) {
+            do throws(Parser::Parser.Choice.Two<Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>, Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error) {
                 _ = try choice.parse(&input)
                 Issue.record("Expected classified rejection")
             } catch {
@@ -472,22 +472,22 @@
         }
 
         @Test func `committed choice does not try the next branch`() {
-            let first = Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
+            let first = Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { input throws(ClassifiedFailure) in
                 _ = input.popFirst()
                 throw .committed
             }
-            let next = Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { _ throws(ClassifiedFailure) in
+            let next = Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure> { _ throws(ClassifiedFailure) in
                 Issue.record("A committed failure must not try the next branch")
                 return 0
             }
-            let choice = Parser::OneOf.Two(
+            let choice = Parser::Parser.Choice.Two(
                 first,
                 next,
                 rejectFirst: { $0 == .mismatch },
                 rejectSecond: { $0 == .mismatch }
             )
             var input: ArraySlice<UInt8> = [1, 2]
-            do throws(Parser::OneOf.Two<Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>, Parser::Parser<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error) {
+            do throws(Parser::Parser.Choice.Two<Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>, Parser::Parser.Witness<ArraySlice<UInt8>, UInt8, ClassifiedFailure>>.Error) {
                 _ = try choice.parse(&input)
                 Issue.record("Expected committed failure")
             } catch { if case .first(.committed) = error {} else { Issue.record("Lost committed failure") } }

@@ -40,7 +40,7 @@ struct `Swift.Result+Parser Tests` {
 
     @Test
     func `a result expression works in a Parser construction block`() throws {
-        let parser = Parser<Int, Int, Rejected> {
+        let parser = Parser.Witness<Int, Int, Rejected> {
             Result<Next, Rejected>.success(Next())
         }
         var input = 4
@@ -55,7 +55,7 @@ private struct Next: Parsing {
     typealias Failure = Rejected
 
     var body: some Parsing<Int, Int, Rejected> {
-        Parser<Int, Int, Rejected> { input throws(Rejected) in
+        Parser.Witness<Int, Int, Rejected> { input throws(Rejected) in
             guard input >= 0 else { throw .negative }
             defer { input += 1 }
             return input

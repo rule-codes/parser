@@ -8,7 +8,7 @@
         @Test
         func `a predicate consumes exactly one matching element`() throws {
             var input: Substring = "123x"
-            let result = try Parser { Predicate<Character> { $0.isNumber } }.parse(&input)
+            let result = try Parser.Witness { Predicate<Character> { $0.isNumber } }.parse(&input)
             #expect(result == "1")
             #expect(input == "23x")
         }

@@ -17,7 +17,7 @@ private struct IntAtom: Parsing, Sendable {
 extension IntAtom {
     typealias Input = Substring.UTF8View
     typealias Output = Int
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) -> Int {
         var result = 0
@@ -47,7 +47,7 @@ private struct OpParser: Parsing, Sendable {
 extension OpParser {
     typealias Input = Substring.UTF8View
     typealias Output = UInt8
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) -> UInt8 {
         guard input.first == byte else {
@@ -58,8 +58,8 @@ extension OpParser {
     }
 }
 
-private func makeArithmeticParser() -> Expression.Climbing<IntAtom, OpParser> {
-    Expression.Climbing(
+private func makeArithmeticParser() -> Parser.Expression.Climbing<IntAtom, OpParser> {
+    Parser.Expression.Climbing(
         atom: IntAtom(),
         operators: [
             .init(parser: OpParser(byte: UInt8(ascii: "+")), precedence: 1, associativity: .left) {
@@ -133,7 +133,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
         let parser = makeArithmeticParser()
         var input = "+3"[...].utf8
 
-        #expect(throws: Match.Error.self) {
+        #expect(throws: Parser.Match.Error.self) {
             try parser.parse(&input)
         }
     }
@@ -152,7 +152,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
     @Test
     func `prefix operator - unary minus`() throws {
         let negParser = OpParser(byte: UInt8(ascii: "-"))
-        let parser = Expression.Climbing(
+        let parser = Parser.Expression.Climbing(
             atom: IntAtom(),
             operators: [
                 .init(
@@ -174,7 +174,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
 
     @Test
     func `non-associative operator rejects a chain of the same precedence`() throws {
-        let parser = Expression.Climbing(
+        let parser = Parser.Expression.Climbing(
             atom: IntAtom(),
             operators: [
                 .init(
@@ -199,7 +199,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
 
     @Test
     func `non-associative operator accepts higher-precedence operands`() throws {
-        let parser = Expression.Climbing(
+        let parser = Parser.Expression.Climbing(
             atom: IntAtom(),
             operators: [
                 .init(
@@ -224,7 +224,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
 
     @Test
     func `postfix operator binds tighter than infix`() throws {
-        let parser = Expression.Climbing(
+        let parser = Parser.Expression.Climbing(
             atom: IntAtom(),
             operators: [
                 .init(
@@ -247,7 +247,7 @@ extension `Parser.Expression Tests`.`Expression`.`Edge Case` {
 
     @Test
     func `postfix operator applies to the leading operand`() throws {
-        let parser = Expression.Climbing(
+        let parser = Parser.Expression.Climbing(
             atom: IntAtom(),
             operators: [
                 .init(

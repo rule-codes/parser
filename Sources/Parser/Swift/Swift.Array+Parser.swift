@@ -1,5 +1,3 @@
-public import Parser_Core
-
 extension Swift.Array where Element: Equatable {
 
     public struct Parser<Input: Swift::Collection>: Parser::Parsing
@@ -24,7 +22,7 @@ extension Swift.Array where Element: Equatable {
     }
 }
 
-extension Parser::Builder
+extension Parser::Parser.Builder
 where Input: Swift::Collection, Input.SubSequence == Input, Input.Element: Equatable {
     @inlinable
     public static func buildExpression(

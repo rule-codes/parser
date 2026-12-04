@@ -11,6 +11,6 @@ extension Owned {
 func requireCopyable<T: Copyable>(_ value: T) {}
 
 func invalidCopy() {
-    let parser = Owned().mapFailure { (error: Never) in error }
+    let parser = Owned().mapError { (error: Never) in error }
     requireCopyable(parser)
 }

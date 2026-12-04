@@ -287,7 +287,7 @@
     }
 
     private func build<P: Parsing & ~Copyable>(
-        @Parser::Builder<Int> _ make: () -> P
+        @Parser::Parser.Builder<Int> _ make: () -> P
     ) -> P
     where P.Input == Int, P.Output: ~Copyable & ~Escapable {
         make()

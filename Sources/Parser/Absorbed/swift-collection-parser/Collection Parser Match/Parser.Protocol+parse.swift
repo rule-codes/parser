@@ -1,23 +1,13 @@
 #if CollectionLeaves
-    public import Parser_Core
     public import Either
 
     public import Collection
-
-    public enum CollectionInput {}
-
-    extension Parser::CollectionInput {
-
-        public enum Error: Swift::Error, Equatable {
-            case expectedEnd(remaining: Int)
-        }
-    }
 
     extension Parsing {
 
         public func parse(
             _ input: consuming Input
-        ) throws(Either<Failure, Parser::CollectionInput.Error>) -> Output
+        ) throws(Either<Failure, Parser.End<Input>.Error>) -> Output
         where Input: Collection.Slice.`Protocol` & Copyable, Output: Escapable {
             var input = input
             let output: Output
@@ -33,10 +23,11 @@
         }
     }
 
-    extension Parsing where Failure == Parser::CollectionInput.Error {
+    extension Parsing
+    where Input: Collection.Slice.`Protocol` & Copyable, Failure == Parser.End<Input>.Error {
 
-        public func parse(_ input: consuming Input) throws(Parser::CollectionInput.Error) -> Output
-        where Input: Collection.Slice.`Protocol` & Copyable, Output: Escapable {
+        public func parse(_ input: consuming Input) throws(Parser.End<Input>.Error) -> Output
+        where Output: Escapable {
             var input = input
             let output = try parse(&input)
             guard input.isEmpty else {

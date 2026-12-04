@@ -11,7 +11,7 @@
             @Test
             func `its adapter executes both parsers and discards the second result`() {
                 let skip = Skip::Skip<Int, Int>()
-                let number = Parser<Int, Int, Never> { input in
+                let number = Parser.Witness<Int, Int, Never> { input in
                     input += 1
                     return input
                 }

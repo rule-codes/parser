@@ -1,5 +1,4 @@
 #if Append
-    public import Parser_Core
     public import Append
     public import Either
 
@@ -32,9 +31,12 @@
             public let base: Append
             public let accumulated: A
             public let next: N
-            public let accumulatedFailure: (A.Failure) -> ParseFailure
-            public let nextFailure: (N.Failure) -> ParseFailure
-            public let appendFailure: (Failure) -> ParseFailure
+            public let failure:
+                (
+                    accumulated: (A.Failure) -> ParseFailure,
+                    next: (N.Failure) -> ParseFailure,
+                    append: (Failure) -> ParseFailure
+                )
 
             @inlinable
             public init(
@@ -48,9 +50,7 @@
                 self.base = base
                 self.accumulated = accumulated
                 self.next = next
-                self.accumulatedFailure = accumulatedFailure
-                self.nextFailure = nextFailure
-                self.appendFailure = appendFailure
+                self.failure = (accumulated: accumulatedFailure, next: nextFailure, append: appendFailure)
             }
 
             @inlinable
@@ -59,18 +59,18 @@
                 do throws(A.Failure) {
                     head = try accumulated.parse(&input)
                 } catch {
-                    throw accumulatedFailure(error)
+                    throw failure.accumulated(error)
                 }
                 let last: Next
                 do throws(N.Failure) {
                     last = try next.parse(&input)
                 } catch {
-                    throw nextFailure(error)
+                    throw failure.next(error)
                 }
                 do throws(AppendFailure) {
                     return try base(head, last)
                 } catch {
-                    throw appendFailure(error)
+                    throw failure.append(error)
                 }
             }
         }

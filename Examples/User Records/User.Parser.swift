@@ -7,14 +7,14 @@ extension User {
 
 extension User.Parser {
     var body: some Parsing<Substring, User, Either<Rejected, Invalid>> {
-        Parser::Parser(User.init) {
-            Parser::Parser {
+        Parser::Parser.Witness(User.init) {
+            Parser::Parser.Witness {
                 name
                 ","
                 age
                 "\n"
             }
-            .mapFailure { _ in Rejected.record }
+            .mapError { _ in Rejected.record }
         }
     }
 
@@ -40,7 +40,7 @@ extension User.Parser {
         )
         .parser(for: Substring.self)
         .map { String($0) }
-        .mapFailure { _ in Rejected.record }
+        .mapError { _ in Rejected.record }
     }
 }
 

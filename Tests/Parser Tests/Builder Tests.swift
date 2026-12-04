@@ -15,7 +15,7 @@ extension `Builder Tests` {
             #expect(input == "swift")
         }
 
-        @Builder<Substring>
+        @Parser.Builder<Substring>
         private func count() -> Count {
             Count()
         }
@@ -27,7 +27,7 @@ private struct Count: Parsing {
 
 extension Count {
     var body: some Parsing<Substring, Int, Never> {
-        Parser<Substring, Int, Never> { input in
+        Parser.Witness<Substring, Int, Never> { input in
             input.count
         }
     }

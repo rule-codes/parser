@@ -17,7 +17,7 @@ private struct IntAtom: Parsing, Sendable {
 extension IntAtom {
     typealias Input = Substring.UTF8View
     typealias Output = Int
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) -> Int {
         var result = 0
@@ -45,7 +45,7 @@ private struct PlusOp: Parsing, Sendable {
 extension PlusOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "+") else {
@@ -61,7 +61,7 @@ private struct MinusOp: Parsing, Sendable {
 extension MinusOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "-") else {
@@ -77,7 +77,7 @@ private struct CaretOp: Parsing, Sendable {
 extension CaretOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "^") else {
@@ -93,7 +93,7 @@ private struct DoublePlusOp: Parsing, Sendable {
 extension DoublePlusOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "+") else {

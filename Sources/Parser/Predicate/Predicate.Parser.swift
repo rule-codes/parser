@@ -1,12 +1,11 @@
 #if Predicate
-    public import Parser_Core
     public import Predicate
 
     extension Predicate where T: Copyable & Escapable {
 
         public struct Parser<Input: Swift::Collection>: Parser::Parsing
         where Input.SubSequence == Input, Input.Element == T {
-            public typealias Error = Predicate<T>.Error
+            public typealias Error = Parser::Parser.Condition.Error
             public let wrapped: Predicate<T>
             public init(_ wrapped: Predicate<T>) { self.wrapped = wrapped }
         }
@@ -27,7 +26,7 @@
         }
     }
 
-    extension Parser::Builder
+    extension Parser::Parser.Builder
     where Input: Swift::Collection, Input.SubSequence == Input {
         public static func buildExpression(_ predicate: Predicate<Input.Element>) -> Predicate<Input.Element>.Parser<Input> {
             .init(predicate)

@@ -1,3 +1,5 @@
 #if CollectionLeaves
-    public enum Prefix {}
+    extension Parser {
+        public enum Prefix {}
+    }
 #endif

@@ -13,7 +13,7 @@
             @Test
             func `tuple operation parses in order without try`() {
                 let append = Append<Int, Int, (Int, Int), Never>()
-                let number = Parser<Int, Int, Never> { input in
+                let number = Parser.Witness<Int, Int, Never> { input in
                     input += 1
                     return input
                 }
@@ -35,13 +35,13 @@
                     if stage == 3 { throw .rejected }
                     return head + last
                 }
-                let first = Parser<Int, Int, FirstError> {
+                let first = Parser.Witness<Int, Int, FirstError> {
                     (input: inout Int) throws(FirstError) in
                     input += 1
                     if stage == 1 { throw .rejected }
                     return input
                 }
-                let second = Parser<Int, Int, SecondError> {
+                let second = Parser.Witness<Int, Int, SecondError> {
                     (input: inout Int) throws(SecondError) in
                     input += 1
                     if stage == 2 { throw .rejected }
@@ -68,7 +68,7 @@
                 let append = Append<Int, Int, Int, AppendError> {
                     (_, _) throws(AppendError) in throw .rejected
                 }
-                let number = Parser<Int, Int, AppendError> {
+                let number = Parser.Witness<Int, Int, AppendError> {
                     (input: inout Int) throws(AppendError) in
                     input += 1
                     return input
@@ -110,7 +110,7 @@
                 let append = Append<Int, Int, Range<Int>, Never> { first, last in
                     (first - 1)..<last
                 }
-                let number = Parser<Int, Int, Never> { input in
+                let number = Parser.Witness<Int, Int, Never> { input in
                     input += 1
                     return input
                 }

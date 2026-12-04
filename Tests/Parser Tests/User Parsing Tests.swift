@@ -8,7 +8,7 @@ extension `User Parsing Tests` {
     struct `User parsing from Substring` {
         @Test
         func `a builder parses a name and age into a user`() throws {
-            let parser = Parser {
+            let parser = Parser.Witness {
                 User.Parser()
             }
             var input: Substring = "Alice,42"
@@ -54,7 +54,7 @@ extension User {
         }
 
         var body: some Parsing<Substring, User, Failure> {
-            Parser::Parser<Substring, User, Failure> { input throws(Failure) in
+            Parser::Parser.Witness<Substring, User, Failure> { input throws(Failure) in
                 let name = input.prefix { $0 != "," }
                 guard !name.isEmpty, name.endIndex != input.endIndex else {
                     throw .invalidRecord

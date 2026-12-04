@@ -1,5 +1,4 @@
 #if Map
-    public import Parser_Core
     public import Map
 
     extension Map

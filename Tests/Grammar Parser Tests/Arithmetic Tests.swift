@@ -46,7 +46,7 @@ extension `Arithmetic Tests` {
 extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.IntAtom {
     typealias Input = Substring.UTF8View
     typealias Output = Int
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) -> Int {
         var result = 0
@@ -72,7 +72,7 @@ extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.IntAtom {
 extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.PlusOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "+") else {
@@ -85,7 +85,7 @@ extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.PlusOp {
 extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.MinusOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "-") else {
@@ -98,7 +98,7 @@ extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.MinusOp {
 extension `Arithmetic Tests`.`Arithmetic Expression Parsing`.StarOp {
     typealias Input = Substring.UTF8View
     typealias Output = Void
-    typealias Failure = Match.Error
+    typealias Failure = Parser.Match.Error
 
     func parse(_ input: inout Input) throws(Failure) {
         guard input.first == UInt8(ascii: "*") else {

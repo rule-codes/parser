@@ -7,9 +7,9 @@
 
         public func parser<I: Iterating & ~Copyable & ~Escapable>(
             for input: I.Type
-        ) -> Parser::Parser<I, T, Either<Error, I.Failure>>
+        ) -> Parser::Parser.Witness<I, T, Either<Parser::Parser.Condition.Error, I.Failure>>
         where I.Element == T, I.Element: ~Copyable & ~Escapable {
-            Parser::Parser { input throws(Either<Error, I.Failure>) in
+            Parser::Parser.Witness { input throws(Either<Parser::Parser.Condition.Error, I.Failure>) in
                 let next: T?
                 do throws(I.Failure) {
                     next = try input.next()

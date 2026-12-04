@@ -1,8 +1,7 @@
 #if CollectionLeaves
-    public import Parser_Core
     public import Collection
 
-    extension Parser::Prefix {
+    extension Parser::Parser.Prefix {
 
         public struct While<Input: Collection.Slice.`Protocol`>: Parsing
         where Input.Element: Copyable {
@@ -18,24 +17,24 @@
 
             @inlinable
             public init(
-                minLength: Int = 0,
-                maxLength: Int? = nil,
+                minLength: Cardinal = 0,
+                maxLength: Cardinal? = nil,
                 _ predicate: @escaping (Input.Element) -> Bool
             ) {
-                self.minLength = minLength
-                self.maxLength = maxLength ?? .max
+                self.minLength = Int(clamping: minLength)
+                self.maxLength = maxLength.map { Int(clamping: $0) } ?? .max
                 self.predicate = predicate
             }
         }
     }
 
-    extension Parser::Prefix.While {
+    extension Parser::Parser.Prefix.While {
         public typealias Output = Input
 
         public typealias Failure = Error
     }
 
-    extension Parser::Prefix.While {
+    extension Parser::Parser.Prefix.While {
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             var count = 0
@@ -62,7 +61,7 @@
         }
     }
 
-    extension Parser::Prefix.While {
+    extension Parser::Parser.Prefix.While {
 
         public enum Error: Swift::Error, Equatable {
 

@@ -30,11 +30,11 @@
             @Test
             func `explicit error transforms compose noncopyable owners and preserve consumption`() throws {
                 let lifetime = Lifetime()
-                let firstMap = Owned(lifetime: lifetime).mapFailure { error -> Mapped in
+                let firstMap = Owned(lifetime: lifetime).mapError { error -> Mapped in
                     lifetime.mapped += 1
                     return .upstream(error)
                 }
-                let parser = firstMap.mapFailure { error -> Mapped in error }
+                let parser = firstMap.mapError { error -> Mapped in error }
                 requireFailure(parser, Mapped.self)
                 var input = 0
 
@@ -60,7 +60,7 @@
             func `error mapping composes with an existing noncopyable value map`() throws {
                 let lifetime = Lifetime()
                 let upstream = Owned(lifetime: lifetime).map { $0 * 2 }
-                let parser = upstream.mapFailure { Mapped.upstream($0) }
+                let parser = upstream.mapError { Mapped.upstream($0) }
                 var input = 0
                 let first = try parser.parse(&input)
                 #expect(first == 2)
@@ -84,10 +84,10 @@
 
             @Test
             func `error adapters preserve copyability for copyable owners`() throws {
-                let upstream = Parser<Int, Int, Owned.Error> { $0 }
+                let upstream = Parser.Witness<Int, Int, Owned.Error> { $0 }
                 let transform = Map::Map<Owned.Error, Mapped, Never> { Mapped.upstream($0) }
                 requireCopyable(transform)
-                let mapped = transform.errorParser(upstream)
+                let mapped = Map::Map<Owned.Error, Mapped, Never>.Error.Parser(transform, upstream)
                 requireCopyable(mapped)
                 var input = 7
                 let original = try upstream.parse(&input)
@@ -98,7 +98,7 @@
     }
 
     private func inspectScopedOutput(_ lifetime: Lifetime) throws {
-        let parser = Scoped(lifetime: lifetime).mapFailure { Mapped.upstream($0) }
+        let parser = Scoped(lifetime: lifetime).mapError { Mapped.upstream($0) }
         var input = 0
         let output = try parser.parse(&input)
         #expect(lifetime.destroyed == 0)

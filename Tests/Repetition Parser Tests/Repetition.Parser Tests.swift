@@ -30,7 +30,7 @@
         @Suite struct `Repetition Parser Tests` {
             @Test func `rejected iteration is restored`() throws {
                 let bounds: ClosedRange<Cardinal> = 2...5
-                let parser: ClosedRange<Cardinal>.Parser<Step, Rejected, Fatal> = bounds.parser { Step() }
+                let parser: Repetition<ClosedRange<Cardinal>, Step>.Parser<Rejected, Fatal> = bounds.parser { Step() }
                 var input: Substring = "12xrest"
                 #expect(try parser.parse(&input) == ["1", "2"])
                 #expect(input == "xrest")
@@ -56,7 +56,7 @@
             @Test func `no progress is an error`() {
                 let bounds: PartialRangeFrom<Cardinal> = 0...
                 let parser = bounds.parser {
-                    Parser<Substring, Int, Either<Rejected, Fatal>> { _ in 1 }
+                    Parser.Witness<Substring, Int, Either<Rejected, Fatal>> { _ in 1 }
                 }
                 var input: Substring = "abc"
                 do {
@@ -110,7 +110,7 @@
             var input = ScopedInput(values.span)
             let bounds: PartialRangeFrom<Cardinal> = 0...
             let parser = bounds.parser {
-                Parser<ScopedInput, Int, Either<Rejected, Fatal>> { input throws(Either<Rejected, Fatal>) in
+                Parser.Witness<ScopedInput, Int, Either<Rejected, Fatal>> { input throws(Either<Rejected, Fatal>) in
                     guard input.position < input.values.count else { throw .left(.mismatch) }
                     let value = input.values[input.position]
                     input.position += 1
@@ -127,7 +127,7 @@
         @Test func `array slice restores rejected element`() throws {
             let bounds: PartialRangeFrom<Cardinal> = 0...
             let parser = bounds.parser {
-                Parser<ArraySlice<Int>, Int, Either<Rejected, Fatal>> { input throws(Either<Rejected, Fatal>) in
+                Parser.Witness<ArraySlice<Int>, Int, Either<Rejected, Fatal>> { input throws(Either<Rejected, Fatal>) in
                     guard let value = input.popFirst(), value >= 0 else { throw .left(.mismatch) }
                     return value
                 }

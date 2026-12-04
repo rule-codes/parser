@@ -83,7 +83,7 @@
 
     extension Remapped {
         var body: some Parsing<Int, Int, DownstreamFailure> {
-            Fail().mapFailure { (_: UpstreamFailure) -> DownstreamFailure in .upstream }
+            Fail().mapError { (_: UpstreamFailure) -> DownstreamFailure in .upstream }
         }
     }
 
@@ -100,7 +100,7 @@
 
     extension RemappedSuccess {
         var body: some Parsing<Int, Int, DownstreamFailure> {
-            FallibleSucceed().mapFailure { (_: UpstreamFailure) -> DownstreamFailure in .upstream }
+            FallibleSucceed().mapError { (_: UpstreamFailure) -> DownstreamFailure in .upstream }
         }
     }
 
@@ -119,7 +119,7 @@
         var body: some Parsing<Int, Int, DownstreamFailure> {
             Fail()
                 .map { (value: consuming Int) throws(TransformFailure) -> Int in value + 1 }
-                .mapFailure { (failure: Either<UpstreamFailure, TransformFailure>) -> DownstreamFailure in
+                .mapError { (failure: Either<UpstreamFailure, TransformFailure>) -> DownstreamFailure in
                     switch failure {
                     case .left: return .upstream
                     case .right: return .transform
@@ -143,7 +143,7 @@
         var body: some Parsing<Int, Int, DownstreamFailure> {
             FallibleSucceed()
                 .map { (_: consuming Int) throws(TransformFailure) -> Int in throw .failed }
-                .mapFailure { (failure: Either<UpstreamFailure, TransformFailure>) -> DownstreamFailure in
+                .mapError { (failure: Either<UpstreamFailure, TransformFailure>) -> DownstreamFailure in
                     switch failure {
                     case .left: return .upstream
                     case .right: return .transform

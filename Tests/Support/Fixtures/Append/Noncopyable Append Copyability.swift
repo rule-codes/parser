@@ -14,6 +14,6 @@ extension Linear {
 func requireCopyable<T: Copyable>(_ value: T) {}
 
 func probe() {
-    let parser = Builder<Int>.buildPartialBlock(accumulated: Linear(), next: Linear())
+    let parser = Parser.Builder<Int>.buildPartialBlock(accumulated: Linear(), next: Linear())
     requireCopyable(parser)
 }

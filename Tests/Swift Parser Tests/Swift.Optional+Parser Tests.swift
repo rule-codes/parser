@@ -41,7 +41,7 @@ extension `Swift.Optional+Parser Tests` {
         @Test
         func `a Parser block uses Swift Optional Parser for buildIf`() throws(any Swift::Error) {
             let includePrefix = true
-            let parser = Parser<Substring, Void?, Mismatch> {
+            let parser = Parser.Witness<Substring, Void?, Mismatch> {
                 if includePrefix {
                     Prefix("swift")
                 }

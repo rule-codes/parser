@@ -1,7 +1,6 @@
-public import Parser_Core
 public import Synchronization
 
-extension Trace: Parsing {
+extension Parser.Trace: Parsing {
 
     public typealias Input = P.Input
     public typealias Output = P.Output
@@ -25,7 +24,7 @@ extension Trace: Parsing {
     }
 }
 
-extension Profile.Stats {
+extension Parser.Profile.Stats {
 
     public var invocations: Int { _state.withLock { $0.invocations } }
 
@@ -33,17 +32,36 @@ extension Profile.Stats {
 
     public var failures: Int { _state.withLock { $0.failures } }
 
-    public var totalDuration: Duration { _state.withLock { $0.totalDuration } }
+    public var duration: (total: Duration, minimum: Duration?, maximum: Duration, average: Duration) {
+        _state.withLock { state in
+            (
+                total: state.totalDuration,
+                minimum: state.minDuration,
+                maximum: state.maxDuration,
+                average: state.invocations > 0 ? state.totalDuration / state.invocations : .zero
+            )
+        }
+    }
 
-    public var minDuration: Duration? { _state.withLock { $0.minDuration } }
-
-    public var maxDuration: Duration { _state.withLock { $0.maxDuration } }
+    public var rate: (success: Double, failure: Double) {
+        _state.withLock { state in
+            guard state.invocations > 0 else { return (success: 0, failure: 0) }
+            return (
+                success: Double(state.successes) / Double(state.invocations),
+                failure: Double(state.failures) / Double(state.invocations)
+            )
+        }
+    }
 
     @inlinable
-    package func recordSuccess(elapsed: Duration) {
+    package func record(succeeded: Swift::Bool, elapsed: Duration) {
         _state.withLock { state in
             state.invocations += 1
-            state.successes += 1
+            if succeeded {
+                state.successes += 1
+            } else {
+                state.failures += 1
+            }
             state.totalDuration += elapsed
             if let min = state.minDuration {
                 state.minDuration = Swift.min(min, elapsed)
@@ -51,35 +69,6 @@ extension Profile.Stats {
                 state.minDuration = elapsed
             }
             state.maxDuration = Swift.max(state.maxDuration, elapsed)
-        }
-    }
-
-    @inlinable
-    package func recordFailure(elapsed: Duration) {
-        _state.withLock { state in
-            state.invocations += 1
-            state.failures += 1
-            state.totalDuration += elapsed
-            if let min = state.minDuration {
-                state.minDuration = Swift.min(min, elapsed)
-            } else {
-                state.minDuration = elapsed
-            }
-            state.maxDuration = Swift.max(state.maxDuration, elapsed)
-        }
-    }
-
-    public var successRate: Double {
-        _state.withLock { state in
-            guard state.invocations > 0 else { return 0 }
-            return Double(state.successes) / Double(state.invocations)
-        }
-    }
-
-    public var averageDuration: Duration {
-        _state.withLock { state in
-            guard state.invocations > 0 else { return .zero }
-            return state.totalDuration / state.invocations
         }
     }
 
@@ -114,7 +103,7 @@ extension Profile.Stats {
     }
 }
 
-extension Profile: Parsing {
+extension Parser.Profile: Parsing {
 
     public typealias Input = P.Input
     public typealias Output = P.Output
@@ -127,11 +116,11 @@ extension Profile: Parsing {
         do throws(P.Failure) {
             let result = try inner.parse(&input)
             let elapsed = ContinuousClock.now - start
-            stats.recordSuccess(elapsed: elapsed)
+            stats.record(succeeded: true, elapsed: elapsed)
             return result
         } catch {
             let elapsed = ContinuousClock.now - start
-            stats.recordFailure(elapsed: elapsed)
+            stats.record(succeeded: false, elapsed: elapsed)
             throw error
         }
     }
@@ -143,15 +132,15 @@ extension Parsing where Input: Swift.Collection {
     public func trace(
         _ label: String,
         output: @escaping (String) -> Void = { print($0) }
-    ) -> Trace<Self> {
-        Trace(self, label: label, output: output)
+    ) -> Parser.Trace<Self> {
+        Parser.Trace(self, label: label, output: output)
     }
 }
 
 extension Parsing {
 
     @inlinable
-    public func profile(_ label: String) -> Profile<Self> {
-        Profile(self, label: label)
+    public func profile(_ label: String) -> Parser.Profile<Self> {
+        Parser.Profile(self, label: label)
     }
 }

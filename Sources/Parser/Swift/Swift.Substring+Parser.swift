@@ -1,5 +1,3 @@
-public import Parser_Core
-
 extension Swift::Substring {
 
     public struct Parser: Parser::Parsing {
@@ -30,7 +28,7 @@ extension Swift::Substring.Parser {
     }
 }
 
-extension Parser::Builder where Input == Substring {
+extension Parser::Parser.Builder where Input == Substring {
     @inlinable
     public static func buildExpression(_ literal: Swift::Substring) -> Swift::Substring.Parser {
         .init(literal)

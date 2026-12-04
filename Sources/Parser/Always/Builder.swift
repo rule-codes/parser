@@ -1,8 +1,7 @@
 #if Always
-    public import Parser_Core
     public import Always
 
-    extension Parser::Builder {
+    extension Parser::Parser.Builder {
 
         @inlinable
         public static func buildBlock() -> Always::Always<Void>.Parser<Input> {
@@ -13,11 +12,10 @@
 #endif
 
 #if Append
-    public import Parser_Core
     public import Append
     public import Either
 
-    extension Parser::Builder where Input: ~Copyable & ~Escapable {
+    extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
 
         @inlinable
         public static func buildPartialBlock<A: Parsing & ~Copyable, N: Parsing & ~Copyable, each O>(
@@ -68,10 +66,9 @@
 #endif
 
 #if Either
-    public import Parser_Core
     public import Either
 
-    extension Parser::Builder where Input: ~Copyable & ~Escapable {
+    extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<L: Parser::Parsing & ~Copyable, R: Parser::Parsing & ~Copyable>(
             _ either: consuming Either<L, R>
@@ -130,11 +127,10 @@
 #endif
 
 #if Lazy
-    public import Parser_Core
     public import Lazy
     public import Either
 
-    extension Parser::Builder where Input: ~Copyable & ~Escapable {
+    extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<P: Parser::Parsing & ~Copyable>(
             _ lazy: Lazy::Lazy<P, Never>
@@ -162,12 +158,11 @@
 #endif
 
 #if Pair
-    public import Parser_Core
 
     public import Either
     public import Pair
 
-    extension Parser::Builder where Input: ~Copyable & ~Escapable {
+    extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
 
         @_disfavoredOverload
         @inlinable
@@ -208,11 +203,10 @@
 #endif
 
 #if Skip
-    public import Parser_Core
     public import Skip
     public import Either
 
-    extension Parser::Builder where Input: ~Copyable & ~Escapable {
+    extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
 
         @inlinable
         public static func buildPartialBlock<A: Parsing & ~Copyable, N: Parsing & ~Copyable, each O>(

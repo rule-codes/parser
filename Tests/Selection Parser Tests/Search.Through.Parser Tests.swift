@@ -11,7 +11,7 @@
         @Test
         func `a builder selects and consumes a prefix`() throws {
             var input: Substring = "abc--def"
-            let output = try Parser { Search("--").selecting(.end) }.parse(&input)
+            let output = try Parser.Witness { Search("--").selecting(.end) }.parse(&input)
             #expect(output == "abc--")
             #expect(input == "def")
         }
@@ -20,7 +20,7 @@
         func `failure leaves the original input intact`() {
             var input: Substring = "abc-"
             #expect(throws: Search<String>.Error.notFound) {
-                _ = try Parser { Search("--").selecting(.end) }.parse(&input)
+                _ = try Parser.Witness { Search("--").selecting(.end) }.parse(&input)
             }
             #expect(input == "abc-")
         }

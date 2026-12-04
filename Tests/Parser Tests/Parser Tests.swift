@@ -11,9 +11,9 @@ extension `Parser Tests` {
         func `copies retain the same noncopyable implementation until the last copy is released`() {
             let count = Count()
             do {
-                let copy: Parser<Int, Value, Never>
+                let copy: Parser.Witness<Int, Value, Never>
                 do {
-                    let parser = Parser { Owner(count: count) }
+                    let parser = Parser.Witness { Owner(count: count) }
                     copy = parser
                     var input = 0
                     let output = parser.parse(&input)
@@ -30,7 +30,7 @@ extension `Parser Tests` {
         @Test
         func `builder infers channels and runs once`() {
             let count = Count()
-            let parser = Parser {
+            let parser = Parser.Witness {
                 count.build()
             }
             requireParsing(parser)
@@ -43,8 +43,8 @@ extension `Parser Tests` {
 
         @Test
         func `explicit channels accept a builder and preserve typed failure`() {
-            let parser = Parser<Int, Int, Rejected> {
-                Parser<Int, Int, Rejected> { input throws(Rejected) in
+            let parser = Parser.Witness<Int, Int, Rejected> {
+                Parser.Witness<Int, Int, Rejected> { input throws(Rejected) in
                     input += 1
                     throw .invalid
                 }
@@ -63,7 +63,7 @@ extension `Parser Tests` {
         func `builder retains a noncopyable owner and produces noncopyable outputs`() {
             let count = Count()
             do {
-                let parser = Parser { Owner(count: count) }
+                let parser = Parser.Witness { Owner(count: count) }
                 var input = 0
                 let first = parser.parse(&input)
                 let second = parser.parse(&input)
@@ -76,7 +76,7 @@ extension `Parser Tests` {
 
         @Test
         func `direct construction produces noncopyable outputs`() {
-            let parser = Parser<Int, Value, Never> { Value(value: $0) }
+            let parser = Parser.Witness<Int, Value, Never> { Value(value: $0) }
             var input = 42
             let result = parser.parse(&input)
             #expect(result.value == 42)
@@ -95,9 +95,9 @@ private final class Count {
 }
 
 extension Count {
-    func build() -> Parser<Int, Int, Never> {
+    func build() -> Parser.Witness<Int, Int, Never> {
         builds += 1
-        return Parser { input in
+        return Parser.Witness { input in
             let result = input
             input += 1
             return result
@@ -123,7 +123,7 @@ extension `Parser Tests` {
 
         @Test
         func `a closure parses and consumes input`() throws(any Swift.Error) {
-            let parser = Parser<Substring, Character, ParseFailure> { input throws(ParseFailure) in
+            let parser = Parser.Witness<Substring, Character, ParseFailure> { input throws(ParseFailure) in
                 guard let first = input.first else { throw .empty }
                 input = input.dropFirst()
                 return first
@@ -135,14 +135,14 @@ extension `Parser Tests` {
 
         @Test
         func `a nonthrowing closure needs no try`() {
-            let pure = Parser<Substring, Int, Never> { input in input.count }
+            let pure = Parser.Witness<Substring, Int, Never> { input in input.count }
             var input: Substring = "abc"
             #expect(pure.parse(&input) == 3)
         }
 
         @Test
         func `a closure propagates its typed failure`() {
-            let parser = Parser<Substring, Character, ParseFailure> { _ throws(ParseFailure) in
+            let parser = Parser.Witness<Substring, Character, ParseFailure> { _ throws(ParseFailure) in
                 throw .empty
             }
             var input: Substring = ""
@@ -190,8 +190,8 @@ private enum ParseFailure: Swift.Error, Equatable {
             private enum ConstructionFailure: Swift.Error, Equatable { case invalid }
 
             @Test func `nonthrowing construction preserves parsing failure`() throws {
-                let parser = Parser(String.init) {
-                    Parser<Substring, Int, ParseFailure> { input throws(ParseFailure) in
+                let parser = Parser.Witness(String.init) {
+                    Parser.Witness<Substring, Int, ParseFailure> { input throws(ParseFailure) in
                         guard !input.isEmpty else { throw .empty }
                         return input.count
                     }
@@ -205,10 +205,10 @@ private enum ParseFailure: Swift.Error, Equatable {
 
             #if Either
                 @Test func `two throwing stages preserve the source of failure`() {
-                    let parser = Parser({ (value: consuming Int) throws(ConstructionFailure) -> String in
+                    let parser = Parser.Witness({ (value: consuming Int) throws(ConstructionFailure) -> String in
                         throw .invalid
                     }) {
-                        Parser<Substring, Int, ParseFailure> { input throws(ParseFailure) in
+                        Parser.Witness<Substring, Int, ParseFailure> { input throws(ParseFailure) in
                             guard !input.isEmpty else { throw .empty }
                             return input.count
                         }
@@ -226,9 +226,9 @@ private enum ParseFailure: Swift.Error, Equatable {
             #endif
 
             @Test func `infallible parsing introduces no Never branch`() {
-                let parser = Parser({ (_: consuming Int) throws(ConstructionFailure) -> String in
+                let parser = Parser.Witness({ (_: consuming Int) throws(ConstructionFailure) -> String in
                     throw .invalid
-                }) { Parser<Substring, Int, Never> { $0.count } }
+                }) { Parser.Witness<Substring, Int, Never> { $0.count } }
                 requireFailure(parser, ConstructionFailure.self)
                 var input: Substring = "abc"
                 #expect(throws: ConstructionFailure.invalid) { try parser.parse(&input) }
@@ -236,9 +236,9 @@ private enum ParseFailure: Swift.Error, Equatable {
 
             @Test func `fully infallible construction remains nonthrowing and builds once`() {
                 var builds = 0
-                let parser = Parser(String.init) {
+                let parser = Parser.Witness(String.init) {
                     let _ = { builds += 1 }()
-                    Parser<Substring, Int, Never> { $0.count }
+                    Parser.Witness<Substring, Int, Never> { $0.count }
                 }
                 requireFailure(parser, Never.self)
                 var input: Substring = "abc"
@@ -247,7 +247,7 @@ private enum ParseFailure: Swift.Error, Equatable {
                 #expect(builds == 1)
             }
 
-            private func requireFailure<I, O, F>(_ parser: Parser<I, O, F>, _: F.Type) {}
+            private func requireFailure<I, O, F>(_ parser: Parser.Witness<I, O, F>, _: F.Type) {}
         }
     }
 #endif

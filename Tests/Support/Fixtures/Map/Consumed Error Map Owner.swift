@@ -10,7 +10,7 @@ extension Owned {
 
 func invalidReuse() {
     let owner = Owned()
-    let parser = owner.mapFailure { (error: Never) in error }
+    let parser = owner.mapError { (error: Never) in error }
     var input = 0
     _ = owner.parse(&input)
     _ = parser.parse(&input)

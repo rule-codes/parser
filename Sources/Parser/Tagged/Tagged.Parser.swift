@@ -1,5 +1,4 @@
 #if Tagged
-    public import Parser_Core
     public import Tagged
 
     extension Tagged::Tagged {

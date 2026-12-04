@@ -7,13 +7,14 @@
             Input: Swift::Collection
         >(
             for input: Input.Type
-        ) -> Parser::Parser<
-            Input,
-            Input,
-            Repetition<Self, Void>.Error
-        >
+        )
+            -> Parser::Parser.Witness<
+                Input,
+                Input,
+                Repetition<Self, Void>.Error
+            >
         where Input.SubSequence == Input {
-            Parser::Parser { input throws(Repetition<Self, Void>.Error) in
+            Parser::Parser.Witness { input throws(Repetition<Self, Void>.Error) in
                 let end = try self.end(in: input)
                 let output = input[..<end]
                 input = input[end..<input.endIndex]
@@ -29,9 +30,9 @@
     public import Collection
 
     extension Cardinal.Range {
-        public func parser<Input: Collection.Slice.`Protocol`>(forCollection input: Input.Type) -> Parser::Parser<Input, Input, Repetition<Self, Void>.Error>
+        public func parser<Input: Collection.Slice.`Protocol`>(forCollection input: Input.Type) -> Parser::Parser.Witness<Input, Input, Repetition<Self, Void>.Error>
         where Input.Element: ~Copyable {
-            Parser::Parser { input throws(Repetition<Self, Void>.Error) in
+            Parser::Parser.Witness { input throws(Repetition<Self, Void>.Error) in
                 let end = try self.end(inCollection: input)
                 let output = input[input.startIndex..<end]
                 input = input[end..<input.endIndex]
@@ -50,9 +51,9 @@
     extension Cardinal.Range {
         public func parser<I: Iterating & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
-        ) -> Parser::Parser<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Repetition<Self, Void>.Error, I.Failure>>
+        ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Repetition<Self, Void>.Error, I.Failure>>
         where I.Element: Copyable & Escapable {
-            Parser::Parser { input throws(Either<Repetition<Self, Void>.Error, I.Failure>) in
+            Parser::Parser.Witness { input throws(Either<Repetition<Self, Void>.Error, I.Failure>) in
                 var output: [I.Element] = []
                 try self.forEach(in: &input) { output.append($0) }
                 return output
@@ -62,7 +63,6 @@
 #endif
 
 #if Repetition
-    public import Parser_Core
     public import Cardinal
     public import Repetition
     public import Either
@@ -82,7 +82,7 @@
         }
         public func parser<Input: Restorable & ~Copyable & ~Escapable, P: Parsing & ~Copyable, Rejection: Swift::Error, Fatal: Swift::Error>(
             for input: Input.Type,
-            @Builder<Input> _ build: () -> P
+            @Parser.Builder<Input> _ build: () -> P
         ) -> Repetition<Self, P>.Parser<Rejection, Fatal>
         where
             Input.Checkpoint: Equatable,

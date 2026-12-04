@@ -1,5 +1,4 @@
 #if Product
-    import Parser_Core
     #if hasFeature(MoveOnlyTuples) && hasFeature(NoncopyablePacks)
         public import Either
 
@@ -123,7 +122,7 @@
             }
         }
 
-        extension Parser::Builder {
+        extension Parser::Parser.Builder {
 
             @_disfavoredOverload
             @inlinable

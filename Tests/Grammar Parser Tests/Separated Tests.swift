@@ -1,199 +1,199 @@
 #if Either
-import Parser
-import Testing
+    import Parser
+    import Testing
 
-enum `Parser.Separated Tests` {}
+    enum `Parser.Separated Tests` {}
 
-extension `Parser.Separated Tests` {
-    @Suite
-    struct `Separated` {
-        @Suite struct Unit {}
-        @Suite struct `Edge Case` {}
-    }
-}
-
-private struct DigitParser: Parsing, Sendable {
-}
-
-extension DigitParser {
-    typealias Input = Substring.UTF8View
-    typealias Output = Int
-    typealias Failure = Match.Error
-
-    func parse(_ input: inout Input) throws(Failure) -> Int {
-        guard let byte = input.first,
-            byte >= UInt8(ascii: "0"),
-            byte <= UInt8(ascii: "9")
-        else {
-            throw .predicateFailed(description: "digit")
-        }
-        input.removeFirst()
-        return Int(byte - UInt8(ascii: "0"))
-    }
-}
-
-private struct CommaParser: Parsing, Sendable {
-}
-
-extension CommaParser {
-    typealias Input = Substring.UTF8View
-    typealias Output = Void
-    typealias Failure = Match.Error
-
-    func parse(_ input: inout Input) throws(Failure) {
-        guard input.first == UInt8(ascii: ",") else {
-            throw .predicateFailed(description: ",")
-        }
-        input.removeFirst()
-    }
-}
-
-private struct DoubleColonParser: Parsing, Sendable {
-}
-
-extension DoubleColonParser {
-    typealias Input = Substring.UTF8View
-    typealias Output = Void
-    typealias Failure = Match.Error
-
-    func parse(_ input: inout Input) throws(Failure) {
-        guard input.first == UInt8(ascii: ":") else {
-            throw .predicateFailed(description: "::")
-        }
-        input.removeFirst()
-        guard input.first == UInt8(ascii: ":") else {
-            throw .predicateFailed(description: "::")
-        }
-        input.removeFirst()
-    }
-}
-
-extension `Parser.Separated Tests`.`Separated`.Unit {
-    @Test
-    func `basic CSV-like separation`() throws {
-        let parser = DigitParser().separated(by: CommaParser())
-        var input = "1,2,3"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [1, 2, 3])
-        #expect(input.isEmpty)
-    }
-
-    @Test
-    func `single element`() throws {
-        let parser = DigitParser().separated(by: CommaParser())
-        var input = "5"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [5])
-    }
-
-    @Test
-    func `trailing separator allowed`() throws {
-        let parser = DigitParser().separated(by: CommaParser(), allowTrailing: true)
-        var input = "1,2,"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [1, 2])
-        #expect(input.isEmpty)
-    }
-
-    @Test
-    func `trailing separator not consumed when disallowed`() throws {
-        let parser = DigitParser().separated(by: CommaParser())
-        var input = "1,2,"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [1, 2])
-        #expect(input.first == UInt8(ascii: ","))
-    }
-}
-
-extension `Parser.Separated Tests`.`Separated`.`Edge Case` {
-    @Test
-    func `empty input returns empty array`() throws {
-        let parser = DigitParser().separated(by: CommaParser())
-        var input = ""[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result.isEmpty)
-    }
-
-    @Test
-    func `minCount enforced`() {
-        let parser = Separated(
-            element: DigitParser(),
-            separator: CommaParser(),
-            minCount: 3
-        )
-        var input = "1,2"[...].utf8
-
-        #expect(throws: (any Swift.Error).self) {
-            try parser.parse(&input)
+    extension `Parser.Separated Tests` {
+        @Suite
+        struct `Separated` {
+            @Suite struct Unit {}
+            @Suite struct `Edge Case` {}
         }
     }
 
-    @Test
-    func `maxCount caps elements`() throws {
-        let parser = Separated(
-            element: DigitParser(),
-            separator: CommaParser(),
-            maxCount: 2
-        )
-        var input = "1,2,3,4"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [1, 2])
-        #expect(input.first == UInt8(ascii: ","))
+    private struct DigitParser: Parsing, Sendable {
     }
 
-    @Test
-    func `no match when element fails`() throws {
-        let parser = DigitParser().separated(by: CommaParser())
-        var input = "abc"[...].utf8
+    extension DigitParser {
+        typealias Input = Substring.UTF8View
+        typealias Output = Int
+        typealias Failure = Parser.Match.Error
 
-        let result = try parser.parse(&input)
-
-        #expect(result.isEmpty)
+        func parse(_ input: inout Input) throws(Failure) -> Int {
+            guard let byte = input.first,
+                byte >= UInt8(ascii: "0"),
+                byte <= UInt8(ascii: "9")
+            else {
+                throw .predicateFailed(description: "digit")
+            }
+            input.removeFirst()
+            return Int(byte - UInt8(ascii: "0"))
+        }
     }
 
-    @Test
-    func `separator partially consumes before failing, input is restored`() throws {
-        let parser = DigitParser().separated(by: DoubleColonParser())
-        var input = "1:2"[...].utf8
-
-        let result = try parser.parse(&input)
-
-        #expect(result == [1])
-        #expect(String(decoding: input, as: UTF8.self) == ":2")
+    private struct CommaParser: Parsing, Sendable {
     }
 
-    @Test
-    func `first element partially consumes before failing, input is restored`() throws {
-        let parser = DoubleColonParser().separated(by: CommaParser())
-        var input = ":x"[...].utf8
+    extension CommaParser {
+        typealias Input = Substring.UTF8View
+        typealias Output = Void
+        typealias Failure = Parser.Match.Error
 
-        let result: [Void] = try parser.parse(&input)
-
-        #expect(result.isEmpty)
-        #expect(String(decoding: input, as: UTF8.self) == ":x")
+        func parse(_ input: inout Input) throws(Failure) {
+            guard input.first == UInt8(ascii: ",") else {
+                throw .predicateFailed(description: ",")
+            }
+            input.removeFirst()
+        }
     }
 
-    @Test
-    func `allowTrailing element partially consumes before failing, input is restored`() throws {
-        let parser = DoubleColonParser().separated(by: CommaParser(), allowTrailing: true)
-        var input = "::,:x"[...].utf8
-
-        let result: [Void] = try parser.parse(&input)
-
-        #expect(result.count == 1)
-        #expect(String(decoding: input, as: UTF8.self) == ":x")
+    private struct DoubleColonParser: Parsing, Sendable {
     }
-}
+
+    extension DoubleColonParser {
+        typealias Input = Substring.UTF8View
+        typealias Output = Void
+        typealias Failure = Parser.Match.Error
+
+        func parse(_ input: inout Input) throws(Failure) {
+            guard input.first == UInt8(ascii: ":") else {
+                throw .predicateFailed(description: "::")
+            }
+            input.removeFirst()
+            guard input.first == UInt8(ascii: ":") else {
+                throw .predicateFailed(description: "::")
+            }
+            input.removeFirst()
+        }
+    }
+
+    extension `Parser.Separated Tests`.`Separated`.Unit {
+        @Test
+        func `basic CSV-like separation`() throws {
+            let parser = DigitParser().separated(by: CommaParser())
+            var input = "1,2,3"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [1, 2, 3])
+            #expect(input.isEmpty)
+        }
+
+        @Test
+        func `single element`() throws {
+            let parser = DigitParser().separated(by: CommaParser())
+            var input = "5"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [5])
+        }
+
+        @Test
+        func `trailing separator allowed`() throws {
+            let parser = DigitParser().separated(by: CommaParser(), trailing: .allowed)
+            var input = "1,2,"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [1, 2])
+            #expect(input.isEmpty)
+        }
+
+        @Test
+        func `trailing separator not consumed when disallowed`() throws {
+            let parser = DigitParser().separated(by: CommaParser())
+            var input = "1,2,"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [1, 2])
+            #expect(input.first == UInt8(ascii: ","))
+        }
+    }
+
+    extension `Parser.Separated Tests`.`Separated`.`Edge Case` {
+        @Test
+        func `empty input returns empty array`() throws {
+            let parser = DigitParser().separated(by: CommaParser())
+            var input = ""[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result.isEmpty)
+        }
+
+        @Test
+        func `minimum enforced`() {
+            let parser = Parser.Separated(
+                element: DigitParser(),
+                separator: CommaParser(),
+                minimum: 3
+            )
+            var input = "1,2"[...].utf8
+
+            #expect(throws: (any Swift.Error).self) {
+                try parser.parse(&input)
+            }
+        }
+
+        @Test
+        func `maximum caps elements`() throws {
+            let parser = Parser.Separated(
+                element: DigitParser(),
+                separator: CommaParser(),
+                maximum: 2
+            )
+            var input = "1,2,3,4"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [1, 2])
+            #expect(input.first == UInt8(ascii: ","))
+        }
+
+        @Test
+        func `no match when element fails`() throws {
+            let parser = DigitParser().separated(by: CommaParser())
+            var input = "abc"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result.isEmpty)
+        }
+
+        @Test
+        func `separator partially consumes before failing, input is restored`() throws {
+            let parser = DigitParser().separated(by: DoubleColonParser())
+            var input = "1:2"[...].utf8
+
+            let result = try parser.parse(&input)
+
+            #expect(result == [1])
+            #expect(String(decoding: input, as: UTF8.self) == ":2")
+        }
+
+        @Test
+        func `first element partially consumes before failing, input is restored`() throws {
+            let parser = DoubleColonParser().separated(by: CommaParser())
+            var input = ":x"[...].utf8
+
+            let result: [Void] = try parser.parse(&input)
+
+            #expect(result.isEmpty)
+            #expect(String(decoding: input, as: UTF8.self) == ":x")
+        }
+
+        @Test
+        func `allowed trailing element partially consumes before failing, input is restored`() throws {
+            let parser = DoubleColonParser().separated(by: CommaParser(), trailing: .allowed)
+            var input = "::,:x"[...].utf8
+
+            let result: [Void] = try parser.parse(&input)
+
+            #expect(result.count == 1)
+            #expect(String(decoding: input, as: UTF8.self) == ":x")
+        }
+    }
 #endif

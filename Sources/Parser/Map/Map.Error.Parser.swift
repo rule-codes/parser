@@ -1,5 +1,4 @@
 #if Map
-    public import Parser_Core
     public import Map
 
     extension Map.Error where Source: Swift::Error, Target: Swift::Error, Failure == Never {
@@ -33,19 +32,6 @@
                     throw base(error)
                 }
             }
-        }
-    }
-
-    extension Map where Source: Swift::Error, Target: Swift::Error, Failure == Never {
-
-        @inlinable
-        public func errorParser<P: Parsing & ~Copyable>(_ upstream: consuming P) -> Error.Parser<P>
-        where
-            P.Input: ~Copyable & ~Escapable,
-            P.Output: ~Copyable & ~Escapable,
-            P.Failure == Source
-        {
-            .init(self, upstream)
         }
     }
 

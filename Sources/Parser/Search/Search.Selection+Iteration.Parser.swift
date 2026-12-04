@@ -7,9 +7,9 @@
 
         public func parser<I: Iterating & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
-        ) -> Parser::Parser<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Error, I.Failure>>
+        ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Error, I.Failure>>
         where I.Element: Copyable & Escapable, I.Element == Pattern.Element {
-            Parser::Parser { input throws(Either<Error, I.Failure>) in
+            Parser::Parser.Witness { input throws(Either<Error, I.Failure>) in
                 var output: [I.Element] = []
                 try self.forEach(in: &input) { output.append($0) }
                 return output

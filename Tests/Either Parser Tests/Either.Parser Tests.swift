@@ -48,7 +48,7 @@
         }
     }
 
-    @Builder<Substring>
+    @Parser.Builder<Substring>
     private func branch(_ useLeft: Bool) -> Either<Literal, Literal>.Parser {
         if useLeft {
             Literal("a")
@@ -99,7 +99,7 @@
             let selected: Either<Literal, Literal> = .left(Literal("a"))
             var input: Substring = "aab"
             #expect(try selected.parser().parse(&input) == "a")
-            #expect(try Parser { selected }.parse(&input) == "a")
+            #expect(try Parser.Witness { selected }.parse(&input) == "a")
             #expect(input == "b")
         }
     }

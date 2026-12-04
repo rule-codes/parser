@@ -6,9 +6,9 @@ struct Cursor: ~Copyable, ~Escapable {
     init(_ values: Span<Int>) { self.values = values }
 }
 
-@Builder<Cursor>
-func branch(_ left: Bool) -> Either<Parser<Cursor, Span<Int>, Never>, Parser<Cursor, Span<Int>, Never>>.Parser {
-    if left { Parser<Cursor, Span<Int>, Never> { $0.values } } else { Parser<Cursor, Span<Int>, Never> { $0.values } }
+@Parser.Builder<Cursor>
+func branch(_ left: Bool) -> Either<Parser.Witness<Cursor, Span<Int>, Never>, Parser.Witness<Cursor, Span<Int>, Never>>.Parser {
+    if left { Parser.Witness<Cursor, Span<Int>, Never> { $0.values } } else { Parser.Witness<Cursor, Span<Int>, Never> { $0.values } }
 }
 
 func scopedResult() throws {

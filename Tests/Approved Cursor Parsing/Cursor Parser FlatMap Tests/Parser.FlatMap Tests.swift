@@ -2,7 +2,7 @@
     import Parser
     import Checkpoint
     import Always
-    import Cursor_Parser_Test_Support
+    import Parser_Cursor_Test_Support
     import Cursor
     import Testing
 
@@ -19,7 +19,7 @@
     extension `Parser.FlatMap Tests`.`FlatMap.Parser`.Unit {
         @Test
         func `chains parsers where second depends on first output`() throws(any Swift::Error) {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
                 .flatMap { count -> CursorParserTest.Take in
                     CursorParserTest.Take(Int(count))
                 }
@@ -35,7 +35,7 @@
     extension `Parser.FlatMap Tests`.`FlatMap.Parser`.`Edge Case` {
         @Test
         func `upstream failure prevents downstream execution`() {
-            let parser = Parser::First.Element<ArraySlice<UInt8>>()
+            let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
                 .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(0) }
             var input = ArraySlice<UInt8>([])
 

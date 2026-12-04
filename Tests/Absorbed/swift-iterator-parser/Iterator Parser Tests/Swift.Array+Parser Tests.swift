@@ -19,7 +19,7 @@
         func `an array reports a mismatch`() {
             var input = Characters("swim")
 
-            #expect(throws: Parser::ConsumingLiteral<Characters>.Error.mismatch) {
+            #expect(throws: Parser::Parser.Literal<Characters>.Error.mismatch) {
                 try prefix(Array("swift")).parse(&input)
             }
         }
@@ -28,7 +28,7 @@
         func `an array reports the end of input as a short match`() {
             var input = Characters("sw")
 
-            #expect(throws: Parser::ConsumingLiteral<Characters>.Error.mismatch) {
+            #expect(throws: Parser::Parser.Literal<Characters>.Error.mismatch) {
                 try prefix(Array("swift")).parse(&input)
             }
         }
@@ -44,9 +44,9 @@
 
         @Test
         func `a Parser block lifts an array literal`() throws(any Swift::Error) {
-            let parser = Parser::Parser {
-                Parser::ConsumingLiteral<Characters>(Array("swift"))
-                Parser::ConsumingLiteral<Characters>(Array("-"))
+            let parser = Parser::Parser.Witness {
+                Parser::Parser.Literal<Characters>(Array("swift"))
+                Parser::Parser.Literal<Characters>(Array("-"))
             }
             var input = Characters("swift-parser")
 
@@ -84,19 +84,19 @@
     private struct OptionalPrefix: Parsing {
         typealias Input = Characters
         typealias Output = Void?
-        typealias Failure = Parser::ConsumingLiteral<Characters>.Error
+        typealias Failure = Parser::Parser.Literal<Characters>.Error
 
         let includePrefix: Bool
 
         var body: some Parsing<Characters, Void?, Failure> {
             if includePrefix {
-                Parser::ConsumingLiteral<Characters>(Array("swift"))
+                Parser::Parser.Literal<Characters>(Array("swift"))
             }
         }
     }
 
-    @Builder<Characters>
-    private func prefix(_ elements: [Character]) -> Parser::ConsumingLiteral<Characters> {
-        Parser::ConsumingLiteral<Characters>(elements)
+    @Parser.Builder<Characters>
+    private func prefix(_ elements: [Character]) -> Parser::Parser.Literal<Characters> {
+        Parser::Parser.Literal<Characters>(elements)
     }
 #endif

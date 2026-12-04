@@ -21,7 +21,7 @@
         func `failure leaves the original input intact`() {
             var input: Substring = "abc-"
             #expect(throws: Search<String>.Error.notFound) {
-                _ = try Parser { Search("--").selecting(.start) }.parse(&input)
+                _ = try Parser.Witness { Search("--").selecting(.start) }.parse(&input)
             }
             #expect(input == "abc-")
         }

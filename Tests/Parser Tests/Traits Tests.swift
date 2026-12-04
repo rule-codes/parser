@@ -9,7 +9,7 @@
         struct `Parser traits compose through one import` {
             @Test
             func `prefix recognition sequencing punctuation and mapping compose`() throws {
-                let parser = Parser {
+                let parser = Parser.Witness {
                     Repetition((Cardinal(1)...), operation: Predicate<Character> { $0 != "," }).parser(for: Substring.self)
                     ","
                     Repetition((Cardinal(1)...), operation: Predicate<Character> { $0 >= "0" && $0 <= "9" }).parser(for: Substring.self)

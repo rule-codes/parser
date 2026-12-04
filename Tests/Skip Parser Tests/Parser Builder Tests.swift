@@ -14,7 +14,7 @@
             func `a block accepts twelve elements`() throws(any Swift::Error) {
                 var input: Substring = "abcdefghijkZ"
 
-                let output = try Parser::Parser {
+                let output = try Parser::Parser.Witness {
                     Ignore("a")
                     Ignore("b")
                     Ignore("c")
@@ -37,7 +37,7 @@
             @Test
             func `a block infers its input from the elements`() throws(any Swift::Error) {
                 var input: Substring = "aZ"
-                let sequence = Parser::Parser {
+                let sequence = Parser::Parser.Witness {
                     Ignore("a")
                     Literal("Z")
                 }
@@ -46,7 +46,7 @@
 
             @Test
             func `a block's failure is its body's failure`() {
-                let sequence = Parser::Parser {
+                let sequence = Parser::Parser.Witness {
                     Ignore("a")
                     Literal("Z")
                 }
@@ -113,7 +113,7 @@
         typealias Failure = ByteMismatch
 
         var body: some Parsing<Cursor, UInt8, ByteMismatch> {
-            Parser::Parser {
+            Parser::Parser.Witness {
                 ByteMarker(0x28)
                 ByteValue()
                 ByteMarker(0x29)

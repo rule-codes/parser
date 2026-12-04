@@ -1,5 +1,4 @@
 #if FlatMap
-    public import Parser_Core
     public import FlatMap
     public import Either
 

@@ -1,5 +1,3 @@
-public import Parser_Core
-
 extension Swift::Optional
 where
     Wrapped: Parser::Parsing,
@@ -36,10 +34,10 @@ extension Swift::Optional.Parser where Wrapped: Parser::Parsing, Wrapped.Input: 
     }
 }
 
-extension Parser::Builder where Input: ~Copyable & ~Escapable {
+extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
 
     @inlinable
-    public static func buildIf<P: Parser::Parsing>(
+    public static func buildOptional<P: Parser::Parsing>(
         _ parser: P?
     ) -> Swift::Optional<P>.Parser
     where

@@ -1,5 +1,3 @@
-public import Parser_Core
-
 extension Swift::Result
 where
     Success: Parser::Parsing & ~Copyable,
@@ -42,7 +40,7 @@ where
     Success.Failure == Failure
 {}
 
-extension Parser::Builder where Input: ~Copyable & ~Escapable {
+extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
     @inlinable
     public static func buildExpression<P: Parser::Parsing & ~Copyable>(
         _ result: consuming Swift::Result<P, P.Failure>

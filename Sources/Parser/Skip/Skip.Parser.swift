@@ -1,5 +1,4 @@
 #if Skip
-    public import Parser_Core
     public import Skip
     public import Either
 
@@ -27,9 +26,7 @@
 
             public let next: N
 
-            public let accumulatedFailure: (A.Failure) -> Failure
-
-            public let nextFailure: (N.Failure) -> Failure
+            public let failure: (accumulated: (A.Failure) -> Failure, next: (N.Failure) -> Failure)
 
             @inlinable
             public init(
@@ -41,8 +38,7 @@
                 self.base = Skip()
                 self.accumulated = accumulated
                 self.next = next
-                self.accumulatedFailure = accumulatedFailure
-                self.nextFailure = nextFailure
+                self.failure = (accumulated: accumulatedFailure, next: nextFailure)
             }
 
             @inlinable
@@ -51,13 +47,13 @@
                 do throws(A.Failure) {
                     output = try accumulated.parse(&input)
                 } catch {
-                    throw accumulatedFailure(error)
+                    throw failure.accumulated(error)
                 }
                 let dropped: Dropped
                 do throws(N.Failure) {
                     dropped = try next.parse(&input)
                 } catch {
-                    throw nextFailure(error)
+                    throw failure.next(error)
                 }
                 return base(output, dropped)
             }
