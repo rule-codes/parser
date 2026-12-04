@@ -22,3 +22,6 @@ extension Parser {
         }
     }
 }
+
+@available(*, deprecated, renamed: "Parser.Trace")
+public typealias Trace = Parser.Trace

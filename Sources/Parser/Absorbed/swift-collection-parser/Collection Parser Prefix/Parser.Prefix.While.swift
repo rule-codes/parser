@@ -7,23 +7,49 @@
         where Input.Element: Copyable {
 
             @usableFromInline
-            let minLength: Int
+            let minimum: Int
 
             @usableFromInline
-            let maxLength: Int
+            let maximum: Int
 
             @usableFromInline
             let predicate: (Input.Element) -> Bool
 
             @inlinable
             public init(
-                minLength: Cardinal = 0,
-                maxLength: Cardinal? = nil,
+                minimum: Cardinal = 0,
+                maximum: Cardinal? = nil,
                 _ predicate: @escaping (Input.Element) -> Bool
             ) {
-                self.minLength = Int(clamping: minLength)
-                self.maxLength = maxLength.map { Int(clamping: $0) } ?? .max
+                self.minimum = Int(clamping: minimum)
+                self.maximum = maximum.map { Int(clamping: $0) } ?? .max
                 self.predicate = predicate
+            }
+
+            @available(*, deprecated, renamed: "init(minimum:maximum:_:)")
+            @inlinable
+            public init(
+                minLength: Int,
+                maxLength: Int?,
+                _ predicate: @escaping (Input.Element) -> Bool
+            ) {
+                self.init(
+                    minimum: Cardinal(UInt(clamping: minLength)),
+                    maximum: maxLength.map { Cardinal(UInt(clamping: $0)) },
+                    predicate
+                )
+            }
+
+            @available(*, deprecated, renamed: "init(minimum:_:)")
+            @inlinable
+            public init(minLength: Int, _ predicate: @escaping (Input.Element) -> Bool) {
+                self.init(minimum: Cardinal(UInt(clamping: minLength)), predicate)
+            }
+
+            @available(*, deprecated, renamed: "init(maximum:_:)")
+            @inlinable
+            public init(maxLength: Int?, _ predicate: @escaping (Input.Element) -> Bool) {
+                self.init(maximum: maxLength.map { Cardinal(UInt(clamping: $0)) }, predicate)
             }
         }
     }
@@ -41,7 +67,7 @@
             var endIndex = input.startIndex
 
             while endIndex < input.endIndex {
-                if count >= maxLength {
+                if count >= maximum {
                     break
                 }
                 guard predicate(input[endIndex]) else {
@@ -51,8 +77,8 @@
                 count += 1
             }
 
-            guard count >= minLength else {
-                throw .countTooLow(expected: minLength, got: count)
+            guard count >= minimum else {
+                throw .countTooLow(expected: minimum, got: count)
             }
 
             let result = input[input.startIndex..<endIndex]

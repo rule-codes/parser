@@ -24,4 +24,7 @@
             }
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.Literal")
+    public typealias ConsumingLiteral = Parser.Literal
 #endif

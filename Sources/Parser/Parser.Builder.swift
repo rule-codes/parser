@@ -41,3 +41,6 @@ extension Parser.Builder where Input: ~Copyable & ~Escapable {
         first
     }
 }
+
+@available(*, deprecated, renamed: "Parser.Builder")
+public typealias Builder = Parser.Builder

@@ -34,7 +34,7 @@
     {
 
         @inlinable
-        public consuming func mapError<NewFailure: Swift::Error>(
+        public consuming func mapFailure<NewFailure: Swift::Error>(
             _ transform: @escaping (Failure) -> NewFailure
         ) -> Map::Map<Failure, NewFailure, Never>.Error.Parser<Self> {
             Map::Map<Failure, NewFailure, Never>.Error.Parser(Map::Map(transform), self)

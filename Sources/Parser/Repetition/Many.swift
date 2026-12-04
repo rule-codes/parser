@@ -109,6 +109,13 @@
             public let minimum: Int
             public let maximum: Int
             public let rejection: (element: (Element.Failure) -> Bool, separator: (Separator.Failure) -> Bool)
+
+            @available(*, deprecated, renamed: "rejection.element")
+            public var rejected: (Element.Failure) -> Bool { rejection.element }
+
+            @available(*, deprecated, renamed: "rejection.separator")
+            public var separatorRejected: (Separator.Failure) -> Bool { rejection.separator }
+
             @usableFromInline
             internal init(
                 bounds: (minimum: Int, maximum: Int),
@@ -251,4 +258,7 @@
         Element.Failure: Equatable,
         Separator.Failure: Equatable
     {}
+
+    @available(*, deprecated, renamed: "Parser.Many")
+    public typealias Many = Parser.Many
 #endif

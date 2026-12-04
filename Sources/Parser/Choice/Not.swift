@@ -33,4 +33,7 @@
     extension Parsing where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable {
         public func not(rejected: @escaping (Failure) -> Bool) -> Parser.Not<Self> { .init(self, rejected: rejected) }
     }
+
+    @available(*, deprecated, renamed: "Parser.Not")
+    public typealias Not = Parser.Not
 #endif

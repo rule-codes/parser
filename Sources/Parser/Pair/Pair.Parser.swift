@@ -23,6 +23,12 @@
 
             public let failure: (first: (First.Failure) -> Failure, second: (Second.Failure) -> Failure)
 
+            @available(*, deprecated, renamed: "failure.first")
+            public var firstFailure: (First.Failure) -> Failure { failure.first }
+
+            @available(*, deprecated, renamed: "failure.second")
+            public var secondFailure: (Second.Failure) -> Failure { failure.second }
+
             @inlinable
             public init(
                 _ first: consuming First,

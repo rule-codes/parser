@@ -51,4 +51,9 @@
             return result
         }
     }
+
+    extension Parser::Parser.Prefix {
+        @available(*, deprecated, renamed: "Parser.Prefix.Before")
+        public typealias UpTo = Before
+    }
 #endif

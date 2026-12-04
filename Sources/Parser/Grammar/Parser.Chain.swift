@@ -97,3 +97,6 @@ extension Parsing {
         Parser.Chain.Access(operand: self)
     }
 }
+
+@available(*, deprecated, renamed: "Parser.Chain")
+public typealias Chain = Parser.Chain

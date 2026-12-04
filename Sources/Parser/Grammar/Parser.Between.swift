@@ -124,4 +124,7 @@
             Parser.Surrounded(delimiter: delimiter, content: self)
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.Between")
+    public typealias Between = Parser.Between
 #endif

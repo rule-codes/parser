@@ -33,6 +33,18 @@
                     serialization: (first: (P0.Failure) -> Bool, second: (P1.Failure) -> Bool)
                 )
 
+            @available(*, deprecated, renamed: "rejection.first")
+            public var rejectFirst: (P0.Failure) -> Bool { rejection.first }
+
+            @available(*, deprecated, renamed: "rejection.second")
+            public var rejectSecond: (P1.Failure) -> Bool { rejection.second }
+
+            @available(*, deprecated, renamed: "rejection.serialization.first")
+            public var serializationRejectFirst: (P0.Failure) -> Bool { rejection.serialization.first }
+
+            @available(*, deprecated, renamed: "rejection.serialization.second")
+            public var serializationRejectSecond: (P1.Failure) -> Bool { rejection.serialization.second }
+
             public init(
                 _ p0: P0,
                 _ p1: P1,
@@ -69,4 +81,7 @@
             }
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.Choice")
+    public typealias OneOf = Parser.Choice
 #endif

@@ -14,7 +14,7 @@ extension User.Parser {
                 age
                 "\n"
             }
-            .mapError { _ in Rejected.record }
+            .mapFailure { _ in Rejected.record }
         }
     }
 
@@ -40,7 +40,7 @@ extension User.Parser {
         )
         .parser(for: Substring.self)
         .map { String($0) }
-        .mapError { _ in Rejected.record }
+        .mapFailure { _ in Rejected.record }
     }
 }
 

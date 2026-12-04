@@ -16,3 +16,6 @@ extension Parser {
         }
     }
 }
+
+@available(*, deprecated, renamed: "Parser.Profile")
+public typealias Profile = Parser.Profile

@@ -30,4 +30,7 @@
             case expectedEnd(remaining: Int)
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.End")
+    public typealias End = Parser.End
 #endif

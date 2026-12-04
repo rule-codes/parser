@@ -27,4 +27,7 @@
             }
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.Optionally")
+    public typealias Optionally = Parser.Optionally
 #endif

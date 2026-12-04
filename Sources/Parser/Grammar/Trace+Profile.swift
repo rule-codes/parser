@@ -43,6 +43,18 @@ extension Parser.Profile.Stats {
         }
     }
 
+    @available(*, deprecated, renamed: "duration.total")
+    public var totalDuration: Duration { duration.total }
+
+    @available(*, deprecated, renamed: "duration.minimum")
+    public var minDuration: Duration? { duration.minimum }
+
+    @available(*, deprecated, renamed: "duration.maximum")
+    public var maxDuration: Duration { duration.maximum }
+
+    @available(*, deprecated, renamed: "duration.average")
+    public var averageDuration: Duration { duration.average }
+
     public var rate: (success: Double, failure: Double) {
         _state.withLock { state in
             guard state.invocations > 0 else { return (success: 0, failure: 0) }
@@ -52,6 +64,9 @@ extension Parser.Profile.Stats {
             )
         }
     }
+
+    @available(*, deprecated, renamed: "rate.success")
+    public var successRate: Double { rate.success }
 
     @inlinable
     package func record(succeeded: Swift::Bool, elapsed: Duration) {

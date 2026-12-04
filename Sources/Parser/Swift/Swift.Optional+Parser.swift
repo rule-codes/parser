@@ -47,4 +47,17 @@ extension Parser::Parser.Builder where Input: ~Copyable & ~Escapable {
     {
         .init(parser)
     }
+
+    @available(*, deprecated, renamed: "buildOptional(_:)")
+    @inlinable
+    public static func buildIf<P: Parser::Parsing>(
+        _ parser: P?
+    ) -> Swift::Optional<P>.Parser
+    where
+        P.Input == Input,
+        P.Input: ~Copyable & ~Escapable,
+        P.Output: ~Copyable & Escapable
+    {
+        buildOptional(parser)
+    }
 }

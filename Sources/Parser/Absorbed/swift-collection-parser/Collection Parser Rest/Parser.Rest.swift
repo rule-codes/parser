@@ -23,4 +23,7 @@
             return result
         }
     }
+
+    @available(*, deprecated, renamed: "Parser.Rest")
+    public typealias Rest = Parser.Rest
 #endif

@@ -28,6 +28,12 @@
 
             public let failure: (accumulated: (A.Failure) -> Failure, next: (N.Failure) -> Failure)
 
+            @available(*, deprecated, renamed: "failure.accumulated")
+            public var accumulatedFailure: (A.Failure) -> Failure { failure.accumulated }
+
+            @available(*, deprecated, renamed: "failure.next")
+            public var nextFailure: (N.Failure) -> Failure { failure.next }
+
             @inlinable
             public init(
                 _ accumulated: consuming A,

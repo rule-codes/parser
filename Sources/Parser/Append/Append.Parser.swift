@@ -38,6 +38,15 @@
                     append: (Failure) -> ParseFailure
                 )
 
+            @available(*, deprecated, renamed: "failure.accumulated")
+            public var accumulatedFailure: (A.Failure) -> ParseFailure { failure.accumulated }
+
+            @available(*, deprecated, renamed: "failure.next")
+            public var nextFailure: (N.Failure) -> ParseFailure { failure.next }
+
+            @available(*, deprecated, renamed: "failure.append")
+            public var appendFailure: (Failure) -> ParseFailure { failure.append }
+
             @inlinable
             public init(
                 _ base: Append,

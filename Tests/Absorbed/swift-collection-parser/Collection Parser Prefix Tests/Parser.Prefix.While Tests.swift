@@ -54,8 +54,8 @@
         }
 
         @Test
-        func `minLength enforcement fails when too few match`() {
-            let parser = Parser::Parser.Prefix.While<CollectionParserTest.Input>(minLength: 3) {
+        func `minimum enforcement fails when too few match`() {
+            let parser = Parser::Parser.Prefix.While<CollectionParserTest.Input>(minimum: 3) {
                 $0 >= 0x30 && $0 <= 0x39
             }
 
@@ -67,8 +67,8 @@
         }
 
         @Test
-        func `maxLength caps consumed count`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Prefix.While<CollectionParserTest.Input>(maxLength: 2) { _ in true }
+        func `maximum caps consumed count`() throws(any Swift::Error) {
+            let parser = Parser::Parser.Prefix.While<CollectionParserTest.Input>(maximum: 2) { _ in true }
             var input = CollectionParserTest.Input([0x01, 0x02, 0x03, 0x04])
 
             let result = try parser.parse(&input)
