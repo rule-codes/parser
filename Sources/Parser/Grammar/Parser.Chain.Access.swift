@@ -18,7 +18,7 @@ extension Parser.Chain.Access {
         _ op: Op,
         combine: @escaping (Operand.Output, Op.Output, Operand.Output) -> Operand.Output
     ) -> Parser.Chain.Left<Operand, Op>
-    where Op.Input == Operand.Input, Operand.Input: Copyable & Restorable, Operand.Input.Checkpoint: Equatable {
+    where Op.Input == Operand.Input, Operand.Input: Copyable & Checkpoint.`Protocol`, Operand.Input.Checkpoint: Equatable {
         Parser.Chain.Left(operand: operand, operator: op, combine: combine)
     }
 
@@ -27,7 +27,7 @@ extension Parser.Chain.Access {
         _ op: Op,
         combine: @escaping (Operand.Output, Op.Output, Operand.Output) -> Operand.Output
     ) -> Parser.Chain.Right<Operand, Op>
-    where Op.Input == Operand.Input, Operand.Input: Copyable & Restorable, Operand.Input.Checkpoint: Equatable {
+    where Op.Input == Operand.Input, Operand.Input: Copyable & Checkpoint.`Protocol`, Operand.Input.Checkpoint: Equatable {
         Parser.Chain.Right(operand: operand, operator: op, combine: combine)
     }
 }

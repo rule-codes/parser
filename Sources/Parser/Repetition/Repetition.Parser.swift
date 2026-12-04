@@ -8,7 +8,7 @@
     where
         Bounds: Cardinal.Range,
         Operation: Parsing & ~Copyable,
-        Operation.Input: Restorable & ~Copyable & ~Escapable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable
     {
@@ -23,19 +23,31 @@
     }
 
     extension Repetition.Parser
-    where Bounds: Cardinal.Range, Operation: Parsing & ~Copyable, Operation.Input: Restorable & ~Copyable & ~Escapable, Operation.Input.Checkpoint: Equatable, Operation.Output: Copyable & Escapable {
+    where
+        Bounds: Cardinal.Range,
+        Operation: Parsing & ~Copyable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
+        Operation.Input.Checkpoint: Equatable,
+        Operation.Output: Copyable & Escapable
+    {
         public typealias Output = [Operation.Output]
 
         public typealias Failure = Either<Repetition<Bounds, Operation>.Error, Fatal>
     }
 
     extension Repetition.Parser
-    where Bounds: Cardinal.Range, Operation: Parsing & ~Copyable, Operation.Input: Restorable & ~Copyable & ~Escapable, Operation.Input.Checkpoint: Equatable, Operation.Output: Copyable & Escapable {
+    where
+        Bounds: Cardinal.Range,
+        Operation: Parsing & ~Copyable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
+        Operation.Input.Checkpoint: Equatable,
+        Operation.Output: Copyable & Escapable
+    {
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             guard wrapped.bounds.bounds != .empty else { throw .left(.emptyBounds) }
             var output: Output = []
             var count = Cardinal.zero
-            while wrapped.bounds.permitsAnother(after: count) {
+            while wrapped.bounds.continues(after: count) {
                 let saved = input.checkpoint
                 guard count.rawValue != UInt.max else { throw .left(.countOverflow) }
                 do throws(Operation.Failure) {
@@ -67,7 +79,7 @@
     where
         Bounds: Cardinal.Range,
         Operation: Parsing<Operation.Input, Operation.Output, Operation.Failure> & Copyable,
-        Operation.Input: Restorable & ~Copyable & ~Escapable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable
     {}

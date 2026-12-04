@@ -5,7 +5,7 @@ extension Parser.Expression {
     public struct Climbing<Atom: Parsing, Op: Parsing>
     where
         Atom.Input == Op.Input,
-        Atom.Input: Copyable & Restorable,
+        Atom.Input: Copyable & Checkpoint.`Protocol`,
         Atom.Input.Checkpoint: Equatable
     {
 

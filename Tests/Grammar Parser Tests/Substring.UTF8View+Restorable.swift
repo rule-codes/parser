@@ -1,7 +1,7 @@
 public import Checkpoint
 import Parser
 
-extension Substring.UTF8View: @retroactive Restorable {
+extension Substring.UTF8View: @retroactive Checkpoint.`Protocol` {
 
     public struct ParserTestCheckpoint: Equatable {
         let view: Substring.UTF8View

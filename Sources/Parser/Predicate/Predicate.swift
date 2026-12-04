@@ -5,7 +5,7 @@
 
     extension Predicate where T: ~Copyable & ~Escapable {
 
-        public func parser<I: Iterating & ~Copyable & ~Escapable>(
+        public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: I.Type
         ) -> Parser::Parser.Witness<I, T, Either<Parser::Parser.Condition.Error, I.Failure>>
         where I.Element == T, I.Element: ~Copyable & ~Escapable {

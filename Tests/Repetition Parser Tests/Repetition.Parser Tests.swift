@@ -91,7 +91,7 @@
         }
     }
 
-    private struct ScopedInput: Restorable, ~Copyable, ~Escapable {
+    private struct ScopedInput: Checkpoint.`Protocol`, ~Copyable, ~Escapable {
         let values: Span<Int>
         var position: Int = 0
         @_lifetime(copy values)

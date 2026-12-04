@@ -4,7 +4,7 @@
     extension Parser {
         public struct Peek<Upstream: Parsing>: Parsing
         where
-            Upstream.Input: Restorable & ~Copyable & ~Escapable,
+            Upstream.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Upstream.Output: ~Copyable & Escapable
         {
 
@@ -38,7 +38,7 @@
     }
 
     extension Parsing
-    where Input: Restorable & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
+    where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
 
         @inlinable
         public func peek() -> Parser::Parser.Peek<Self> {

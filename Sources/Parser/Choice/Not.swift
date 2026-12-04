@@ -3,7 +3,7 @@
 
     extension Parser {
         public struct Not<Upstream: Parsing>: Parsing
-        where Upstream.Input: Restorable & ~Copyable & ~Escapable, Upstream.Output: ~Copyable & ~Escapable {
+        where Upstream.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Upstream.Output: ~Copyable & ~Escapable {
 
             public typealias Input = Upstream.Input
             public typealias Output = Void
@@ -30,7 +30,7 @@
             }
         }
     }
-    extension Parsing where Input: Restorable & ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable {
+    extension Parsing where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable {
         public func not(rejected: @escaping (Failure) -> Bool) -> Parser.Not<Self> { .init(self, rejected: rejected) }
     }
 #endif

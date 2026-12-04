@@ -3,7 +3,7 @@
     public import Checkpoint
 
     extension Parser {
-        public struct Many<Source: Restorable & ~Copyable & ~Escapable, Element: Parsing>: Parsing
+        public struct Many<Source: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Element: Parsing>: Parsing
         where
             Element.Input == Source,
             Element.Input: ~Copyable & ~Escapable,

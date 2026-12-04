@@ -4,7 +4,7 @@ extension Parser.Chain {
     public struct Right<Operand: Parsing, Operator: Parsing>
     where
         Operand.Input == Operator.Input,
-        Operand.Input: Copyable & Restorable,
+        Operand.Input: Copyable & Checkpoint.`Protocol`,
         Operand.Input.Checkpoint: Equatable
     {
 

@@ -7,7 +7,7 @@
 
     @Suite struct PredicateIterationParserTests {
         private enum Fault: Swift.Error, Equatable { case source }
-        private struct Input: Iterating {
+        private struct Input: Iterator::Iterator.`Protocol` {
             var elements: ArraySlice<Int>
             var fails = false
             mutating func next() throws(Fault) -> Int? {
@@ -57,7 +57,7 @@
         }
 
         private struct Token: ~Copyable { let value: Int }
-        private struct Tokens: Iterating, ~Copyable {
+        private struct Tokens: Iterator::Iterator.`Protocol`, ~Copyable {
             var value = 0
             mutating func next() -> Token? {
                 value += 1
@@ -77,7 +77,7 @@
         @_lifetime(copy values)
         init(_ values: Span<Int>) { self.values = values }
     }
-    private struct Loans: Iterating, ~Copyable, ~Escapable {
+    private struct Loans: Iterator::Iterator.`Protocol`, ~Copyable, ~Escapable {
         let values: Span<Int>
         var offset = 0
         @_lifetime(copy values)

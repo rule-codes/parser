@@ -5,7 +5,7 @@
 
     extension Search.Selection where Pattern: Swift::Collection, Pattern.Element: Equatable {
 
-        public func parser<I: Iterating & ~Copyable & ~Escapable>(
+        public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
         ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Error, I.Failure>>
         where I.Element: Copyable & Escapable, I.Element == Pattern.Element {

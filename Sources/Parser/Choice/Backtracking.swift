@@ -4,7 +4,7 @@
     extension Parser {
         public struct Backtracking<Upstream: Parsing>: Parsing
         where
-            Upstream.Input: Restorable & ~Copyable & ~Escapable,
+            Upstream.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Upstream.Output: ~Copyable & Escapable
         {
 
@@ -23,7 +23,7 @@
         }
     }
 
-    extension Parsing where Input: Restorable & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
+    extension Parsing where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         public func backtracking() -> Parser.Backtracking<Self> { Parser.Backtracking(self) }
     }
 #endif

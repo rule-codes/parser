@@ -3,7 +3,7 @@
 
     extension Parser {
         public struct Optionally<Wrapped: Parsing>: Parsing
-        where Wrapped.Input: Restorable & ~Copyable & ~Escapable, Wrapped.Output: ~Copyable & Escapable {
+        where Wrapped.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Wrapped.Output: ~Copyable & Escapable {
 
             public typealias Input = Wrapped.Input
             public typealias Output = Wrapped.Output?

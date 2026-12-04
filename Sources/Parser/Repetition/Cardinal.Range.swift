@@ -49,7 +49,7 @@
     public import Either
 
     extension Cardinal.Range {
-        public func parser<I: Iterating & ~Copyable & ~Escapable>(
+        public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
         ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Repetition<Self, Void>.Error, I.Failure>>
         where I.Element: Copyable & Escapable {
@@ -73,14 +73,14 @@
             _ build: () -> P
         ) -> Repetition<Self, P>.Parser<Rejection, Fatal>
         where
-            P.Input: Restorable & ~Copyable & ~Escapable,
+            P.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             P.Input.Checkpoint: Equatable,
             P.Output: Copyable & Escapable,
             P.Failure == Either<Rejection, Fatal>
         {
             .init(.init(self, operation: build()))
         }
-        public func parser<Input: Restorable & ~Copyable & ~Escapable, P: Parsing & ~Copyable, Rejection: Swift::Error, Fatal: Swift::Error>(
+        public func parser<Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, P: Parsing & ~Copyable, Rejection: Swift::Error, Fatal: Swift::Error>(
             for input: Input.Type,
             @Parser.Builder<Input> _ build: () -> P
         ) -> Repetition<Self, P>.Parser<Rejection, Fatal>
