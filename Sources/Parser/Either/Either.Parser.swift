@@ -67,6 +67,7 @@
                 } catch {
                     throw .left(error)
                 }
+
             case .right(let parser):
                 do throws(Right.Failure) {
                     return try parser.parse(&input)

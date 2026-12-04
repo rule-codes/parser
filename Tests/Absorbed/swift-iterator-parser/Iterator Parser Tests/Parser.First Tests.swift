@@ -2,7 +2,6 @@
     import Either
     import Iterator
     import Parser
-    import Parser
     import Testing
 
     @Suite

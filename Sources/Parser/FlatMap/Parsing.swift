@@ -221,6 +221,7 @@
                 switch prism.match(source) {
                 case .left(let target):
                     transform(target)
+
                 case .right(let focus):
                     focus
                 }
@@ -247,6 +248,7 @@
                 switch prism.match(source) {
                 case .left(let target):
                     transform(target)
+
                 case .right(let focus):
                     focus
                 }
@@ -274,6 +276,7 @@
                 switch prism.match(source) {
                 case .left(let target):
                     throw transform(target)
+
                 case .right(let focus):
                     return focus
                 }
@@ -302,6 +305,7 @@
                 switch prism.match(source) {
                 case .left(let target):
                     throw transform(target)
+
                 case .right(let focus):
                     return focus
                 }

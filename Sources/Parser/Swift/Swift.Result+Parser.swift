@@ -27,6 +27,7 @@ extension Swift::Result.Parser where Success: Parser::Parsing & ~Copyable, Input
         switch wrapped {
         case .success(let parser):
             return try parser.parse(&input)
+
         case .failure(let error):
             throw error
         }

@@ -48,6 +48,7 @@
                         input.seek(to: saved)
                         guard wrapped.bounds.contains(count) else { throw .left(.insufficient(actual: count)) }
                         return output
+
                     case .right(let fatal):
                         throw .right(fatal)
                     }
