@@ -85,6 +85,7 @@ let package = Package(
         .trait(name: "Choice", description: "Approved Choice integration", enabledTraits: []),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/checkpoint",
             branch: "main"
@@ -183,7 +184,8 @@ let package = Package(
         .target(
             name: "Parser Test Support",
             dependencies: [
-                .target(name: "Parser")
+                .target(name: "Parser"),
+                .product(name: "Diagnostic Test Support", package: "diagnostic"),
             ],
             path: "Tests/Support",
             resources: [.copy("Fixtures")]
@@ -324,7 +326,10 @@ let package = Package(
         ),
         .testTarget(
             name: "Absorbed swift-product-parser Product Parser Tests",
-            dependencies: [.target(name: "Parser")],
+            dependencies: [
+                .target(name: "Parser"),
+                .product(name: "Diagnostic Test Support", package: "diagnostic"),
+            ],
             path: "Tests/Absorbed/swift-product-parser/Product Parser Tests",
             resources: [.copy("Fixtures")]
         ),

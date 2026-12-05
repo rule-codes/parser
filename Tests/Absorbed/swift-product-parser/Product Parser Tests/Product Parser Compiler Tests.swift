@@ -1,4 +1,5 @@
 #if Product
+    import Diagnostic_Test_Support
     import Foundation
     import Parser
     import Testing
@@ -27,48 +28,21 @@
         }
 
         private func typecheckFailure(named name: String) throws -> String {
-            let fixture = Bundle.module.resourceURL!
+            let fixture = try #require(Bundle.module.resourceURL)
                 .appendingPathComponent("Fixtures")
                 .appendingPathComponent(name)
-            let process = Process()
-            let standardError = Pipe()
-            #if os(macOS)
-                process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-                let launcher = ["swiftc"]
-            #elseif os(Windows)
-                let environment = ProcessInfo.processInfo.environment
-                let path = try #require(environment["PATH"] ?? environment["Path"])
-                let compiler =
-                    path.split(separator: ";")
-                    .lazy
-                    .map { URL(fileURLWithPath: String($0)).appendingPathComponent("swiftc.exe") }
-                    .first { FileManager.default.fileExists(atPath: $0.path) }
-                process.executableURL = compiler
-                let launcher: [String] = []
-            #else
-                process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-                let launcher = ["swiftc"]
-            #endif
-            process.arguments =
-                launcher + [
-                    "-typecheck",
-                    "-D", "Product",
-                    "-swift-version", "6",
-                    "-enable-experimental-feature", "Lifetimes",
-                    "-enable-experimental-feature", "MoveOnlyTuples",
-                    "-module-name", "ProductParserCapabilityProof",
-                    fixture.path,
-                ]
-            process.standardError = standardError
-            try process.run()
-            process.waitUntilExit()
-            let diagnostic = String(
-                decoding: standardError.fileHandleForReading.readDataToEndOfFile(),
-                as: UTF8.self
-            )
+            let run = try Compiler.run([
+                "-typecheck",
+                "-D", "Product",
+                "-swift-version", "6",
+                "-enable-experimental-feature", "Lifetimes",
+                "-enable-experimental-feature", "MoveOnlyTuples",
+                "-module-name", "ProductParserCapabilityProof",
+                fixture.path,
+            ])
 
-            #expect(process.terminationStatus != 0, "Fixture unexpectedly typechecked")
-            return diagnostic
+            #expect(run.rejected, "Fixture unexpectedly typechecked")
+            return run.output
         }
     }
 #endif
