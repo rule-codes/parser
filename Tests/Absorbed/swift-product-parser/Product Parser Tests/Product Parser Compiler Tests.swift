@@ -1,5 +1,5 @@
 #if Product
-    import Diagnostic_Test_Support
+    import Compiler_Test_Support
     import Foundation
     import Parser
     import Testing
