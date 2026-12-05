@@ -2,7 +2,6 @@
 !/.github
 !/Sources
 !/Tests
-!/Examples
 !/Checks
 !/Package.swift
 !/.spi.yml
@@ -27,12 +26,6 @@
 !/Tests/**/
 !/Tests/**/*.swift
 !/Tests/**/*.py
-/Examples/**
-!/Examples/**/
-!/Examples/**/*.swift
-!/Examples/**/*.txt
-!/Examples/**/*.pbxproj
-!/Examples/**/*.xcscheme
 /Checks/**
 !/Checks/**/
 !/Checks/**/*.swift
