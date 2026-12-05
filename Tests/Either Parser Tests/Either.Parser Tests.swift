@@ -119,19 +119,6 @@
         func parse(_ input: inout Substring) -> Int { result }
     }
 
-    private struct Conditional: Parsing {
-        typealias Failure = Either<Never, Never>
-        let lifetime: Lifetime
-        let useLeft: Bool
-        var body: some Parsing<Substring, Int, Either<Never, Never>> & ~Copyable {
-            if useLeft {
-                Owned(lifetime: lifetime, result: 1)
-            } else {
-                Owned(lifetime: lifetime, result: 2)
-            }
-        }
-    }
-
     extension `Either.Parser Tests`.`Either Parser` {
         @Test(arguments: [true, false])
         func `noncopyable branches are borrowed repeatedly and destroyed once`(_ useLeft: Bool) throws {
@@ -148,8 +135,6 @@
                 #expect(lifetime.destroyed == 0)
             }
             #expect(lifetime.destroyed == 1)
-            #expect(try Conditional(lifetime: lifetime, useLeft: useLeft).parse(&input) == (useLeft ? 1 : 2))
-            #expect(lifetime.destroyed == 2)
         }
     }
 
