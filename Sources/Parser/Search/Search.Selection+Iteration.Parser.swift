@@ -7,7 +7,7 @@
 
         public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
-        ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Error, I.Failure>>
+        ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Search.Error, I.Failure>>
         where I.Element: Copyable & Escapable, I.Element == Pattern.Element {
             Parser::Parser.Witness { input throws(Either<Error, I.Failure>) in
                 var output: [I.Element] = []
