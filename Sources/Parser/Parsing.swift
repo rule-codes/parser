@@ -6,7 +6,10 @@ public protocol Parsing<Input, Output, Failure>: ~Copyable {
 
     associatedtype Failure: Swift::Error = Never
 
-    associatedtype Body: ~Copyable = Never
+    // Copyable: with a noncopyable Body the requirement is a read coroutine, and the default's coroutine reached a
+    // conforming module as a shared function without a body, which a compiler with assertions (Windows) stops on
+    // (rule-codes/toolchain-issues#25).
+    associatedtype Body = Never
 
     @Parser.Builder<Input>
     var body: Body { borrowing get }
@@ -23,8 +26,6 @@ where
     Body == Never
 {
 
-    // Not @inlinable: a conforming module's copy of the inlined read accessor had no body, and Swift 6.4.3 with
-    // assertions (Windows) stops on it.
     public var body: Never {
         borrowing get {
             fatalError("\(Self.self) is a leaf parser: implement parse(_:) directly")
@@ -37,7 +38,7 @@ where
     Self: ~Copyable,
     Input: ~Copyable & ~Escapable,
     Output: ~Copyable & Escapable,
-    Body: Parsing & ~Copyable,
+    Body: Parsing,
     Body.Input: ~Copyable & ~Escapable,
     Body.Output: ~Copyable & Escapable
 {
