@@ -32,7 +32,7 @@
                 separator: Separator,
                 minimum: Cardinal = 0,
                 maximum: Cardinal? = nil,
-                trailing: Trailing = .rejected
+                trailing: Trailing = .forbidden
             ) {
                 self.element = element
                 self.separator = separator
@@ -72,17 +72,17 @@
                 self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)), maximum: maxCount.map { Cardinal(UInt(clamping: $0)) })
             }
 
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, trailing: $2 ? .allowed : .rejected)")
+            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, trailing: $2 ? .allowed : .forbidden)")
             @inlinable
             public init(
                 element: Element,
                 separator: Separator,
                 allowTrailing: Bool
             ) {
-                self.init(element: element, separator: separator, trailing: allowTrailing ? .allowed : .rejected)
+                self.init(element: element, separator: separator, trailing: allowTrailing ? .allowed : .forbidden)
             }
 
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, trailing: $3 ? .allowed : .rejected)")
+            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, trailing: $3 ? .allowed : .forbidden)")
             @inlinable
             public init(
                 element: Element,
@@ -90,10 +90,10 @@
                 minCount: Int,
                 allowTrailing: Bool
             ) {
-                self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)), trailing: allowTrailing ? .allowed : .rejected)
+                self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)), trailing: allowTrailing ? .allowed : .forbidden)
             }
 
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, maximum: $2, trailing: $3 ? .allowed : .rejected)")
+            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, maximum: $2, trailing: $3 ? .allowed : .forbidden)")
             @inlinable
             public init(
                 element: Element,
@@ -101,10 +101,10 @@
                 maxCount: Int?,
                 allowTrailing: Bool
             ) {
-                self.init(element: element, separator: separator, maximum: maxCount.map { Cardinal(UInt(clamping: $0)) }, trailing: allowTrailing ? .allowed : .rejected)
+                self.init(element: element, separator: separator, maximum: maxCount.map { Cardinal(UInt(clamping: $0)) }, trailing: allowTrailing ? .allowed : .forbidden)
             }
 
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, maximum: $3, trailing: $4 ? .allowed : .rejected)")
+            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, maximum: $3, trailing: $4 ? .allowed : .forbidden)")
             @inlinable
             public init(
                 element: Element,
@@ -118,7 +118,7 @@
                     separator: separator,
                     minimum: Cardinal(UInt(clamping: minCount)),
                     maximum: maxCount.map { Cardinal(UInt(clamping: $0)) },
-                    trailing: allowTrailing ? .allowed : .rejected
+                    trailing: allowTrailing ? .allowed : .forbidden
                 )
             }
         }
@@ -195,7 +195,7 @@
 
         public func separated<S: Parsing>(
             by separator: S,
-            trailing: Parser.Separated<Self, S>.Trailing = .rejected
+            trailing: Parser.Separated<Self, S>.Trailing = .forbidden
         ) -> Parser.Separated<Self, S>
         where S.Input == Input, Input: Copyable {
             Parser.Separated(
@@ -205,14 +205,14 @@
             )
         }
 
-        @available(*, deprecated, message: "rewrite: separated(by: $0, trailing: $1 ? .allowed : .rejected)")
+        @available(*, deprecated, message: "rewrite: separated(by: $0, trailing: $1 ? .allowed : .forbidden)")
         @inlinable
         public func separated<S: Parsing>(
             by separator: S,
             allowTrailing: Bool
         ) -> Parser.Separated<Self, S>
         where S.Input == Input, Input: Copyable {
-            separated(by: separator, trailing: allowTrailing ? .allowed : .rejected)
+            separated(by: separator, trailing: allowTrailing ? .allowed : .forbidden)
         }
     }
 

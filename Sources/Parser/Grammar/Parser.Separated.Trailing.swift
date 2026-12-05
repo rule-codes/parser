@@ -3,9 +3,15 @@
 
         public enum Trailing: Sendable, Equatable {
 
-            case rejected
+            case forbidden
 
             case allowed
         }
+    }
+
+    extension Parser.Separated.Trailing {
+
+        @available(*, deprecated, renamed: "forbidden")
+        public static var rejected: Self { .forbidden }
     }
 #endif
