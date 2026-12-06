@@ -60,7 +60,7 @@ extension `Parser.Debug Tests`.`Profile.Stats`.`Edge Case` {
         let iterations = 20_000
 
         await withTaskGroup(of: Void.self) { group in
-            (0..<iterations).forEach { i in
+            for i in (0..<iterations) {
                 group.addTask {
                     if i.isMultiple(of: 2) {
                         stats.record(succeeded: true, elapsed: .milliseconds(1))

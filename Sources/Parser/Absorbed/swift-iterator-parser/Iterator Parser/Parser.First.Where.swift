@@ -7,8 +7,6 @@
         public struct Where<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
         where Source.Element: Copyable & Escapable, Source.Failure == Never {
 
-            public typealias Output = Source.Element
-
             @usableFromInline
             let predicate: (Source.Element) -> Bool
 
@@ -52,5 +50,10 @@
         public enum Error: Swift::Error, Equatable {
             case predicateFailed(expected: String)
         }
+    }
+
+    extension Parser::Parser.First.Where where Source: ~Copyable & ~Escapable {
+
+        public typealias Output = Source.Element
     }
 #endif

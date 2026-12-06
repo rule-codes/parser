@@ -33,7 +33,7 @@ extension `Parsing Tests` {
     }
 }
 
-private enum LiteralError: Swift::Error, Equatable {
+private enum LiteralError: Swift.Error, Equatable {
     case expected(Character)
 }
 
@@ -88,7 +88,7 @@ private struct ScopedInput: ~Copyable, ~Escapable {
     init(_ values: Span<Int>) { self.values = values }
 }
 
-private enum ScopedFailure: Error, Equatable { case exhausted }
+private enum ScopedFailure: Swift.Error, Equatable { case exhausted }
 
 private struct ScopedBody: Parsing {
 }

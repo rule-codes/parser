@@ -205,7 +205,7 @@ private enum ParseFailure: Swift.Error, Equatable {
 
             #if Either
                 @Test func `two throwing stages preserve the source of failure`() {
-                    let parser = Parser.Witness({ (value: consuming Int) throws(ConstructionFailure) -> String in
+                    let parser = Parser.Witness({ (_: consuming Int) throws(ConstructionFailure) -> String in
                         throw .invalid
                     }) {
                         Parser.Witness<Substring, Int, ParseFailure> { input throws(ParseFailure) in

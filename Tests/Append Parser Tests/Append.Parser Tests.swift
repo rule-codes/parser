@@ -29,8 +29,7 @@
             @Test(arguments: [1, 2, 3])
             func `distinct stage failures preserve consumption and skip later work`(_ stage: Int) {
                 var calls = 0
-                let append = Append<Int, Int, Int, AppendError> {
-                    (head, last) throws(AppendError) in
+                let append = Append<Int, Int, Int, AppendError> { head, last throws(AppendError) in
                     calls += 1
                     if stage == 3 { throw .rejected }
                     return head + last
@@ -65,8 +64,7 @@
 
             @Test
             func `shared error remains the exact failure type`() {
-                let append = Append<Int, Int, Int, AppendError> {
-                    (_, _) throws(AppendError) in throw .rejected
+                let append = Append<Int, Int, Int, AppendError> { _, _ throws(AppendError) in throw .rejected
                 }
                 let number = Parser.Witness<Int, Int, AppendError> {
                     (input: inout Int) throws(AppendError) in

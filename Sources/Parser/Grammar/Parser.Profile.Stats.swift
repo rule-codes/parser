@@ -1,15 +1,15 @@
-public import Synchronization
-
 #if !hasFeature(Embedded)
-extension Parser.Profile {
-    public final class Stats: @unchecked Sendable {
-        @usableFromInline
-        let _state: Mutex<State>
+    public import Synchronization
 
-        @inlinable
-        public init() {
-            _state = Mutex(State())
+    extension Parser.Profile {
+        public final class Stats: @unchecked Sendable {
+            @usableFromInline
+            let _state: Mutex<State>
+
+            @inlinable
+            public init() {
+                _state = Mutex(State())
+            }
         }
     }
-}
 #endif
