@@ -205,14 +205,17 @@ private enum ParseFailure: Swift.Error, Equatable {
 
             #if Either
                 @Test func `two throwing stages preserve the source of failure`() {
-                    let parser = Parser.Witness({ (_: consuming Int) throws(ConstructionFailure) -> String in
-                        throw .invalid
-                    }) {
-                        Parser.Witness<Substring, Int, ParseFailure> { input throws(ParseFailure) in
-                            guard !input.isEmpty else { throw .empty }
-                            return input.count
+                    let parser = Parser.Witness(
+                        { (_: consuming Int) throws(ConstructionFailure) -> String in
+                            throw .invalid
+                        },
+                        build: {
+                            Parser.Witness<Substring, Int, ParseFailure> { input throws(ParseFailure) in
+                                guard !input.isEmpty else { throw .empty }
+                                return input.count
+                            }
                         }
-                    }
+                    )
                     requireFailure(parser, Either<ParseFailure, ConstructionFailure>.self)
                     var input: Substring = ""
                     #expect(throws: Either<ParseFailure, ConstructionFailure>.left(.empty)) {
@@ -226,9 +229,12 @@ private enum ParseFailure: Swift.Error, Equatable {
             #endif
 
             @Test func `infallible parsing introduces no Never branch`() {
-                let parser = Parser.Witness({ (_: consuming Int) throws(ConstructionFailure) -> String in
-                    throw .invalid
-                }) { Parser.Witness<Substring, Int, Never> { $0.count } }
+                let parser = Parser.Witness(
+                    { (_: consuming Int) throws(ConstructionFailure) -> String in
+                        throw .invalid
+                    },
+                    build: { Parser.Witness<Substring, Int, Never> { $0.count } }
+                )
                 requireFailure(parser, ConstructionFailure.self)
                 var input: Substring = "abc"
                 #expect(throws: ConstructionFailure.invalid) { try parser.parse(&input) }

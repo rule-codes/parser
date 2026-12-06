@@ -20,9 +20,12 @@
     extension `Parser.Many Tests`.`Parser::Many`.Unit {
         @Test
         func `zero or more collects all matching elements`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many(rejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 }
-            }
+            let parser = Parser::Parser.Many(
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 }
+                }
+            )
             var input = ArraySlice<UInt8>([0x41, 0x41, 0x41, 0x42])
 
             let result = try parser.parse(&input)
@@ -33,9 +36,13 @@
 
         @Test
         func `one or more requires at least one match`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many(1..., rejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            }
+            let parser = Parser::Parser.Many(
+                1...,
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                }
+            )
             var input = ArraySlice<UInt8>([0x0A, 0x0B])
 
             let result = try parser.parse(&input)
@@ -45,9 +52,13 @@
 
         @Test
         func `exact count with closed range`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many(2...2, rejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            }
+            let parser = Parser::Parser.Many(
+                2...2,
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                }
+            )
             var input = ArraySlice<UInt8>([0x01, 0x02, 0x03])
 
             let result = try parser.parse(&input)
@@ -61,9 +72,12 @@
 
         @Test
         func `terminates after a non-consuming success`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many<ArraySlice<UInt8>, Always<Int>.Parser<ArraySlice<UInt8>>>(rejected: { $0 }) {
-                Always<Int>.Parser<ArraySlice<UInt8>>(42)
-            }
+            let parser = Parser::Parser.Many<ArraySlice<UInt8>, Always<Int>.Parser<ArraySlice<UInt8>>>(
+                rejected: { $0 },
+                element: {
+                    Always<Int>.Parser<ArraySlice<UInt8>>(42)
+                }
+            )
             var input = ArraySlice<UInt8>([0x41])
 
             #expect(throws: Parser::Parser.Many<ArraySlice<UInt8>, Always<Int>.Parser<ArraySlice<UInt8>>>.Error.noProgress) {
@@ -105,9 +119,12 @@
 
         @Test
         func `zero or more returns empty on no match`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many(rejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
-            }
+            let parser = Parser::Parser.Many(
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
+                }
+            )
             var input = ArraySlice<UInt8>([0x01])
 
             let result = try parser.parse(&input)
@@ -118,9 +135,13 @@
 
         @Test
         func `one or more fails on empty input`() {
-            let parser = Parser::Parser.Many(1..., rejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            }
+            let parser = Parser::Parser.Many(
+                1...,
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                }
+            )
             var input = ArraySlice<UInt8>([])
 
             #expect(
@@ -133,9 +154,12 @@
 
         @Test
         func `zero or more succeeds on empty input`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many(rejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            }
+            let parser = Parser::Parser.Many(
+                rejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                }
+            )
             var input = ArraySlice<UInt8>([])
 
             let result = try parser.parse(&input)

@@ -133,6 +133,3 @@ extension Parser.Expression.Climbing {
 
     public typealias Operand = Atom.Output
 }
-
-@available(*, deprecated, renamed: "Parser.Expression")
-public typealias Expression = Parser.Expression

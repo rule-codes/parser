@@ -82,6 +82,9 @@ where
     {
 
         @inlinable
+        // swift-linter:disable:next compound identifier
+        // REASON: the fleet's name for changing a parser's thrown type, fixed by the
+        // organization page of rule-codes (https://github.com/rule-codes).
         public consuming func mapFailure<NewFailure: Swift::Error>(
             _ transform: @escaping (Failure) -> NewFailure
         ) -> Map::Map<Failure, NewFailure, Never>.Error.Parser<Self> {
@@ -374,4 +377,14 @@ where
         }
     }
 
+#endif
+
+#if !hasFeature(Embedded)
+    extension Parsing {
+
+        @inlinable
+        public func profile(_ label: String) -> Parser.Profile<Self> {
+            Parser.Profile(self, label: label)
+        }
+    }
 #endif

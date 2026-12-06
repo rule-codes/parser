@@ -304,7 +304,7 @@
                 let bytes: [UInt8] = [0x3C, 7, 0x21]
                 var cursor = Cursor(bytes.span)
                 var failure: ByteMismatch?
-                do {
+                do throws(ByteMismatch) {
                     _ = try FramedByte().parse(&cursor)
                 } catch {
                     failure = error

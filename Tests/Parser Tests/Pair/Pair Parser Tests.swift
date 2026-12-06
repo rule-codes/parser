@@ -5,7 +5,7 @@
     import Testing
 
     @Suite
-    struct `Pair Parser Tests` {
+    struct `Pair.Parser Tests` {
 
         @Test
         func `parses sequentially into a nominal Pair`() throws(any Swift.Error) {

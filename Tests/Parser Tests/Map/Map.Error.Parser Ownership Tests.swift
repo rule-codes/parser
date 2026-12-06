@@ -97,7 +97,7 @@
         }
     }
 
-    private func inspectScopedOutput(_ lifetime: Lifetime) throws {
+    private func inspectScopedOutput(_ lifetime: Lifetime) throws(Mapped) {
         let parser = Scoped(lifetime: lifetime).mapFailure { Mapped.upstream($0) }
         var input = 0
         let output = try parser.parse(&input)

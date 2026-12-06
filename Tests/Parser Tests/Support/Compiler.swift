@@ -3,30 +3,33 @@ import Foundation
 import Testing
 
 extension Compiler {
-    package static func emissionFailure(named name: String, in group: String = "Parser") throws -> String {
+    static func emissionFailure(named name: String, in group: String = "Parser") throws(Compiler.Error) -> String {
         let result = try emitFixture(named: name, in: group)
-        try #require(result.status != 0, "Fixture unexpectedly emitted a module")
+        #expect(result.status != 0, "Fixture unexpectedly emitted a module")
         return result.diagnostic
     }
 
-    package static func emitFixture(named name: String, in group: String = "Parser") throws -> (status: Int32, diagnostic: String) {
+    static func emitFixture(named name: String, in group: String = "Parser") throws(Compiler.Error) -> (status: Int32, diagnostic: String) {
         let products = try Compiler.Products(holding: "Parser", above: Bundle.module)
-        let fixture = try #require(Bundle.module.resourceURL)
+        guard let resources = Bundle.module.resourceURL else { throw .missing("the resources of Parser Tests") }
+        let fixture =
+            resources
             .appendingPathComponent("Fixtures")
             .appendingPathComponent(group)
             .appendingPathComponent(name)
 
-        try #require(FileManager.default.fileExists(atPath: fixture.path), "Missing compiler fixture: \(group)/\(name)")
+        guard FileManager.default.fileExists(atPath: fixture.path) else { throw .missing("compiler fixture \(group)/\(name)") }
 
-        let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("parser-emission-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: output) }
+        let module = FileManager.default.temporaryDirectory
+            .appendingPathComponent("parser-emission-\(UUID().uuidString).swiftmodule")
+        defer {
+            do { try FileManager.default.removeItem(at: module) } catch {}
+        }
 
         let run = try Compiler.run(
             [
                 "-emit-module",
-                "-emit-module-path", output.appendingPathComponent("Proof.swiftmodule").path,
+                "-emit-module-path", module.path,
                 "-swift-version", "6",
                 "-strict-memory-safety",
                 "-enable-experimental-feature", "Lifetimes",

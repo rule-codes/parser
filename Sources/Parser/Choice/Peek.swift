@@ -48,7 +48,4 @@
             Parser::Parser.Peek(self)
         }
     }
-
-    @available(*, deprecated, renamed: "Parser.Peek")
-    public typealias Peek = Parser.Peek
 #endif

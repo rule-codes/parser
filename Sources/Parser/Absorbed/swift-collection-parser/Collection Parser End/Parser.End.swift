@@ -24,7 +24,4 @@
             }
         }
     }
-
-    @available(*, deprecated, renamed: "Parser.End")
-    public typealias End = Parser.End
 #endif

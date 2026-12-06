@@ -4,7 +4,7 @@
     import Testing
 
     @Suite
-    struct `Swift.Array+Iterator Parser Tests` {
+    struct `Swift.Array+Iterator Tests` {
 
         @Test
         func `an array parses itself from the input`() throws(any Swift::Error) {

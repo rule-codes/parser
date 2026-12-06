@@ -71,7 +71,7 @@ extension `Parsing Tests`.`Parsing forwards expressive bodies to their operation
         let parser = ScopedBody()
 
         #expect(try parser.parse(&input) == 7)
-        do {
+        do throws(ScopedFailure) {
             _ = try parser.parse(&input)
             Issue.record("Expected exhausted input")
         } catch {

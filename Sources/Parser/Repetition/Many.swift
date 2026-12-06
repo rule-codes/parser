@@ -84,7 +84,4 @@
             return results
         }
     }
-
-    @available(*, deprecated, renamed: "Parser.Many")
-    public typealias Many = Parser.Many
 #endif

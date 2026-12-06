@@ -20,12 +20,6 @@
 
             public let trailing: Trailing
 
-            @available(*, deprecated, renamed: "minimum")
-            public var minCount: Int { Int(clamping: minimum) }
-
-            @available(*, deprecated, renamed: "maximum")
-            public var maxCount: Int? { maximum.map { Int(clamping: $0) } }
-
             @inlinable
             public init(
                 element: Element,
@@ -39,87 +33,6 @@
                 self.minimum = minimum
                 self.maximum = maximum
                 self.trailing = trailing
-            }
-
-            @available(*, deprecated, renamed: "init(element:separator:minimum:)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                minCount: Int
-            ) {
-                self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)))
-            }
-
-            @available(*, deprecated, renamed: "init(element:separator:maximum:)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                maxCount: Int?
-            ) {
-                self.init(element: element, separator: separator, maximum: maxCount.map { Cardinal(UInt(clamping: $0)) })
-            }
-
-            @available(*, deprecated, renamed: "init(element:separator:minimum:maximum:)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                minCount: Int,
-                maxCount: Int?
-            ) {
-                self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)), maximum: maxCount.map { Cardinal(UInt(clamping: $0)) })
-            }
-
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, trailing: $2 ? .allowed : .forbidden)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                allowTrailing: Bool
-            ) {
-                self.init(element: element, separator: separator, trailing: allowTrailing ? .allowed : .forbidden)
-            }
-
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, trailing: $3 ? .allowed : .forbidden)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                minCount: Int,
-                allowTrailing: Bool
-            ) {
-                self.init(element: element, separator: separator, minimum: Cardinal(UInt(clamping: minCount)), trailing: allowTrailing ? .allowed : .forbidden)
-            }
-
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, maximum: $2, trailing: $3 ? .allowed : .forbidden)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                maxCount: Int?,
-                allowTrailing: Bool
-            ) {
-                self.init(element: element, separator: separator, maximum: maxCount.map { Cardinal(UInt(clamping: $0)) }, trailing: allowTrailing ? .allowed : .forbidden)
-            }
-
-            @available(*, deprecated, message: "rewrite: Separated.init(element: $0, separator: $1, minimum: $2, maximum: $3, trailing: $4 ? .allowed : .forbidden)")
-            @inlinable
-            public init(
-                element: Element,
-                separator: Separator,
-                minCount: Int,
-                maxCount: Int?,
-                allowTrailing: Bool
-            ) {
-                self.init(
-                    element: element,
-                    separator: separator,
-                    minimum: Cardinal(UInt(clamping: minCount)),
-                    maximum: maxCount.map { Cardinal(UInt(clamping: $0)) },
-                    trailing: allowTrailing ? .allowed : .forbidden
-                )
             }
         }
     }
@@ -204,18 +117,5 @@
                 trailing: trailing
             )
         }
-
-        @available(*, deprecated, message: "rewrite: separated(by: $0, trailing: $1 ? .allowed : .forbidden)")
-        @inlinable
-        public func separated<S: Parsing>(
-            by separator: S,
-            allowTrailing: Bool
-        ) -> Parser.Separated<Self, S>
-        where S.Input == Input, Input: Copyable {
-            separated(by: separator, trailing: allowTrailing ? .allowed : .forbidden)
-        }
     }
-
-    @available(*, deprecated, renamed: "Parser.Separated")
-    public typealias Separated = Parser.Separated
 #endif

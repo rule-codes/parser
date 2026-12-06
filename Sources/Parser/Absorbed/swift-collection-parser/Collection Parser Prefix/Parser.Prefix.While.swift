@@ -25,39 +25,13 @@
                 self.maximum = maximum.map { Int(clamping: $0) } ?? .max
                 self.predicate = predicate
             }
-
-            @available(*, deprecated, renamed: "init(minimum:maximum:_:)")
-            @inlinable
-            public init(
-                minLength: Int,
-                maxLength: Int?,
-                _ predicate: @escaping (Input.Element) -> Bool
-            ) {
-                self.init(
-                    minimum: Cardinal(UInt(clamping: minLength)),
-                    maximum: maxLength.map { Cardinal(UInt(clamping: $0)) },
-                    predicate
-                )
-            }
-
-            @available(*, deprecated, renamed: "init(minimum:_:)")
-            @inlinable
-            public init(minLength: Int, _ predicate: @escaping (Input.Element) -> Bool) {
-                self.init(minimum: Cardinal(UInt(clamping: minLength)), predicate)
-            }
-
-            @available(*, deprecated, renamed: "init(maximum:_:)")
-            @inlinable
-            public init(maxLength: Int?, _ predicate: @escaping (Input.Element) -> Bool) {
-                self.init(maximum: maxLength.map { Cardinal(UInt(clamping: $0)) }, predicate)
-            }
         }
     }
 
     extension Parser::Parser.Prefix.While {
         public typealias Output = Input
 
-        public typealias Failure = Error
+        public typealias Failure = Self.Error
     }
 
     extension Parser::Parser.Prefix.While {

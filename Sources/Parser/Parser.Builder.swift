@@ -42,9 +42,6 @@ extension Parser.Builder where Input: ~Copyable & ~Escapable {
     }
 }
 
-@available(*, deprecated, renamed: "Parser.Builder")
-public typealias Builder = Parser.Builder
-
 #if Always
     public import Always
 
@@ -225,7 +222,7 @@ public typealias Builder = Parser.Builder
             A.Output: ~Copyable & Escapable,
             N.Output: ~Copyable & Escapable
         {
-            .init(accumulated, next, { .left($0) }, { .right($0) })
+            .init(accumulated, next, firstFailure: { .left($0) }, secondFailure: { .right($0) })
         }
 
         @_disfavoredOverload
@@ -243,7 +240,7 @@ public typealias Builder = Parser.Builder
             N.Output: ~Copyable & Escapable,
             A.Failure == N.Failure
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, firstFailure: { $0 }, secondFailure: { $0 })
         }
     }
 
@@ -268,7 +265,7 @@ public typealias Builder = Parser.Builder
             A.Output == (repeat each O),
             N.Output == Void
         {
-            Skip::Skip.Parser(accumulated, next, { .left($0) }, { .right($0) })
+            Skip::Skip.Parser(accumulated, next, accumulatedFailure: { .left($0) }, nextFailure: { .right($0) })
         }
 
         @inlinable
@@ -285,8 +282,218 @@ public typealias Builder = Parser.Builder
             N.Output == Void,
             A.Failure == N.Failure
         {
-            Skip::Skip.Parser(accumulated, next, { $0 }, { $0 })
+            Skip::Skip.Parser(accumulated, next, accumulatedFailure: { $0 }, nextFailure: { $0 })
         }
     }
 
+#endif
+
+#if Product
+    #if hasFeature(MoveOnlyTuples) && hasFeature(NoncopyablePacks)
+        public import Either
+        public import Product
+
+        extension Parser::Parser.Builder {
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                First: Parser::Parsing,
+                Second: Parser::Parsing
+            >(
+                accumulated first: First,
+                next second: Second
+            ) -> Product::Product<First, Second>.Parser<Input, Never>
+            where
+                First.Input == Input,
+                Second.Input == Input,
+                First.Output: Escapable,
+                Second.Output: Escapable,
+                First.Failure == Never,
+                Second.Failure == Never
+            {
+                .init(
+                    upstream: Product::Product(first, second),
+                    failure: Product::Product(
+                        { $0 } as (Never) -> Never,
+                        { $0 } as (Never) -> Never
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                First: Parser::Parsing,
+                Second: Parser::Parsing
+            >(
+                accumulated first: First,
+                next second: Second
+            ) -> Product::Product<First, Second>.Parser<Input, Second.Failure>
+            where
+                First.Input == Input,
+                Second.Input == Input,
+                First.Output: Escapable,
+                Second.Output: Escapable,
+                First.Failure == Never
+            {
+                .init(
+                    upstream: Product::Product(first, second),
+                    failure: Product::Product(
+                        { $0 } as (Never) -> Second.Failure,
+                        { $0 }
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                First: Parser::Parsing,
+                Second: Parser::Parsing
+            >(
+                accumulated first: First,
+                next second: Second
+            ) -> Product::Product<First, Second>.Parser<Input, First.Failure>
+            where
+                First.Input == Input,
+                Second.Input == Input,
+                First.Output: Escapable,
+                Second.Output: Escapable,
+                Second.Failure == Never
+            {
+                .init(
+                    upstream: Product::Product(first, second),
+                    failure: Product::Product(
+                        { $0 },
+                        { $0 } as (Never) -> First.Failure
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                First: Parser::Parsing,
+                Second: Parser::Parsing
+            >(
+                accumulated first: First,
+                next second: Second
+            )
+                -> Product::Product<First, Second>.Parser<
+                    Input,
+                    Either<First.Failure, Second.Failure>
+                >
+            where
+                First.Input == Input,
+                Second.Input == Input,
+                First.Output: Escapable,
+                Second.Output: Escapable
+            {
+                .init(
+                    upstream: Product::Product(first, second),
+                    failure: Product::Product(
+                        { .left($0) },
+                        { .right($0) }
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                each Element: Parser::Parsing & ~Copyable,
+                Next: Parser::Parsing
+            >(
+                accumulated:
+                    consuming Product::Product<
+                        repeat each Element
+                    >.Parser<Input, Never>,
+                next: consuming Next
+            ) -> Product::Product<repeat each Element, Next>.Parser<Input, Never>
+            where
+                repeat (each Element).Input == Input,
+                repeat (each Element).Output: Escapable,
+                Next.Input == Input,
+                Next.Output: Escapable,
+                Next.Failure == Never
+            {
+                accumulated.appending(next)
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                each Element: Parser::Parsing & ~Copyable,
+                Next: Parser::Parsing
+            >(
+                accumulated:
+                    consuming Product::Product<
+                        repeat each Element
+                    >.Parser<Input, Never>,
+                next: consuming Next
+            )
+                -> Product::Product<repeat each Element, Next>.Parser<
+                    Input,
+                    Next.Failure
+                >
+            where
+                repeat (each Element).Input == Input,
+                repeat (each Element).Output: Escapable,
+                Next.Input == Input,
+                Next.Output: Escapable
+            {
+                accumulated.appending(next)
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                each Element: Parser::Parsing & ~Copyable,
+                Failure: Swift::Error,
+                Next: Parser::Parsing
+            >(
+                accumulated:
+                    consuming Product::Product<
+                        repeat each Element
+                    >.Parser<Input, Failure>,
+                next: consuming Next
+            ) -> Product::Product<repeat each Element, Next>.Parser<Input, Failure>
+            where
+                repeat (each Element).Input == Input,
+                repeat (each Element).Output: Escapable,
+                Next.Input == Input,
+                Next.Output: Escapable,
+                Next.Failure == Never
+            {
+                accumulated.appending(next)
+            }
+
+            @_disfavoredOverload
+            @inlinable
+            public static func buildPartialBlock<
+                each Element: Parser::Parsing & ~Copyable,
+                Failure: Swift::Error,
+                Next: Parser::Parsing
+            >(
+                accumulated:
+                    consuming Product::Product<
+                        repeat each Element
+                    >.Parser<Input, Failure>,
+                next: consuming Next
+            )
+                -> Product::Product<repeat each Element, Next>.Parser<
+                    Input,
+                    Either<Failure, Next.Failure>
+                >
+            where
+                repeat (each Element).Input == Input,
+                repeat (each Element).Output: Escapable,
+                Next.Input == Input,
+                Next.Output: Escapable
+            {
+                accumulated.appending(next)
+            }
+        }
+    #endif
 #endif

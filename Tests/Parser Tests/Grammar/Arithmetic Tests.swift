@@ -7,13 +7,13 @@ extension `Arithmetic Tests` {
     @Suite
     struct `Arithmetic Expression Parsing` {
 
-        struct IntAtom: Parsing, Sendable {
+        fileprivate struct IntAtom: Parsing, Sendable {
         }
 
-        struct PlusOp: Parsing, Sendable {
+        fileprivate struct PlusOp: Parsing, Sendable {
         }
 
-        struct MinusOp: Parsing, Sendable {
+        fileprivate struct MinusOp: Parsing, Sendable {
         }
 
         fileprivate struct StarOp: Parsing, Sendable {

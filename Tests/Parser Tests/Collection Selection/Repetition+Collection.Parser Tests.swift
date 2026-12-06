@@ -8,7 +8,7 @@
     import Iterator
     import Testing
 
-    @Suite struct CollectionSelectionParserTests {
+    @Suite struct `Search.Selection+Collection Tests` {
         @Test func `bounded selection consumes exactly its output`() throws {
             var input = Fixture.Input(utf8: "abcd")
             let output = try (Cardinal(UInt(2))...Cardinal(UInt(2))).parser(forCollection: Fixture.Input.self).parse(&input)
@@ -17,7 +17,7 @@
         }
         @Test func `delimiter failure leaves input unchanged`() {
             var input = Fixture.Input(utf8: "ab-")
-            do {
+            do throws(Search<[UInt8]>.Error) {
                 _ = try Search(Array("--".utf8)).selecting(.start).parser(forCollection: Fixture.Input.self).parse(&input)
                 Issue.record("Expected missing delimiter")
             } catch { #expect(error == .notFound) }
@@ -49,7 +49,7 @@
         @_lifetime(borrow self)
         borrowing func makeIterator() -> Iterator::Iterator.Chunk<UInt8> { wrapped.makeIterator() }
     }
-    extension CollectionSelectionParserTests {
+    extension `Search.Selection+Collection Tests` {
         @Test func `selection borrows a noncopyable collection`() throws {
             let source = Owned(wrapped: Fixture.Input(utf8: "aa--"))
             let countEnd = try (Cardinal(UInt(2))...Cardinal(UInt(2))).end(inCollection: source)
@@ -61,7 +61,7 @@
         }
     }
 
-    extension CollectionSelectionParserTests {
+    extension `Search.Selection+Collection Tests` {
         @Test(arguments: [0, 1, 3])
         func `exact count includes empty and complete input`(_ count: Int) throws {
             let original = Fixture.Input([1, 2, 3])
@@ -74,7 +74,7 @@
         }
         @Test func `insufficient count does not consume input`() {
             var input = Fixture.Input([1, 2])
-            do {
+            do throws(Repetition<ClosedRange<Cardinal>, Void>.Error) {
                 _ = try (Cardinal(UInt(3))...Cardinal(UInt(3))).parser(forCollection: Fixture.Input.self).parse(&input)
                 Issue.record("Expected insufficient input")
             } catch { #expect(error == .insufficient(actual: 2)) }

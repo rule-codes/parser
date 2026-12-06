@@ -46,7 +46,7 @@
         }
 
         package subscript(_ position: Index::Index<UInt8>) -> UInt8 {
-            bytes[Int(bitPattern: position.underlying.rawValue)]
+            bytes[Int(bitPattern: position.underlying)]
         }
 
         package func index(after i: Index::Index<UInt8>) -> Index::Index<UInt8> {
@@ -64,8 +64,8 @@
         package subscript(bounds: Range<Index::Index<UInt8>>) -> Self {
             Self(
                 bytes: bytes,
-                start: Int(bitPattern: bounds.lowerBound.underlying.rawValue),
-                end: Int(bitPattern: bounds.upperBound.underlying.rawValue)
+                start: Int(bitPattern: bounds.lowerBound.underlying),
+                end: Int(bitPattern: bounds.upperBound.underlying)
             )
         }
     }

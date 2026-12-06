@@ -18,6 +18,3 @@ extension Parser {
         }
     }
 }
-
-@available(*, deprecated, renamed: "Parser.Surrounded")
-public typealias Surrounded = Parser.Surrounded

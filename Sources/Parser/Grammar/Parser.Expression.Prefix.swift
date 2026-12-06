@@ -15,8 +15,3 @@ extension Parser.Expression {
         }
     }
 }
-
-extension Parser.Expression {
-    @available(*, deprecated, renamed: "Parser.Expression.Prefix")
-    public typealias PrefixOperator = Prefix
-}

@@ -136,12 +136,6 @@
 
         public typealias Failure = Self.Error
 
-        @available(*, deprecated, renamed: "rejection.element")
-        public var rejected: (Element.Failure) -> Bool { rejection.element }
-
-        @available(*, deprecated, renamed: "rejection.separator")
-        public var separatorRejected: (Separator.Failure) -> Bool { rejection.separator }
-
         public borrowing func parse(_ input: inout Source) throws(Self.Error) -> Output {
             guard minimum >= 0, maximum >= minimum else { throw .invalidBounds }
             var results: Output = []

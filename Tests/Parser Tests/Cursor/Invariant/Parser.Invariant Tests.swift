@@ -41,12 +41,12 @@
         @Test
         func `Fail does not advance input`() throws {
             let parser = `Always Throwing Leaf`<ArraySlice<UInt8>, Int>(
-                `Always Throwing Leaf Error`.predicateFailed(description: "test")
+                `Always Throwing Leaf Failure`.predicateFailed(description: "test")
             )
             var input = ArraySlice<UInt8>([0x01, 0x02, 0x03])
             let checkpoint = input.checkpoint
 
-            _ = try? parser.parse(&input)
+            do { _ = try parser.parse(&input) } catch {}
 
             #expect(input.checkpoint == checkpoint)
         }
@@ -142,9 +142,12 @@
 
         @Test
         func `Optional restores position on failure`() throws {
-            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
-            }
+            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(
+                rejected: { _ in true },
+                wrapped: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
+                }
+            )
             var input = ArraySlice<UInt8>([0x01, 0x02])
             let checkpoint = input.checkpoint
 
@@ -323,9 +326,12 @@
 
         @Test
         func `Optional restores on inner failure`() throws {
-            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(rejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
-            }
+            let parser = Parser::Parser.Optionally<Parser::Parser.First.Where<ArraySlice<UInt8>>>(
+                rejected: { _ in true },
+                wrapped: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0xFF }
+                }
+            )
             var input = ArraySlice<UInt8>([0x01, 0x02, 0x03])
             let before = input.checkpoint
 
@@ -388,19 +394,19 @@
         }
     }
 
-    private enum `Always Throwing Leaf Error`: Swift::Error, Equatable {
+    private enum `Always Throwing Leaf Failure`: Swift::Error, Equatable {
         case predicateFailed(description: String)
     }
 
     private struct `Always Throwing Leaf`<Input, Output>: Parsing {
 
-        let error: `Always Throwing Leaf Error`
+        let error: `Always Throwing Leaf Failure`
 
-        init(_ error: `Always Throwing Leaf Error`) {
+        init(_ error: `Always Throwing Leaf Failure`) {
             self.error = error
         }
 
-        typealias Failure = `Always Throwing Leaf Error`
+        typealias Failure = `Always Throwing Leaf Failure`
 
         func parse(_ input: inout Input) throws(Failure) -> Output {
             throw error

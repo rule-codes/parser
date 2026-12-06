@@ -17,11 +17,16 @@
     extension `Parser.Many.Separated Tests`.`Parser.Many.Separated`.Unit {
         @Test
         func `parses comma-separated bytes`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many.Separated(rejected: { _ in true }, separatorRejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            } separator: {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
-            }
+            let parser = Parser::Parser.Many.Separated(
+                rejected: { _ in true },
+                separatorRejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                },
+                separator: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
+                }
+            )
             var input = Array("a,b,c".utf8)[...]
 
             let result = try parser.parse(&input)
@@ -34,11 +39,16 @@
 
         @Test
         func `single element without separator`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many.Separated(rejected: { _ in true }, separatorRejected: { _ in true }) {
-                Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            } separator: {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
-            }
+            let parser = Parser::Parser.Many.Separated(
+                rejected: { _ in true },
+                separatorRejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Element<ArraySlice<UInt8>>()
+                },
+                separator: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
+                }
+            )
             var input = ArraySlice<UInt8>([0x42])
 
             let result = try parser.parse(&input)
@@ -50,11 +60,16 @@
     extension `Parser.Many.Separated Tests`.`Parser.Many.Separated`.`Edge Case` {
         @Test
         func `empty input returns empty array`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many.Separated(rejected: { _ in true }, separatorRejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 }
-            } separator: {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
-            }
+            let parser = Parser::Parser.Many.Separated(
+                rejected: { _ in true },
+                separatorRejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 }
+                },
+                separator: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
+                }
+            )
             var input = ArraySlice<UInt8>([])
 
             let result = try parser.parse(&input)
@@ -64,11 +79,16 @@
 
         @Test
         func `trailing separator not consumed`() throws(any Swift::Error) {
-            let parser = Parser::Parser.Many.Separated(rejected: { _ in true }, separatorRejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: "x") }
-            } separator: {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
-            }
+            let parser = Parser::Parser.Many.Separated(
+                rejected: { _ in true },
+                separatorRejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: "x") }
+                },
+                separator: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
+                }
+            )
             var input = Array("x,x,".utf8)[...]
 
             let result = try parser.parse(&input)
@@ -79,11 +99,17 @@
 
         @Test
         func `minimum count enforcement`() {
-            let parser = Parser::Parser.Many.Separated(3..., rejected: { _ in true }, separatorRejected: { _ in true }) {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: "a") }
-            } separator: {
-                Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
-            }
+            let parser = Parser::Parser.Many.Separated(
+                3...,
+                rejected: { _ in true },
+                separatorRejected: { _ in true },
+                element: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: "a") }
+                },
+                separator: {
+                    Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == UInt8(ascii: ",") }
+                }
+            )
             var input = Array("a,a".utf8)[...]
 
             #expect(

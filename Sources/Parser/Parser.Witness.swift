@@ -54,7 +54,7 @@ where Input: ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         @inlinable
         public init<P: Parsing & ~Copyable>(
             _ transform: @escaping (consuming P.Output) -> Output,
-            @Parser.Builder<Input> _ build: () -> P
+            @Parser.Builder<Input> build: () -> P
         )
         where
             P.Input: ~Copyable & ~Escapable,
@@ -69,7 +69,7 @@ where Input: ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         @_disfavoredOverload
         public init<P: Parsing & ~Copyable, TransformFailure: Swift::Error>(
             _ transform: @escaping (consuming P.Output) throws(TransformFailure) -> Output,
-            @Parser.Builder<Input> _ build: () -> P
+            @Parser.Builder<Input> build: () -> P
         )
         where
             P.Input: ~Copyable & ~Escapable,
@@ -83,7 +83,7 @@ where Input: ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         @inlinable
         public init<P: Parsing & ~Copyable>(
             _ transform: @escaping (consuming P.Output) throws(Failure) -> Output,
-            @Parser.Builder<Input> _ build: () -> P
+            @Parser.Builder<Input> build: () -> P
         )
         where
             P.Input: ~Copyable & ~Escapable,
@@ -101,7 +101,7 @@ where Input: ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         @inlinable
         public init<P: Parsing & ~Copyable>(
             _ transform: @escaping (consuming P.Output) -> Output,
-            @Parser.Builder<Input> _ build: () -> P
+            @Parser.Builder<Input> build: () -> P
         )
         where
             P.Input: ~Copyable & ~Escapable,

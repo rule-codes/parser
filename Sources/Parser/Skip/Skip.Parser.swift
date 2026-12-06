@@ -28,8 +28,8 @@
             public init(
                 _ accumulated: consuming A,
                 _ next: consuming N,
-                _ accumulatedFailure: @escaping (A.Failure) -> Failure,
-                _ nextFailure: @escaping (N.Failure) -> Failure
+                accumulatedFailure: @escaping (A.Failure) -> Failure,
+                nextFailure: @escaping (N.Failure) -> Failure
             ) {
                 self.base = Skip()
                 self.accumulated = accumulated
@@ -54,12 +54,6 @@
         public typealias Input = A.Input
 
         public typealias Output = A.Output
-
-        @available(*, deprecated, renamed: "failure.accumulated")
-        public var accumulatedFailure: (A.Failure) -> Failure { failure.accumulated }
-
-        @available(*, deprecated, renamed: "failure.next")
-        public var nextFailure: (N.Failure) -> Failure { failure.next }
 
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
@@ -108,7 +102,7 @@
             A.Output == Kept,
             N.Output == Dropped
         {
-            .init(accumulated, next, { .left($0) }, { .right($0) })
+            .init(accumulated, next, accumulatedFailure: { .left($0) }, nextFailure: { .right($0) })
         }
 
         @inlinable
@@ -126,7 +120,7 @@
             N.Output == Dropped,
             A.Failure == N.Failure
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, accumulatedFailure: { $0 }, nextFailure: { $0 })
         }
     }
 

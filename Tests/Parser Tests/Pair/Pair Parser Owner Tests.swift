@@ -172,7 +172,7 @@
                     Value(id: 3, life: life, fail: failed == 3)
                 }
                 var input = 0
-                do {
+                do throws(Either<Either<Value.Error, Marker.Error>, Value.Error>) {
                     _ = try p.parse(&input)
                     Issue.record("expected failure")
                 } catch {
@@ -197,7 +197,7 @@
                     TokenParser(id: 3, life: life, fail: failed == 3)
                 }
                 var input = 0
-                do {
+                do throws(Either<Either<Value.Error, Marker.Error>, Value.Error>) {
                     let output = try p.parse(&input)
                     discard(output)
                     Issue.record("expected failure")
@@ -269,7 +269,7 @@
                 let owners = Pair(TokenParser(id: 1, life: life), TokenParser(id: 2, life: life, fail: true))
                 let p = owners.parser()
                 var input = 0
-                do {
+                do throws(Value.Error) {
                     let result = try p.parse(&input)
                     discard(result)
                     Issue.record("expected failure")

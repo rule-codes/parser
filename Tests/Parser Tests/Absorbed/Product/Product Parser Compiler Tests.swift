@@ -5,7 +5,7 @@
     import Testing
 
     @Suite
-    struct `Product Parser Compiler Tests` {
+    struct `Product.Parser+Compiler Tests` {
 
         @Test
         func `intended API remains gated without noncopyable packs`() {

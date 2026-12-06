@@ -6,7 +6,4 @@
             case unexpected(expected: String)
         }
     }
-
-    @available(*, deprecated, renamed: "Parser.First")
-    public typealias EndOfInput = Parser.First
 #endif

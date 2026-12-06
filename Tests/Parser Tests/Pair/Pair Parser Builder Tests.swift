@@ -5,7 +5,7 @@
     import Testing
 
     @Suite
-    struct `Pair Parser Builder Tests` {
+    struct `Pair.Parser+Builder Tests` {
 
         @Test
         func `two noncopyable values pair up in order`() throws(any Swift::Error) {
@@ -48,7 +48,7 @@
         }
     }
 
-    extension `Pair Parser Builder Tests` {
+    extension `Pair.Parser+Builder Tests` {
         @Suite
         struct `Pair Parser Builder Resolution` {
 
@@ -74,7 +74,7 @@
         }
     }
 
-    extension `Pair Parser Builder Tests` {
+    extension `Pair.Parser+Builder Tests` {
         @Suite
         struct `Pair Parser Nonescapable Input` {
 

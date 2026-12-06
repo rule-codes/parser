@@ -1,6 +1,8 @@
 #if Product
     #if hasFeature(MoveOnlyTuples) && hasFeature(NoncopyablePacks)
 
+        public import Either
+
         public import Product
 
         extension Product::Product
@@ -81,6 +83,124 @@
                 } catch {
                     throw failure(error)
                 }
+            }
+        }
+
+        extension Product::Product.Parser
+        where Failure == Never, repeat each Element: ~Copyable {
+
+            @usableFromInline
+            @inlinable
+            internal consuming func appending<
+                Next: Parser::Parsing & ~Copyable
+            >(
+                _ next: consuming Next
+            ) -> Product::Product<repeat each Element, Next>.Parser<Input, Never>
+            where
+                Next.Input == Input,
+                Next.Output: Escapable,
+                Next.Failure == Never
+            {
+                .init(
+                    upstream: Product::Product<repeat each Element, Next>(
+                        repeat each upstream.values,
+                        next
+                    ),
+                    failure: Product::Product<
+                        repeat ((each Element).Failure) -> Never,
+                        (Never) -> Never
+                    >(
+                        repeat each failure.values,
+                        { $0 }
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @usableFromInline
+            @inlinable
+            internal consuming func appending<
+                Next: Parser::Parsing & ~Copyable
+            >(
+                _ next: consuming Next
+            )
+                -> Product::Product<repeat each Element, Next>.Parser<
+                    Input,
+                    Next.Failure
+                >
+            where Next.Input == Input, Next.Output: Escapable {
+                .init(
+                    upstream: Product::Product<repeat each Element, Next>(
+                        repeat each upstream.values,
+                        next
+                    ),
+                    failure: Product::Product<
+                        repeat ((each Element).Failure) -> Next.Failure,
+                        (Next.Failure) -> Next.Failure
+                    >(
+                        repeat { (each failure.values)($0) },
+                        { $0 }
+                    )
+                )
+            }
+        }
+
+        extension Product::Product.Parser where repeat each Element: ~Copyable {
+
+            @_disfavoredOverload
+            @usableFromInline
+            @inlinable
+            internal consuming func appending<
+                Next: Parser::Parsing & ~Copyable
+            >(
+                _ next: consuming Next
+            ) -> Product::Product<repeat each Element, Next>.Parser<Input, Failure>
+            where
+                Next.Input == Input,
+                Next.Output: Escapable,
+                Next.Failure == Never
+            {
+                .init(
+                    upstream: Product::Product<repeat each Element, Next>(
+                        repeat each upstream.values,
+                        next
+                    ),
+                    failure: Product::Product<
+                        repeat ((each Element).Failure) -> Failure,
+                        (Never) -> Failure
+                    >(
+                        repeat each failure.values,
+                        { $0 }
+                    )
+                )
+            }
+
+            @_disfavoredOverload
+            @usableFromInline
+            @inlinable
+            internal consuming func appending<
+                Next: Parser::Parsing & ~Copyable
+            >(
+                _ next: consuming Next
+            )
+                -> Product::Product<repeat each Element, Next>.Parser<
+                    Input,
+                    Either<Failure, Next.Failure>
+                >
+            where Next.Input == Input, Next.Output: Escapable {
+                .init(
+                    upstream: Product::Product<repeat each Element, Next>(
+                        repeat each upstream.values,
+                        next
+                    ),
+                    failure: Product::Product<
+                        repeat ((each Element).Failure) -> Either<Failure, Next.Failure>,
+                        (Next.Failure) -> Either<Failure, Next.Failure>
+                    >(
+                        repeat { .left((each failure.values)($0)) },
+                        { .right($0) }
+                    )
+                )
             }
         }
     #endif

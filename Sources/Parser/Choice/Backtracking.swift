@@ -32,7 +32,4 @@
     extension Parsing where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         public func backtracking() -> Parser.Backtracking<Self> { Parser.Backtracking(self) }
     }
-
-    @available(*, deprecated, renamed: "Parser.Backtracking")
-    public typealias Backtracking = Parser.Backtracking
 #endif

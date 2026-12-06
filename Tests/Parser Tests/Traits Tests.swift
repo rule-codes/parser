@@ -10,9 +10,9 @@
             @Test
             func `prefix recognition sequencing punctuation and mapping compose`() throws {
                 let parser = Parser.Witness {
-                    Repetition((Cardinal(1)...), operation: Predicate<Character> { $0 != "," }).parser(for: Substring.self)
+                    Repetition((Cardinal.one...), operation: Predicate<Character> { $0 != "," }).parser(for: Substring.self)
                     ","
-                    Repetition((Cardinal(1)...), operation: Predicate<Character> { $0 >= "0" && $0 <= "9" }).parser(for: Substring.self)
+                    Repetition((Cardinal.one...), operation: Predicate<Character> { $0 >= "0" && $0 <= "9" }).parser(for: Substring.self)
                 }
                 .map { (name: Substring, age: Substring) in
                     (name: String(name), age: Int(age))

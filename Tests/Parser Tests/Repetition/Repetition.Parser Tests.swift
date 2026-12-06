@@ -59,7 +59,7 @@
                     Parser.Witness<Substring, Int, Either<Rejected, Fatal>> { _ in 1 }
                 }
                 var input: Substring = "abc"
-                do {
+                do throws(Either<Repetition<PartialRangeFrom<Cardinal>, Parser.Witness<Substring, Int, Either<Rejected, Fatal>>>.Error, Fatal>) {
                     _ = try parser.parse(&input)
                     Issue.record("Expected no-progress error")
                 } catch {

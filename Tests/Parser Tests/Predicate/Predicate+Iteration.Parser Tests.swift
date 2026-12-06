@@ -5,7 +5,7 @@
     import Either
     import Testing
 
-    @Suite struct PredicateIterationParserTests {
+    @Suite struct `Predicate+Iteration Tests` {
         private enum Fault: Swift.Error, Equatable { case source }
         private struct Input: Iterator::Iterator.`Protocol` {
             var elements: ArraySlice<Int>
@@ -19,7 +19,7 @@
         @Test func `rejection consumes exactly one element`() throws {
             var input = Input(elements: [1, 2, 3])
             let parser = Predicate<Int> { $0.isMultiple(of: 2) }.parser(for: Input.self)
-            do {
+            do throws(Either<Parser.Condition.Error, Fault>) {
                 _ = try parser.parse(&input)
                 Issue.record("Expected rejection")
             } catch {
@@ -35,7 +35,7 @@
         @Test func `source failure and exhaustion remain distinct`() {
             let parser = Predicate<Int> { _ in true }.parser(for: Input.self)
             var empty = Input(elements: [])
-            do {
+            do throws(Either<Parser.Condition.Error, Fault>) {
                 _ = try parser.parse(&empty)
                 Issue.record("Expected exhaustion")
             } catch {
@@ -45,7 +45,7 @@
                 }
             }
             var failed = Input(elements: [], fails: true)
-            do {
+            do throws(Either<Parser.Condition.Error, Fault>) {
                 _ = try parser.parse(&failed)
                 Issue.record("Expected source failure")
             } catch {
@@ -92,7 +92,7 @@
             return Loan(values.extracting(offset..<(offset + 1)))
         }
     }
-    extension PredicateIterationParserTests {
+    extension `Predicate+Iteration Tests` {
         @Test func `scoped output remains borrowed from input`() throws {
             let values = [42]
             var input = Loans(values.span)

@@ -53,7 +53,7 @@
             let parser = Parser::Parser.First.Where<ArraySlice<UInt8>> { $0 == 0x41 }.not(rejected: { _ in true })
             var input = ArraySlice<UInt8>([0x41, 0x42])
 
-            _ = try? parser.parse(&input)
+            do { _ = try parser.parse(&input) } catch {}
 
             #expect(input.first == 0x41)
         }
