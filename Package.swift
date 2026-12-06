@@ -13,9 +13,6 @@ let package = Package(
     ],
     products: [
         .library(name: "Parser", targets: ["Parser"]),
-        .library(name: "Parser Test Support", targets: ["Parser Test Support"]),
-        .library(name: "Parser Collection Test Support", targets: ["Parser Collection Test Support"]),
-        .library(name: "Parser Cursor Test Support", targets: ["Parser Cursor Test Support"]),
     ],
     traits: [
         .trait(name: "Tagged", description: "Parsing into tagged values"),
@@ -160,7 +157,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
     ],
     targets: [
-        .testTarget(name: "Repetition Parser Tests", dependencies: [.target(name: "Parser")]),
         .target(
             name: "Parser",
             dependencies: [
@@ -168,7 +164,8 @@ let package = Package(
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "Repetition", package: "repetition"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Append", package: "append"), .product(name: "Either", package: "either"),
+                .product(name: "Append", package: "append"),
+                .product(name: "Either", package: "either"),
                 .product(name: "Pair", package: "pair"),
                 .product(name: "Skip", package: "skip"),
                 .product(name: "Always", package: "always"),
@@ -177,222 +174,26 @@ let package = Package(
                 .product(name: "Map", package: "map"),
                 .product(name: "Optic", package: "optic"),
                 .product(name: "Predicate", package: "predicate"),
-                .product(name: "Search", package: "search"), .product(name: "Iterator", package: "iterator"), .product(name: "Collection", package: "collection"),
+                .product(name: "Search", package: "search"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Collection", package: "collection"),
                 .product(name: "Product", package: "product"),
             ]
-        ),
-        .target(
-            name: "Parser Test Support",
-            dependencies: [
-                .target(name: "Parser"),
-                .product(name: "Compiler Test Support", package: "compiler"),
-            ],
-            path: "Tests/Support",
-            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "Parser Tests",
             dependencies: [
                 .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Grammar Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-            ]
-        ),
-        .testTarget(
-            name: "Always Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Append Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Either Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "FlatMap Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Lazy Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Map Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Optic Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Pair Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Predicate Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Collection Selection Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Selection Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Skip Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Swift Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
-                .target(name: "Parser Test Support"),
-            ]
-        ),
-        .testTarget(
-            name: "Absorbed swift-collection-parser Collection Parser End Tests",
-            dependencies: [.product(name: "Collection", package: "collection"), .target(name: "Parser Collection Test Support"), .target(name: "Parser")],
-            path: "Tests/Absorbed/swift-collection-parser/Collection Parser End Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-collection-parser Collection Parser Prefix Tests",
-            dependencies: [
-                .product(name: "Collection", package: "collection"), .target(name: "Parser Collection Test Support"), .target(name: "Parser"), .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Absorbed/swift-collection-parser/Collection Parser Prefix Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-collection-parser Collection Parser Rest Tests",
-            dependencies: [.product(name: "Collection", package: "collection"), .target(name: "Parser Collection Test Support"), .target(name: "Parser")],
-            path: "Tests/Absorbed/swift-collection-parser/Collection Parser Rest Tests"
-        ),
-        .target(
-            name: "Parser Collection Test Support",
-            dependencies: [
-                .target(name: "Parser")
-            ],
-            path: "Tests/Absorbed/swift-collection-parser/Support"
-        ),
-        .testTarget(
-            name: "Absorbed swift-iterator-parser Iterator Parser Tests",
-            dependencies: [.product(name: "Either", package: "either"), .product(name: "Iterator", package: "iterator"), .target(name: "Parser")],
-            path: "Tests/Absorbed/swift-iterator-parser/Iterator Parser Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-product-parser Product Parser Tests",
-            dependencies: [
-                .target(name: "Parser"),
                 .product(name: "Compiler Test Support", package: "compiler"),
+                .product(name: "Always", package: "always"),
+                .product(name: "Checkpoint", package: "checkpoint"),
+                .product(name: "Collection", package: "collection"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Either", package: "either"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Tagged", package: "tagged"),
             ],
-            path: "Tests/Absorbed/swift-product-parser/Product Parser Tests",
             resources: [.copy("Fixtures")]
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser FlatMap Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Always", package: "always"), .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser FlatMap Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Many Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Always", package: "always"), .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Many Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Peek Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Checkpoint", package: "checkpoint"), .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Peek Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Invariant Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Always", package: "always"), .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"), .product(name: "Either", package: "either"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Invariant Tests"
-        ),
-        .target(name: "Parser Cursor Test Support", dependencies: [.target(name: "Parser")], path: "Tests/Approved Cursor Parsing/Support"),
-        .testTarget(
-            name: "Approved Cursor Parser Optionally Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Checkpoint", package: "checkpoint"), .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Optionally Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Not Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Checkpoint", package: "checkpoint"), .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Not Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Choice Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Always", package: "always"), .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Choice Tests"
-        ),
-        .testTarget(
-            name: "Approved Cursor Parser Map Tests",
-            dependencies: [
-                .target(name: "Parser"), .product(name: "Checkpoint", package: "checkpoint"), .product(name: "Cursor", package: "cursor"), .target(name: "Parser Cursor Test Support"),
-            ],
-            path: "Tests/Approved Cursor Parsing/Cursor Parser Map Tests"
         ),
     ],
     swiftLanguageModes: [.v6]

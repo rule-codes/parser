@@ -1,0 +1,40 @@
+import Foundation
+import Compiler_Test_Support
+import Testing
+
+extension Compiler {
+    package static func emissionFailure(named name: String, in group: String = "Parser") throws -> String {
+        let result = try emitFixture(named: name, in: group)
+        try #require(result.status != 0, "Fixture unexpectedly emitted a module")
+        return result.diagnostic
+    }
+
+    package static func emitFixture(named name: String, in group: String = "Parser") throws -> (status: Int32, diagnostic: String) {
+        let products = try Compiler.Products(holding: "Parser", above: Bundle.module)
+        let fixture = try #require(Bundle.module.resourceURL)
+            .appendingPathComponent("Fixtures")
+            .appendingPathComponent(group)
+            .appendingPathComponent(name)
+
+        try #require(FileManager.default.fileExists(atPath: fixture.path), "Missing compiler fixture: \(group)/\(name)")
+
+        let output = FileManager.default.temporaryDirectory
+            .appendingPathComponent("parser-emission-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: output) }
+
+        let run = try Compiler.run(
+            [
+                "-emit-module",
+                "-emit-module-path", output.appendingPathComponent("Proof.swiftmodule").path,
+                "-swift-version", "6",
+                "-strict-memory-safety",
+                "-enable-experimental-feature", "Lifetimes",
+                "-module-name", "Proof",
+            ] + products.search + [fixture.path]
+        )
+
+        #expect(run.resolved, "\(run.output)")
+        return (run.status, run.output)
+    }
+}
