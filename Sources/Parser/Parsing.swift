@@ -6,6 +6,9 @@ public protocol Parsing<Input, Output, Failure>: ~Copyable {
 
     associatedtype Failure: Swift::Error = Never
 
+    // TRACKING: rule-codes/toolchain-issues#25. Body is copyable: with a noncopyable Body the default body is a read
+    // coroutine that reaches a conforming module as a shared function without a body, and a compiler with assertions
+    // (Windows) stops on it.
     associatedtype Body = Never
 
     @Parser.Builder<Input>
