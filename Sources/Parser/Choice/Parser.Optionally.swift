@@ -19,7 +19,7 @@
     @available(*, deprecated, renamed: "Parser.Optionally")
     public typealias Optionally = Parser.Optionally
 
-    extension Parser.Optionally {
+    extension Parser.Optionally where Wrapped.Input: ~Copyable & ~Escapable, Wrapped.Output: ~Copyable {
 
         public typealias Input = Wrapped.Input
         public typealias Output = Wrapped.Output?
