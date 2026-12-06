@@ -1,3 +1,4 @@
+#if !hasFeature(Embedded)
 extension Parser {
     public struct Profile<P: Parsing> {
 
@@ -19,3 +20,4 @@ extension Parser {
 
 @available(*, deprecated, renamed: "Parser.Profile")
 public typealias Profile = Parser.Profile
+#endif

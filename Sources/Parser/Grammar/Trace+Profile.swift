@@ -24,6 +24,7 @@ extension Parser.Trace: Parsing {
     }
 }
 
+#if !hasFeature(Embedded)
 extension Parser.Profile.Stats {
 
     public var invocations: Int { _state.withLock { $0.invocations } }
@@ -140,6 +141,7 @@ extension Parser.Profile: Parsing {
         }
     }
 }
+#endif
 
 extension Parsing where Input: Swift.Collection {
 
@@ -152,6 +154,7 @@ extension Parsing where Input: Swift.Collection {
     }
 }
 
+#if !hasFeature(Embedded)
 extension Parsing {
 
     @inlinable
@@ -159,3 +162,4 @@ extension Parsing {
         Parser.Profile(self, label: label)
     }
 }
+#endif

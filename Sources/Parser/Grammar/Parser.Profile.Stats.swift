@@ -1,5 +1,6 @@
 public import Synchronization
 
+#if !hasFeature(Embedded)
 extension Parser.Profile {
     public final class Stats: @unchecked Sendable {
         @usableFromInline
@@ -11,3 +12,4 @@ extension Parser.Profile {
         }
     }
 }
+#endif

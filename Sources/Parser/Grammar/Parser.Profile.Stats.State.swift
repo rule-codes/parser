@@ -1,3 +1,4 @@
+#if !hasFeature(Embedded)
 extension Parser.Profile.Stats {
     @usableFromInline
     struct State: Sendable {
@@ -12,3 +13,4 @@ extension Parser.Profile.Stats {
         init() {}
     }
 }
+#endif
