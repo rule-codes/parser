@@ -1,5 +1,5 @@
-import Foundation
 import Compiler_Test_Support
+import Foundation
 import Testing
 
 extension Compiler {

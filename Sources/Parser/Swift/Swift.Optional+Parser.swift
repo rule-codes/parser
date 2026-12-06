@@ -7,21 +7,21 @@ where
 
     public struct Parser: Parser::Parsing {
 
-        public typealias Input = Wrapped.Input
-
-        public typealias Failure = Wrapped.Failure
-
-        public let wrapped: Swift::Optional<Wrapped>
+        public let wrapped: Wrapped?
 
         @inlinable
-        public init(_ wrapped: Swift::Optional<Wrapped>) {
+        public init(_ wrapped: Wrapped?) {
             self.wrapped = wrapped
         }
     }
 }
 
 extension Swift::Optional.Parser where Wrapped: Parser::Parsing, Wrapped.Input: ~Copyable & ~Escapable, Wrapped.Output: ~Copyable & Escapable {
+    public typealias Input = Wrapped.Input
+
     public typealias Output = Wrapped.Output?
+
+    public typealias Failure = Wrapped.Failure
 }
 
 extension Swift::Optional.Parser where Wrapped: Parser::Parsing, Wrapped.Input: ~Copyable & ~Escapable, Wrapped.Output: ~Copyable & Escapable {

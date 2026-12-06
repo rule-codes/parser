@@ -11,9 +11,6 @@
 
         public struct Parser<Failure: Swift::Error>: Parser::Parsing {
 
-            public typealias Input = Value.Input
-            public typealias Output = Value.Output
-
             public let wrapped: Lazy::Lazy<Value, FactoryFailure>
             @usableFromInline internal let factoryFailure: (FactoryFailure) -> Failure
             @usableFromInline internal let parseFailure: (Value.Failure) -> Failure
@@ -47,6 +44,11 @@
     }
 
     extension Lazy::Lazy.Parser where Value: Parser::Parsing & ~Copyable, Value.Input: ~Copyable & ~Escapable, Value.Output: ~Copyable & Escapable {
+
+        public typealias Input = Value.Input
+
+        public typealias Output = Value.Output
+
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let parser: Value

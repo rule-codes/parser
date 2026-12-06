@@ -6,8 +6,6 @@
         public struct Through<Input: Collection.Slice.`Protocol`>: Parsing
         where Input.Element: Equatable, Input.Element: Copyable {
 
-            public typealias Failure = Parser::Parser.Prefix.Through<Input>.Error
-
             @usableFromInline
             let delimiter: [Input.Element]
 
@@ -20,6 +18,8 @@
 
     extension Parser::Parser.Prefix.Through {
         public typealias Output = Input
+
+        public typealias Failure = Parser::Parser.Prefix.Through<Input>.Error
     }
 
     extension Parser::Parser.Prefix.Through {
@@ -46,14 +46,6 @@
             }
 
             throw .predicateFailed(description: "delimiter not found")
-        }
-    }
-
-    extension Parser::Parser.Prefix.Through
-    where Input: Collection.Slice.`Protocol`, Input.Element: Equatable, Input.Element: Copyable {
-
-        public enum Error: Swift::Error, Equatable {
-            case predicateFailed(description: String)
         }
     }
 #endif

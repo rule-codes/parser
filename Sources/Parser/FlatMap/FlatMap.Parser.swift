@@ -18,9 +18,6 @@
             Upstream.Output == Source
         {
 
-            public typealias Input = Upstream.Input
-            public typealias Output = Continuation.Output
-
             public let base: FlatMap
             public let upstream: Upstream
 
@@ -53,6 +50,10 @@
 
     extension FlatMap.Parser
     where Source: ~Copyable & ~Escapable, Continuation: Parsing & ~Copyable, Continuation.Input: ~Copyable & ~Escapable, Continuation.Output: ~Copyable & Escapable, Upstream: ~Copyable {
+        public typealias Input = Upstream.Input
+
+        public typealias Output = Continuation.Output
+
         public typealias Failure = Either<Upstream.Failure, Continuation.Failure>
     }
 

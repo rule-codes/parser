@@ -25,12 +25,6 @@
         }
     }
 
-    extension Parser::Parser.End where Input: Collection.Slice.`Protocol` {
-        public enum Error: Swift::Error, Equatable {
-            case expectedEnd(remaining: Int)
-        }
-    }
-
     @available(*, deprecated, renamed: "Parser.End")
     public typealias End = Parser.End
 #endif

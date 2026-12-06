@@ -15,19 +15,11 @@
 
         public struct Parser<Failure: Swift::Error>: Parser::Parsing, ~Copyable {
 
-            public typealias Input = First.Input
-
             public let first: First
 
             public let second: Second
 
             public let failure: (first: (First.Failure) -> Failure, second: (Second.Failure) -> Failure)
-
-            @available(*, deprecated, renamed: "failure.first")
-            public var firstFailure: (First.Failure) -> Failure { failure.first }
-
-            @available(*, deprecated, renamed: "failure.second")
-            public var secondFailure: (Second.Failure) -> Failure { failure.second }
 
             @inlinable
             public init(
@@ -64,7 +56,15 @@
         First.Output: ~Copyable & Escapable,
         Second.Output: ~Copyable & Escapable
     {
+        public typealias Input = First.Input
+
         public typealias Output = Pair::Pair<First.Output, Second.Output>
+
+        @available(*, deprecated, renamed: "failure.first")
+        public var firstFailure: (First.Failure) -> Failure { failure.first }
+
+        @available(*, deprecated, renamed: "failure.second")
+        public var secondFailure: (Second.Failure) -> Failure { failure.second }
     }
 
     extension Pair::Pair.Parser

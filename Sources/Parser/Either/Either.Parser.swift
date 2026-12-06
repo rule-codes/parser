@@ -14,9 +14,6 @@
     {
         public struct Parser: Parser::Parsing, ~Copyable {
 
-            public typealias Input = Left.Input
-            public typealias Output = Left.Output
-
             public let wrapped: Either<Left, Right>
 
             @inlinable
@@ -42,6 +39,10 @@
         Left.Output: ~Copyable & ~Escapable,
         Right.Output: ~Copyable & ~Escapable
     {
+        public typealias Input = Left.Input
+
+        public typealias Output = Left.Output
+
         public typealias Failure = Either<Left.Failure, Right.Failure>
     }
 

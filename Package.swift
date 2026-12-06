@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Parser", targets: ["Parser"]),
+        .library(name: "Parser", targets: ["Parser"])
     ],
     traits: [
         .trait(name: "Tagged", description: "Parsing into tagged values"),

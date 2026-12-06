@@ -26,8 +26,6 @@
             N.Output == Next
         {
 
-            public typealias Input = A.Input
-
             public let base: Append
             public let accumulated: A
             public let next: N
@@ -37,15 +35,6 @@
                     next: (N.Failure) -> ParseFailure,
                     append: (Failure) -> ParseFailure
                 )
-
-            @available(*, deprecated, renamed: "failure.accumulated")
-            public var accumulatedFailure: (A.Failure) -> ParseFailure { failure.accumulated }
-
-            @available(*, deprecated, renamed: "failure.next")
-            public var nextFailure: (N.Failure) -> ParseFailure { failure.next }
-
-            @available(*, deprecated, renamed: "failure.append")
-            public var appendFailure: (Failure) -> ParseFailure { failure.append }
 
             @inlinable
             public init(
@@ -60,27 +49,6 @@
                 self.accumulated = accumulated
                 self.next = next
                 self.failure = (accumulated: accumulatedFailure, next: nextFailure, append: appendFailure)
-            }
-
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(ParseFailure) -> Output {
-                let head: Accumulated
-                do throws(A.Failure) {
-                    head = try accumulated.parse(&input)
-                } catch {
-                    throw failure.accumulated(error)
-                }
-                let last: Next
-                do throws(N.Failure) {
-                    last = try next.parse(&input)
-                } catch {
-                    throw failure.next(error)
-                }
-                do throws(AppendFailure) {
-                    return try base(head, last)
-                } catch {
-                    throw failure.append(error)
-                }
             }
         }
 
@@ -132,6 +100,52 @@
                 nextFailure: { $0 },
                 appendFailure: { $0 }
             )
+        }
+    }
+
+    extension Append.Parser
+    where
+        Accumulated: ~Copyable & Escapable,
+        Next: ~Copyable & Escapable,
+        Output: ~Copyable & Escapable,
+        A: ~Copyable,
+        N: ~Copyable,
+        A.Input: ~Copyable & ~Escapable,
+        N.Input: ~Copyable & ~Escapable,
+        A.Output: ~Copyable & Escapable,
+        N.Output: ~Copyable & Escapable
+    {
+
+        public typealias Input = A.Input
+
+        @available(*, deprecated, renamed: "failure.accumulated")
+        public var accumulatedFailure: (A.Failure) -> ParseFailure { failure.accumulated }
+
+        @available(*, deprecated, renamed: "failure.next")
+        public var nextFailure: (N.Failure) -> ParseFailure { failure.next }
+
+        @available(*, deprecated, renamed: "failure.append")
+        public var appendFailure: (Failure) -> ParseFailure { failure.append }
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(ParseFailure) -> Output {
+            let head: Accumulated
+            do throws(A.Failure) {
+                head = try accumulated.parse(&input)
+            } catch {
+                throw failure.accumulated(error)
+            }
+            let last: Next
+            do throws(N.Failure) {
+                last = try next.parse(&input)
+            } catch {
+                throw failure.next(error)
+            }
+            do throws(Failure) {
+                return try base(head, last)
+            } catch {
+                throw failure.append(error)
+            }
         }
     }
 

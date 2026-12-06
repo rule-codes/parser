@@ -6,10 +6,6 @@
         public struct Element<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
         where Source.Element: Copyable & Escapable, Source.Failure == Never {
 
-            public typealias Output = Source.Element
-
-            public typealias Failure = Parser::Parser.First.Error
-
             @inlinable
             public init() {}
         }
@@ -17,6 +13,10 @@
 
     extension Parser::Parser.First.Element where Source: ~Copyable & ~Escapable {
         public typealias Input = Source
+
+        public typealias Output = Source.Element
+
+        public typealias Failure = Parser::Parser.First.Error
     }
 
     extension Parser::Parser.First.Element where Source: ~Copyable & ~Escapable {

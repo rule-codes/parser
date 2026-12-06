@@ -2,8 +2,6 @@ extension Swift::Character {
 
     public struct Parser: Parser::Parsing {
 
-        public typealias Error = Swift::Slice<Swift::CollectionOfOne<Swift::Character>>.Parser<Input>.Error
-
         public let wrapped: Swift::Character
 
         @inlinable
@@ -18,12 +16,14 @@ extension Swift::Character.Parser {
 
     public typealias Output = Void
 
-    public typealias Failure = Error
+    public typealias Failure = Self.Error
+
+    public typealias Error = Swift::Slice<Swift::CollectionOfOne<Swift::Character>>.Parser<Input>.Error
 }
 
 extension Swift::Character.Parser {
     @inlinable
-    public borrowing func parse(_ input: inout Substring) throws(Error) {
+    public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
         try Swift::CollectionOfOne(wrapped).parser(for: Input.self).parse(&input)
     }
 }

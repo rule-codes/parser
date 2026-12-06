@@ -10,7 +10,7 @@
                 self.wrapped = wrapped
                 self.rejected = rejected
             }
-            public init(rejected: @escaping (Failure) -> Bool, @Parser.Builder<Wrapped.Input> _ wrapped: () -> Wrapped) {
+            public init(rejected: @escaping (Failure) -> Bool, @Parser.Builder<Wrapped.Input> wrapped: () -> Wrapped) {
                 self.init(wrapped(), rejected: rejected)
             }
         }

@@ -12,9 +12,6 @@
             Upstream.Output == Source
         {
 
-            public typealias Input = Upstream.Input
-            public typealias Output = Target
-
             public let base: Map
             public let upstream: Upstream
             public let failure: (Upstream.Failure) -> Failure
@@ -37,17 +34,6 @@
                 failure: @escaping (Upstream.Failure) -> Failure
             ) {
                 self.init(Map(transform), upstream: upstream, failure: failure)
-            }
-
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Target {
-                let value: Source
-                do throws(Upstream.Failure) {
-                    value = try upstream.parse(&input)
-                } catch {
-                    throw failure(error)
-                }
-                return try base(value)
             }
         }
 
@@ -73,6 +59,31 @@
             P.Failure == Failure
         {
             .init(self, upstream: upstream, failure: { $0 })
+        }
+    }
+
+    extension Map.Parser
+    where
+        Source: ~Copyable & ~Escapable,
+        Target: ~Copyable & Escapable,
+        Upstream: ~Copyable,
+        Upstream.Input: ~Copyable & ~Escapable,
+        Upstream.Output: ~Copyable & ~Escapable
+    {
+
+        public typealias Input = Upstream.Input
+
+        public typealias Output = Target
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Target {
+            let value: Source
+            do throws(Upstream.Failure) {
+                value = try upstream.parse(&input)
+            } catch {
+                throw failure(error)
+            }
+            return try base(value)
         }
     }
 

@@ -16,10 +16,6 @@
             N.Output == Dropped
         {
 
-            public typealias Input = A.Input
-
-            public typealias Output = A.Output
-
             public let base: Skip
 
             public let accumulated: A
@@ -27,12 +23,6 @@
             public let next: N
 
             public let failure: (accumulated: (A.Failure) -> Failure, next: (N.Failure) -> Failure)
-
-            @available(*, deprecated, renamed: "failure.accumulated")
-            public var accumulatedFailure: (A.Failure) -> Failure { failure.accumulated }
-
-            @available(*, deprecated, renamed: "failure.next")
-            public var nextFailure: (N.Failure) -> Failure { failure.next }
 
             @inlinable
             public init(
@@ -46,23 +36,46 @@
                 self.next = next
                 self.failure = (accumulated: accumulatedFailure, next: nextFailure)
             }
+        }
+    }
 
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let output: A.Output
-                do throws(A.Failure) {
-                    output = try accumulated.parse(&input)
-                } catch {
-                    throw failure.accumulated(error)
-                }
-                let dropped: Dropped
-                do throws(N.Failure) {
-                    dropped = try next.parse(&input)
-                } catch {
-                    throw failure.next(error)
-                }
-                return base(output, dropped)
+    extension Skip.Parser
+    where
+        Kept: ~Copyable & Escapable,
+        Dropped: ~Copyable & Escapable,
+        A: ~Copyable,
+        N: ~Copyable,
+        A.Input: ~Copyable & ~Escapable,
+        N.Input: ~Copyable & ~Escapable,
+        A.Output: ~Copyable & Escapable,
+        N.Output: ~Copyable & Escapable
+    {
+
+        public typealias Input = A.Input
+
+        public typealias Output = A.Output
+
+        @available(*, deprecated, renamed: "failure.accumulated")
+        public var accumulatedFailure: (A.Failure) -> Failure { failure.accumulated }
+
+        @available(*, deprecated, renamed: "failure.next")
+        public var nextFailure: (N.Failure) -> Failure { failure.next }
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let output: A.Output
+            do throws(A.Failure) {
+                output = try accumulated.parse(&input)
+            } catch {
+                throw failure.accumulated(error)
             }
+            let dropped: Dropped
+            do throws(N.Failure) {
+                dropped = try next.parse(&input)
+            } catch {
+                throw failure.next(error)
+            }
+            return base(output, dropped)
         }
     }
 

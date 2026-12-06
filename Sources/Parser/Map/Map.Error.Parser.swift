@@ -10,10 +10,6 @@
             Upstream.Failure == Source
         {
 
-            public typealias Input = Upstream.Input
-            public typealias Output = Upstream.Output
-            public typealias Failure = Target
-
             public let base: Map
             public let upstream: Upstream
 
@@ -22,15 +18,30 @@
                 self.base = base
                 self.upstream = upstream
             }
+        }
+    }
 
-            @inlinable
-            @_lifetime(borrow self, &input)
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                do throws(Upstream.Failure) {
-                    return try upstream.parse(&input)
-                } catch {
-                    throw base(error)
-                }
+    extension Map.Error.Parser
+    where
+        Source: Swift::Error,
+        Target: Swift::Error,
+        Failure == Never,
+        Upstream: ~Copyable,
+        Upstream.Input: ~Copyable & ~Escapable,
+        Upstream.Output: ~Copyable & ~Escapable
+    {
+
+        public typealias Input = Upstream.Input
+
+        public typealias Output = Upstream.Output
+
+        @inlinable
+        @_lifetime(borrow self, &input)
+        public borrowing func parse(_ input: inout Input) throws(Target) -> Output {
+            do throws(Upstream.Failure) {
+                return try upstream.parse(&input)
+            } catch {
+                throw base(error)
             }
         }
     }

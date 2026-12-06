@@ -2,8 +2,6 @@ extension Swift::String {
 
     public struct Parser: Parser::Parsing {
 
-        public typealias Error = Swift::Slice<Swift::String>.Parser<Input>.Error
-
         public let wrapped: Swift::String
 
         @inlinable
@@ -18,12 +16,14 @@ extension Swift::String.Parser {
 
     public typealias Output = Void
 
-    public typealias Failure = Error
+    public typealias Failure = Self.Error
+
+    public typealias Error = Swift::Slice<Swift::String>.Parser<Input>.Error
 }
 
 extension Swift::String.Parser {
     @inlinable
-    public borrowing func parse(_ input: inout Substring) throws(Error) {
+    public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
         try wrapped.parser(for: Input.self).parse(&input)
     }
 }

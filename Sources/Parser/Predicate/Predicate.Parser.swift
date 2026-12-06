@@ -5,7 +5,6 @@
 
         public struct Parser<Input: Swift::Collection>: Parser::Parsing
         where Input.SubSequence == Input, Input.Element == T {
-            public typealias Error = Parser::Parser.Condition.Error
             public let wrapped: Predicate<T>
             public init(_ wrapped: Predicate<T>) { self.wrapped = wrapped }
         }
@@ -14,11 +13,13 @@
     extension Predicate.Parser where T: Copyable & Escapable {
         public typealias Output = T
 
-        public typealias Failure = Error
+        public typealias Failure = Self.Error
+
+        public typealias Error = Parser::Parser.Condition.Error
     }
 
     extension Predicate.Parser where T: Copyable & Escapable {
-        public borrowing func parse(_ input: inout Input) throws(Error) -> T {
+        public borrowing func parse(_ input: inout Input) throws(Self.Error) -> T {
             guard let element = input.first else { throw .empty }
             guard wrapped(element) else { throw .rejected }
             input = input[input.index(after: input.startIndex)...]

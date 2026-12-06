@@ -1,5 +1,5 @@
-import Parser
 import Compiler_Test_Support
+import Parser
 import Testing
 
 enum `Parser Tests` {}

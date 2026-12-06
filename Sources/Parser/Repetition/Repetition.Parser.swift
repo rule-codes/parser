@@ -15,7 +15,6 @@
         public struct Parser<Rejection: Swift::Error, Fatal: Swift::Error>: Parsing, ~Copyable
         where Operation.Failure == Either<Rejection, Fatal> {
 
-            public typealias Input = Operation.Input
             public let wrapped: Repetition<Bounds, Operation>
 
             public init(_ wrapped: consuming Repetition<Bounds, Operation>) { self.wrapped = wrapped }
@@ -30,6 +29,8 @@
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable
     {
+        public typealias Input = Operation.Input
+
         public typealias Output = [Operation.Output]
 
         public typealias Failure = Either<Repetition<Bounds, Operation>.Error, Fatal>

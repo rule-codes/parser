@@ -2,8 +2,6 @@ extension Swift::Substring {
 
     public struct Parser: Parser::Parsing {
 
-        public typealias Error = Swift::Slice<Swift::Substring>.Parser<Input>.Error
-
         public let wrapped: Swift::Substring
 
         @inlinable
@@ -18,12 +16,14 @@ extension Swift::Substring.Parser {
 
     public typealias Output = Void
 
-    public typealias Failure = Error
+    public typealias Failure = Self.Error
+
+    public typealias Error = Swift::Slice<Swift::Substring>.Parser<Input>.Error
 }
 
 extension Swift::Substring.Parser {
     @inlinable
-    public borrowing func parse(_ input: inout Substring) throws(Error) {
+    public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
         try wrapped.parser(for: Input.self).parse(&input)
     }
 }
