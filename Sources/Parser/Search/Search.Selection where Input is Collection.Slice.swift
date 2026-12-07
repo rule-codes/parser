@@ -7,7 +7,7 @@
         public func parser<Input: Collection.Slice.`Protocol`>(
             forCollection input: Input.Type
         ) -> Parser::Parser.Witness<Input, Input, Search.Error> where Input.Element == Pattern.Element {
-            Parser::Parser.Witness { input throws(Error) in
+            Parser::Parser.Witness { input throws(Search.Error) in
                 let end = try self.end(inCollection: input)
                 let output = input[input.startIndex..<end]
                 let remainder = input[end..<input.endIndex]
