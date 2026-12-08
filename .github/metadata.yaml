@@ -1,8 +1,0 @@
-description: "Byte-oriented parser combinators split into narrow, independently importable modules for Swift."
-topics:
-  - primitives
-  - parser
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
