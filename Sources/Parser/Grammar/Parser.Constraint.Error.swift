@@ -1,5 +1,5 @@
 extension Parser.Constraint {
-    public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
 
         case countTooLow(expected: Int, got: Int)
 

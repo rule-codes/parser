@@ -1,6 +1,6 @@
 extension Swift::Slice where Base.Element: Equatable {
 
-    public struct Parser<Input: Swift::Collection>: Parser::Parsing
+    @frozen public struct Parser<Input: Swift::Collection>: Parser::Parsing
     where Input.SubSequence == Input, Input.Element == Base.Element {
 
         public let wrapped: Swift::Slice<Base>

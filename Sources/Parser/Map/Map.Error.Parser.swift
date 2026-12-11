@@ -3,7 +3,7 @@
 
     extension Map.Error where Source: Swift::Error, Target: Swift::Error, Failure == Never {
 
-        public struct Parser<Upstream: Parsing & ~Copyable>: Parsing, ~Copyable
+        @frozen public struct Parser<Upstream: Parsing & ~Copyable>: Parsing, ~Copyable
         where
             Upstream.Input: ~Copyable & ~Escapable,
             Upstream.Output: ~Copyable & ~Escapable,

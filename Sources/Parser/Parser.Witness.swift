@@ -3,6 +3,7 @@
 #endif
 
 extension Parser {
+    @frozen
     public struct Witness<
         Input: ~Copyable & ~Escapable,
         Output: ~Copyable & ~Escapable,

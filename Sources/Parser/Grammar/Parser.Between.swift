@@ -1,6 +1,7 @@
 #if Either
 
     extension Parser {
+        @frozen
         public struct Between<
             Open: Parsing,
             Content: Parsing,

@@ -1,1 +1,1 @@
-public enum Parser {}
+@frozen public enum Parser {}

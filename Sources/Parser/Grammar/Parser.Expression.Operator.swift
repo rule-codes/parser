@@ -1,6 +1,6 @@
 public import Cardinal
 extension Parser.Expression {
-    public struct Operator<Operand, Op: Parsing> {
+    @frozen public struct Operator<Operand, Op: Parsing> {
 
         public let parser: Op
 

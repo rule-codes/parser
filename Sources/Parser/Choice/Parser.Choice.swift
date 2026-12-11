@@ -1,5 +1,5 @@
 #if Choice
     extension Parser {
-        public enum Choice {}
+        @frozen public enum Choice {}
     }
 #endif

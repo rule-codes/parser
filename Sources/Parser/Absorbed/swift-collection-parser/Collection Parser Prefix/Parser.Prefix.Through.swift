@@ -3,7 +3,7 @@
 
     extension Parser::Parser.Prefix {
 
-        public struct Through<Input: Collection.Slice.`Protocol`>: Parsing
+        @frozen public struct Through<Input: Collection.Slice.`Protocol`>: Parsing
         where Input.Element: Equatable, Input.Element: Copyable {
 
             @usableFromInline

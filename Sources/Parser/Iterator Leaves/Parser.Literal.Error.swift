@@ -2,6 +2,6 @@
 
     extension Parser.Literal where Input: ~Copyable & ~Escapable {
 
-        public enum Error: Swift::Error, Equatable { case mismatch }
+        @frozen public enum Error: Swift::Error, Equatable { case mismatch }
     }
 #endif

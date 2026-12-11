@@ -1,6 +1,6 @@
 extension Swift::Character {
 
-    public struct Parser: Parser::Parsing {
+    @frozen public struct Parser: Parser::Parsing {
 
         public let wrapped: Swift::Character
 

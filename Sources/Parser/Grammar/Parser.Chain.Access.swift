@@ -1,7 +1,7 @@
 public import Checkpoint
 
 extension Parser.Chain {
-    public struct Access<Operand: Parsing> {
+    @frozen public struct Access<Operand: Parsing> {
         @usableFromInline
         let operand: Operand
 

@@ -2,7 +2,7 @@
     public import Tagged
 
     extension Tagged::Tagged {
-        public struct Parser<UnderlyingParser: ~Copyable>: ~Copyable {
+        @frozen public struct Parser<UnderlyingParser: ~Copyable>: ~Copyable {
             public let underlying: UnderlyingParser
 
             @inlinable

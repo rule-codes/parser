@@ -2,7 +2,7 @@
     public import Collection
 
     extension Parser {
-        public struct End<Input: Collection.Slice.`Protocol`>: Parsing {
+        @frozen public struct End<Input: Collection.Slice.`Protocol`>: Parsing {
             @inlinable
             public init() {}
         }

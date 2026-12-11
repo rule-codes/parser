@@ -8,7 +8,7 @@
         P1.Output: ~Copyable & Escapable
     {
 
-        public enum Error: Swift::Error {
+        @frozen public enum Error: Swift::Error {
             case first(P0.Failure)
             case second(P1.Failure)
             case rejected(first: P0.Failure, second: P1.Failure)

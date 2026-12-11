@@ -9,7 +9,7 @@
         Value.Output: ~Copyable & Escapable
     {
 
-        public struct Parser<Failure: Swift::Error>: Parser::Parsing {
+        @frozen public struct Parser<Failure: Swift::Error>: Parser::Parsing {
 
             public let wrapped: Lazy::Lazy<Value, FactoryFailure>
             @usableFromInline internal let factoryFailure: (FactoryFailure) -> Failure

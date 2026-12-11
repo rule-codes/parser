@@ -3,7 +3,7 @@
 
     extension Predicate where T: Copyable & Escapable {
 
-        public struct Parser<Input: Swift::Collection>: Parser::Parsing
+        @frozen public struct Parser<Input: Swift::Collection>: Parser::Parsing
         where Input.SubSequence == Input, Input.Element == T {
             public let wrapped: Predicate<T>
             public init(_ wrapped: Predicate<T>) { self.wrapped = wrapped }

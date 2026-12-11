@@ -5,7 +5,7 @@
     extension Skip
     where Kept: ~Copyable & Escapable, Dropped: ~Copyable & Escapable {
 
-        public struct Parser<A: Parsing & ~Copyable, N: Parsing & ~Copyable, Failure: Swift::Error>: Parsing, ~Copyable
+        @frozen public struct Parser<A: Parsing & ~Copyable, N: Parsing & ~Copyable, Failure: Swift::Error>: Parsing, ~Copyable
         where
             A.Input == N.Input,
             A.Input: ~Copyable & ~Escapable,

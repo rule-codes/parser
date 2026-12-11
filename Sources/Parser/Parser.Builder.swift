@@ -1,6 +1,6 @@
 extension Parser {
     @resultBuilder
-    public struct Builder<Input: ~Copyable & ~Escapable> {}
+    @frozen public struct Builder<Input: ~Copyable & ~Escapable> {}
 }
 
 extension Parser.Builder where Input: ~Copyable & ~Escapable {

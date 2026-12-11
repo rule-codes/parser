@@ -1,7 +1,7 @@
 #if Predicate
     extension Parser.Condition {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case empty
             case rejected
         }

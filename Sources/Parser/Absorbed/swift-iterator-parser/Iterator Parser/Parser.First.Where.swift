@@ -4,7 +4,7 @@
 
     extension Parser::Parser.First {
 
-        public struct Where<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
+        @frozen public struct Where<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
         where Source.Element: Copyable & Escapable, Source.Failure == Never {
 
             @usableFromInline

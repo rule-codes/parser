@@ -1,7 +1,7 @@
 public import Checkpoint
 
 extension Parser.Chain {
-    public struct Right<Operand: Parsing, Operator: Parsing>
+    @frozen public struct Right<Operand: Parsing, Operator: Parsing>
     where
         Operand.Input == Operator.Input,
         Operand.Input: Copyable & Checkpoint.`Protocol`,

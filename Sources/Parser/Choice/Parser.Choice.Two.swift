@@ -2,7 +2,7 @@
     public import Checkpoint
 
     extension Parser.Choice {
-        public struct Two<P0: Parsing, P1: Parsing>: Parsing
+        @frozen public struct Two<P0: Parsing, P1: Parsing>: Parsing
         where
             P0.Input == P1.Input,
             P0.Output == P1.Output,

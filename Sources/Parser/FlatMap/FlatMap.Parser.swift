@@ -10,7 +10,7 @@
         Continuation.Output: ~Copyable & Escapable
     {
 
-        public struct Parser<Upstream: Parsing & ~Copyable>: Parsing, ~Copyable
+        @frozen public struct Parser<Upstream: Parsing & ~Copyable>: Parsing, ~Copyable
         where
             Upstream.Input == Continuation.Input,
             Upstream.Input: ~Copyable & ~Escapable,

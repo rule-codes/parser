@@ -1,6 +1,6 @@
 extension Swift::ArraySlice where Element: Equatable {
 
-    public struct Parser<Input: Swift::Collection>: Parser::Parsing
+    @frozen public struct Parser<Input: Swift::Collection>: Parser::Parsing
     where Input.SubSequence == Input, Input.Element == Element {
 
         public let wrapped: Swift::ArraySlice<Element>

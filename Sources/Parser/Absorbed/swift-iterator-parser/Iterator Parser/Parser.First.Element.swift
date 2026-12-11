@@ -3,7 +3,7 @@
 
     extension Parser::Parser.First {
 
-        public struct Element<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
+        @frozen public struct Element<Source: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
         where Source.Element: Copyable & Escapable, Source.Failure == Never {
 
             @inlinable

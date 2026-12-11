@@ -1,5 +1,5 @@
 #if IteratorLeaves
     extension Parser {
-        public enum First {}
+        @frozen public enum First {}
     }
 #endif

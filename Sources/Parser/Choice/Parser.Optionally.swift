@@ -2,7 +2,7 @@
     public import Checkpoint
 
     extension Parser {
-        public struct Optionally<Wrapped: Parsing>: Parsing
+        @frozen public struct Optionally<Wrapped: Parsing>: Parsing
         where Wrapped.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Wrapped.Output: ~Copyable & Escapable {
             public let wrapped: Wrapped
             public let rejected: (Failure) -> Bool

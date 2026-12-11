@@ -3,7 +3,7 @@
     import Checkpoint
 
     extension Parser.Many where Source: ~Copyable & ~Escapable {
-        public struct Separated<Separator: Parsing>: Parsing
+        @frozen public struct Separated<Separator: Parsing>: Parsing
         where
             Separator.Input == Source,
             Separator.Input: ~Copyable & ~Escapable,

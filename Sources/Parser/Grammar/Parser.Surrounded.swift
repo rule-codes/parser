@@ -1,5 +1,5 @@
 extension Parser {
-    public struct Surrounded<Delimiter: Parsing, Content: Parsing>
+    @frozen public struct Surrounded<Delimiter: Parsing, Content: Parsing>
     where Delimiter.Input == Content.Input {
 
         @usableFromInline

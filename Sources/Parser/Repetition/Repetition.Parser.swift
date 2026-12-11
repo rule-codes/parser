@@ -12,7 +12,7 @@
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable
     {
-        public struct Parser<Rejection: Swift::Error, Fatal: Swift::Error>: Parsing, ~Copyable
+        @frozen public struct Parser<Rejection: Swift::Error, Fatal: Swift::Error>: Parsing, ~Copyable
         where Operation.Failure == Either<Rejection, Fatal> {
 
             public let wrapped: Repetition<Bounds, Operation>

@@ -1,3 +1,3 @@
 extension Parser {
-    public enum Match: Sendable {}
+    @frozen public enum Match: Sendable {}
 }

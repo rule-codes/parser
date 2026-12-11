@@ -1,5 +1,5 @@
 extension Parser.Expression {
-    public struct Prefix<Operand, Op: Parsing> {
+    @frozen public struct Prefix<Operand, Op: Parsing> {
 
         public let parser: Op
 

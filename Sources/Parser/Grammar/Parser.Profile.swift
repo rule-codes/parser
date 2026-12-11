@@ -1,6 +1,6 @@
 #if !hasFeature(Embedded)
     extension Parser {
-        public struct Profile<P: Parsing> {
+        @frozen public struct Profile<P: Parsing> {
 
             @usableFromInline
             let inner: P

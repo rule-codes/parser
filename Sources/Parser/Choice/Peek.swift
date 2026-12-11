@@ -2,7 +2,7 @@
     public import Checkpoint
 
     extension Parser {
-        public struct Peek<Upstream: Parsing>: Parsing
+        @frozen public struct Peek<Upstream: Parsing>: Parsing
         where
             Upstream.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Upstream.Output: ~Copyable & Escapable

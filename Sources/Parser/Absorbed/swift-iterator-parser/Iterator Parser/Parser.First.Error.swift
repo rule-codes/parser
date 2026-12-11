@@ -1,7 +1,7 @@
 #if IteratorLeaves
     extension Parser.First {
 
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
 
             case unexpected(expected: String)
         }

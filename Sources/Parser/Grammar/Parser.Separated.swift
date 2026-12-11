@@ -2,7 +2,7 @@
     public import Cardinal
 
     extension Parser {
-        public struct Separated<Element: Parsing, Separator: Parsing>
+        @frozen public struct Separated<Element: Parsing, Separator: Parsing>
         where
             Element.Input == Separator.Input,
             Element.Input: Copyable

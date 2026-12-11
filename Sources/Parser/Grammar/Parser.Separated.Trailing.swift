@@ -1,7 +1,7 @@
 #if Either
     extension Parser.Separated {
 
-        public enum Trailing: Sendable, Equatable {
+        @frozen public enum Trailing: Sendable, Equatable {
 
             case forbidden
 

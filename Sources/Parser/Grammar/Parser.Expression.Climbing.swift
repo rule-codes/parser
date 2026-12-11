@@ -2,7 +2,7 @@ public import Cardinal
 public import Checkpoint
 
 extension Parser.Expression {
-    public struct Climbing<Atom: Parsing, Op: Parsing>
+    @frozen public struct Climbing<Atom: Parsing, Op: Parsing>
     where
         Atom.Input == Op.Input,
         Atom.Input: Copyable & Checkpoint.`Protocol`,

@@ -2,7 +2,7 @@ public import Cardinal
 public import Checkpoint
 
 extension Parser {
-    public enum Expression: Sendable {}
+    @frozen public enum Expression: Sendable {}
 }
 
 extension Parser.Expression.Climbing: Parsing {

@@ -1,5 +1,5 @@
 extension Parser {
-    public struct Trace<P: Parsing>
+    @frozen public struct Trace<P: Parsing>
     where P.Input: Swift.Collection {
 
         @usableFromInline

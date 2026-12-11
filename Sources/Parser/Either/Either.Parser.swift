@@ -12,7 +12,7 @@
         Left.Output: ~Copyable & ~Escapable,
         Right.Output: ~Copyable & ~Escapable
     {
-        public struct Parser: Parser::Parsing, ~Copyable {
+        @frozen public struct Parser: Parser::Parsing, ~Copyable {
 
             public let wrapped: Either<Left, Right>
 

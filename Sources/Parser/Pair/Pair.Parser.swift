@@ -13,7 +13,7 @@
         Second.Output: ~Copyable & Escapable
     {
 
-        public struct Parser<Failure: Swift::Error>: Parser::Parsing, ~Copyable {
+        @frozen public struct Parser<Failure: Swift::Error>: Parser::Parsing, ~Copyable {
 
             public let first: First
 

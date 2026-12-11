@@ -2,7 +2,7 @@
     public import Checkpoint
 
     extension Parser {
-        public struct Not<Upstream: Parsing>: Parsing
+        @frozen public struct Not<Upstream: Parsing>: Parsing
         where Upstream.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Upstream.Output: ~Copyable & ~Escapable {
             public let upstream: Upstream
             public let rejected: (Upstream.Failure) -> Bool

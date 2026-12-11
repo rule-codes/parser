@@ -11,6 +11,7 @@
 
         public typealias AppendFailure = Failure
 
+        @frozen
         public struct Parser<
             A: Parsing & ~Copyable,
             N: Parsing & ~Copyable,

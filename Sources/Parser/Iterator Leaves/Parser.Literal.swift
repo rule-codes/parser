@@ -2,7 +2,7 @@
     public import Iterator
 
     extension Parser {
-        public struct Literal<Input: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
+        @frozen public struct Literal<Input: Iterator.`Protocol` & ~Copyable & ~Escapable>: Parsing
         where Input.Element: Equatable & Copyable & Escapable, Input.Failure == Never {
             public let elements: [Input.Element]
 

@@ -6,7 +6,7 @@ where
     Success.Failure == Failure
 {
 
-    public struct Parser<Input: ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable>: Parser::Parsing, ~Copyable
+    @frozen public struct Parser<Input: ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable>: Parser::Parsing, ~Copyable
     where Success.Input == Input, Success.Output == Output {
 
         public let wrapped: Swift::Result<Success, Failure>

@@ -5,7 +5,7 @@ where
     Wrapped.Output: ~Copyable & Escapable
 {
 
-    public struct Parser: Parser::Parsing {
+    @frozen public struct Parser: Parser::Parsing {
 
         public let wrapped: Wrapped?
 

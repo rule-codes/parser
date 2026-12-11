@@ -1,5 +1,5 @@
 #if CollectionLeaves
     extension Parser {
-        public enum Prefix {}
+        @frozen public enum Prefix {}
     }
 #endif

@@ -2,7 +2,7 @@
 
     extension Parser.Many where Source: ~Copyable & ~Escapable {
 
-        public enum Error: Swift::Error {
+        @frozen public enum Error: Swift::Error {
             case invalidBounds
             case noProgress
             case countTooLow(expected: Int, got: Int)
