@@ -24,7 +24,8 @@ extension Swift::Character.Parser {
 extension Swift::Character.Parser {
     @inlinable
     public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
-        try Swift::CollectionOfOne(wrapped).parser(for: Input.self).parse(&input)
+        guard let first = input.first, first == wrapped else { throw .mismatch }
+        input = input.dropFirst()
     }
 }
 

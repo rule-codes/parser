@@ -89,7 +89,7 @@ where
         // REASON: the fleet's name for changing a parser's thrown type, fixed by the
         // organization page of rule-codes (https://github.com/rule-codes).
         public consuming func mapFailure<NewFailure: Swift::Error>(
-            _ transform: @escaping (Failure) -> NewFailure
+            _ transform: @escaping (consuming Failure) -> NewFailure
         ) -> Map::Map<Failure, NewFailure, Never>.Error.Parser<Self> {
             Map::Map<Failure, NewFailure, Never>.Error.Parser(Map::Map(transform), self)
         }

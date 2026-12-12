@@ -66,7 +66,7 @@
             let snapshot = _state.withLock { $0 }
 
             guard snapshot.invocations > 0 else {
-                return "\(label): no invocations"
+                return label + ": no invocations"
             }
 
             let successPercent = Int(Double(snapshot.successes) / Double(snapshot.invocations) * 100)
