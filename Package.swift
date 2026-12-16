@@ -80,6 +80,11 @@ let package = Package(
         .trait(name: "IteratorLeaves", description: "Absorbed IteratorLeaves integration", enabledTraits: ["Iterator", "Either"]),
         .trait(name: "Product", description: "Absorbed Product integration", enabledTraits: ["Either"]),
         .trait(name: "Choice", description: "Approved Choice integration", enabledTraits: []),
+        .trait(
+            name: "Machine",
+            description: "Stack-safe and incremental parsing on a machine",
+            enabledTraits: ["CollectionLeaves", "Collection", "Either"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
@@ -155,6 +160,10 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/product", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/graph", branch: "main"),
+        .package(url: "https://github.com/rule-codes/stack", branch: "main"),
+        .package(url: "https://github.com/rule-codes/machine", branch: "main"),
     ],
     targets: [
         .target(
@@ -178,6 +187,11 @@ let package = Package(
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Product", package: "product"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Graph", package: "graph"),
+                .product(name: "Stack", package: "stack"),
+                .product(name: "Machine", package: "machine"),
             ]
         ),
         .testTarget(
@@ -192,6 +206,9 @@ let package = Package(
                 .product(name: "Either", package: "either"),
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Machine", package: "machine"),
             ],
             resources: [.copy("Fixtures")]
         ),
