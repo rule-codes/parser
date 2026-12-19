@@ -115,10 +115,10 @@
         failing: Stage? = nil,
         lifetime: Lifetime
     ) -> FlatMap::FlatMap<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>.Output, Downstream>.Parser<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>> {
-        let upstream = Upstream(fails: failing == .upstream, lifetime: lifetime).mapFailure { error -> Remapped in
+        let upstream = Upstream(fails: failing == .upstream, lifetime: lifetime).map(failure: { error -> Remapped in
             lifetime.errorMaps += 1
             return .upstream(error)
-        }
+        })
         let transform: (consuming Seed) -> Downstream = { (seed: consuming Seed) in
             Downstream(seed: seed, fails: failing == .downstream, lifetime: lifetime)
         }

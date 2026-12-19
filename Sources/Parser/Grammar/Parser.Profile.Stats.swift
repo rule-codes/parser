@@ -3,8 +3,7 @@
 
     extension Parser.Profile {
         public final class Stats: Sendable {
-            // swift-linter:disable:next lock without reason
-            // REASON: guards parser profile counters; record runs on the synchronous parse hot path, so an actor hop per call is too costly.
+            // SAFETY: a lock, not an actor: guards parser profile counters; record runs on the synchronous parse hot path, so an actor hop per call is too costly.
             @usableFromInline
             let _state: Mutex<State>
 
