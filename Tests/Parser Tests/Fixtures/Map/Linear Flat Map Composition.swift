@@ -37,7 +37,7 @@ extension Destination {
 }
 
 func composeLinearOwners() throws(Either<Never, Never>) {
-    let source = Source().map(failure: { (error: Never) in error })
+    let source = Source().mapFailure { (error: Never) in error }
     let direct = FlatMap::FlatMap.Parser(upstream: source) { Destination($0) }
     let fluent = Source().flatMap { Destination($0) }
     let values = [3, 4]
