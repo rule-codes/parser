@@ -35,10 +35,10 @@
         }
 
         @Test
-        func `Parsing.mapFailure(_:) keeps its transform`() {
+        func `Parsing.failure(map:) keeps its transform`() {
             let witness = Parser.Witness<Int, Int, CancellationError>({ _ in 1 })
-            Self.record("Parsing.mapFailure(_:)", expected: 1) {
-                Benchmark.consume(witness.mapFailure({ _ in CancellationError() }))
+            Self.record("Parsing.failure(map:)", expected: 1) {
+                Benchmark.consume(witness.failure(map: { _ in CancellationError() }))
             }
         }
 

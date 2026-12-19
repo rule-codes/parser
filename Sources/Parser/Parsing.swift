@@ -85,11 +85,8 @@ where
     {
 
         @inlinable
-        // swift-linter:disable:next compound identifier
-        // REASON: the fleet's word for changing a parser's thrown type, fixed by the
-        // word list of rule-codes/rule (Lint.Word); serializer and coder use it too.
-        public consuming func mapFailure<NewFailure: Swift::Error>(
-            _ transform: @escaping (consuming Failure) -> NewFailure
+        public consuming func failure<NewFailure: Swift::Error>(
+            map transform: @escaping (consuming Failure) -> NewFailure
         ) -> Map::Map<Failure, NewFailure, Never>.Error.Parser<Self> {
             Map::Map<Failure, NewFailure, Never>.Error.Parser(Map::Map(transform), self)
         }
