@@ -16,7 +16,7 @@
             }
         }
 
-        @Test func `rejection consumes exactly one element`() throws {
+        @Test(.timeLimit(.minutes(1))) func `rejection consumes exactly one element`() throws {
             var input = Input(elements: [1, 2, 3])
             let parser = Predicate<Int> { $0.isMultiple(of: 2) }.parser(for: Input.self)
             do throws(Either<Parser.Condition.Error, Fault>) {
@@ -32,7 +32,7 @@
             #expect(input.elements == [3])
         }
 
-        @Test func `source failure and exhaustion remain distinct`() {
+        @Test(.timeLimit(.minutes(1))) func `source failure and exhaustion remain distinct`() {
             let parser = Predicate<Int> { _ in true }.parser(for: Input.self)
             var empty = Input(elements: [])
             do throws(Either<Parser.Condition.Error, Fault>) {

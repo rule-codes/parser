@@ -54,7 +54,7 @@ extension `Parser.Debug Tests`.`Profile.Stats`.Unit {
 
 extension `Parser.Debug Tests`.`Profile.Stats`.`Edge Case` {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `concurrent recording does not lose updates`() async {
         let stats = AlwaysSucceeds().profile("concurrent").stats
         let iterations = 20_000
