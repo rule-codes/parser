@@ -1,6 +1,10 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Cardinal
+    import Collection
     import Parser
+    import Predicate
+    import Repetition
     import Testing
 
     extension Allocations {
@@ -17,7 +21,10 @@
         @Test
         func `Parser.Witness.init(_:build:) keeps its parse`() {
             let composition = Parser.Witness<Int, Int, CancellationError>({ _ in 1 })
-            Self.record("Parser.Witness.init(_: (consuming P.Output) -> Output, build: () -> P)", expected: 1) {
+            Self.record(
+                "Parser.Witness.init(_: (consuming P.Output) -> Output, build: () -> P)",
+                expected: 1
+            ) {
                 Benchmark.consume(
                     Parser.Witness<Int, Int, CancellationError>({ _ in 1 }, build: { composition })
                 )
@@ -71,35 +78,23 @@
                 Benchmark.consume(input)
             }
         }
+
+        // CEILING: The parser keeps the range in the context of its closure.
+        @Test
+        func `Cardinal.Range.parser(forCollection:) keeps its range`() {
+            let range = Cardinal.one...
+            Self.record("Cardinal.Range.parser(forCollection:)", expected: 1) {
+                Benchmark.consume(range.parser(forCollection: Collection.Slice.Bounded<UInt8>.self))
+            }
+        }
+
+        // CEILING: The parser keeps the repetition in the context of its closure.
+        @Test
+        func `Repetition.parser(forCollection:) keeps its repetition`() {
+            let repetition = Repetition((Cardinal.zero...), operation: Predicate<UInt8> { $0 == 97 })
+            Self.record("Repetition.parser(forCollection:)", expected: 1) {
+                Benchmark.consume(repetition.parser(forCollection: Collection.Slice.Bounded<UInt8>.self))
+            }
+        }
     }
-    #if Repetition && Collection
-        import Cardinal
-        import Collection
-
-        extension Allocations {
-            // CEILING: The parser keeps the range in the context of its closure.
-            @Test
-            func `Cardinal.Range.parser(forCollection:) keeps its range`() {
-                let range = Cardinal.one...
-                Self.record("Cardinal.Range.parser(forCollection:)", expected: 1) {
-                    Benchmark.consume(range.parser(forCollection: ArraySlice<UInt8>.self))
-                }
-            }
-        }
-    #endif
-    #if Repetition && Predicate && Collection
-        import Predicate
-        import Repetition
-
-        extension Allocations {
-            // CEILING: The parser keeps the repetition in the context of its closure.
-            @Test
-            func `Repetition.parser(forCollection:) keeps its repetition`() {
-                let repetition = Repetition((Cardinal.zero...), operation: Predicate<UInt8> { $0 == 97 })
-                Self.record("Repetition.parser(forCollection:)", expected: 1) {
-                    Benchmark.consume(repetition.parser(forCollection: ArraySlice<UInt8>.self))
-                }
-            }
-        }
-    #endif
 #endif

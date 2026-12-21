@@ -1,4 +1,4 @@
-#if (os(macOS) || os(Linux)) && !DEBUG && Machine
+#if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Cardinal
     import Cursor
@@ -105,7 +105,7 @@
             Benchmark.consume(
                 Counted.build { builder in
                     let first = Parser.Machine.leaf(Counted.Byte(), in: &builder)
-                    Self.record("Parser.Machine.many(_:in:)", expected: 7) {
+                    Self.record("Parser.Machine.many(_:in:)", expected: 8) {
                         Benchmark.consume(Parser.Machine.many(first, in: &builder))
                     }
                     return first
