@@ -163,6 +163,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/graph", branch: "main"),
         .package(url: "https://github.com/rule-codes/stack", branch: "main"),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall"]),
+        .package(url: "https://github.com/rule-codes/storage", branch: "main"),
         .package(url: "https://github.com/rule-codes/machine", branch: "main"),
     ],
     targets: [
@@ -191,6 +193,8 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Graph", package: "graph"),
                 .product(name: "Stack", package: "stack"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Storage", package: "storage"),
                 .product(name: "Machine", package: "machine"),
             ]
         ),

@@ -5,7 +5,9 @@
     import Graph
     import Iterator
     public import Machine
+    internal import Memory_Small
     internal import Stack
+    internal import Storage
     import Tagged
 
     extension Parser.Machine {
