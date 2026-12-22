@@ -1,37 +1,259 @@
 # parser
 
-Use this package to read typed values from an input by composing parsers. Start from `Parsing`: implement `parse(_:)` for a leaf, or give the conformer a `body` built with `Parser.Builder` for a composite. Use `Parser.Witness` to wrap a closure or a builder block. `Parser` is the namespace of the combinators. For grammars, `Parser.Separated`, `Parser.Between`, `Parser.Surrounded`, `Parser.Chain.Left`, `Parser.Chain.Right` and `Parser.Expression.Climbing` combine parsers into lists, delimited content, operator chains and precedence climbing, reporting `Parser.Match.Error` and `Parser.Constraint.Error`; `Parser.Trace` and `Parser.Profile` (from `trace(_:)` and `profile(_:)`) watch a parser at work. The input may be noncopyable or nonescapable, outputs may be noncopyable, and every failure is typed. With the trait `Machine`, `Parser.Machine` runs a grammar on a heap stack, for when a grammar's nesting depth is set by the input and parsing must not overflow the native call stack, or when a document is re-parsed after small edits and the part before the edit should be served from a cache. Describe the grammar with `Parser.Machine.build` or, for a self-referential grammar, `Parser.Machine.recursive`; the result is a `Parser.Machine.Prepared`, and its `incremental` gives a memoizing `Parser.Machine.Incremental`. `Parser.Machine.Compiled<P>` runs an existing `Parsing` value through the machine unchanged. To write values out, use the sibling package serializer instead. To parse and serialize from one definition, use coder.
+Use this package to read typed values from an input by composing parsers.
 
-## Laws
+Class: atom.
 
-- The input is the cursor, and a failed parse may leave it partly consumed. Only the backtracking combinators below restore it, and only to the ``Checkpoint.`Protocol` `` checkpoint they took. Sequencing never restores: builder blocks, `Pair.Parser`, `Append.Parser`, `Skip.Parser`, `Map.Parser`, `Map.Error.Parser`, `FlatMap.Parser` and `Lazy.Parser`. When a later stage fails, the input keeps what earlier stages consumed, and no stage after the failure runs.
-- Collection leaves fail without consuming. This covers `Swift.Slice.Parser` and the literal parsers built on it (`Swift.String.Parser`, `Swift.Substring.Parser`, `Swift.Character.Parser`, `Swift.Array.Parser`, `Swift.ArraySlice.Parser`), as well as `Predicate.Parser`, `Search.Selection.Parser`, the `Repetition` and `Cardinal.Range` selections over a collection, `Parser.Prefix.Through` and `Parser.Prefix.While`. Iterator leaves cannot unread: `Parser.First.Where` and the iterator form of `Predicate` consume the element they reject, and `Parser.Literal` consumes up to and including the first mismatch.
-- A failure is either rejected or committed. `Parser.Choice.Two`, `Parser.Optionally`, `Parser.Not`, `Parser.Many` and `Parser.Many.Separated` take a predicate that classifies each failure. When the predicate returns true, the failure is a rejection: the input is restored to the checkpoint and the combinator moves on to the next branch, `nil`, success, or the end of the repetition. Any other failure is committed. It propagates at once, keeps the input it consumed, and no further branch or iteration runs. `Repetition.Parser` splits failures by type instead: `.left` of the operation's `Either` is a rejection, and `.right` is fatal.
-- `Parser.Choice.Two` tries its branches in order and returns the first success. When both branches reject, it restores the input and reports both failures.
-- `Parser.Peek` restores the input after both success and failure. `Parser.Not` succeeds without consuming when its upstream rejects, and fails with the input restored when its upstream succeeds. `Parser.Backtracking` restores only on failure.
-- In `Parser.Many`, `Parser.Many.Separated` and `Repetition.Parser`, a rejected iteration is rolled back as a whole. That includes a separator consumed before the rejected element, and every element of a multi-parser builder iteration. Earlier iterations stay consumed, including when the result falls short of the minimum. Repetition stops at the upper bound without trying another element. An iteration that succeeds without moving the checkpoint fails with no progress instead of looping. `Repetition.Parser` restores that iteration before failing, and `Parser.Many` does not. Bounds are checked when parsing starts, not at construction.
-- The builder block passed to `Parser` runs once, at construction, and every parse reuses the composition it built. `Lazy.Parser` caches nothing and calls its factory on every parse. If the factory fails, the input is untouched and the next parse calls the factory again. `FlatMap.Parser` builds a fresh downstream parser from each upstream output.
-- `map` obeys the identity and composition laws. Mapping the identity gives the upstream's output and consumption, and two successive maps give the same output and consumption as one map of the composed function. `flatMap` has `Always.Parser` as left and right identity.
-- `Swift.Optional.Parser`, which backs a builder `if` with no `else`, produces `nil` only when the parser is absent. A present parser's failure propagates. A `Swift.Result.Parser` that holds a failure throws it without touching the input.
-- `Parser.Prefix.Before` never fails and never consumes the delimiter. `Parser.Prefix.Through` includes the delimiter in its output, and fails when the delimiter is absent. `Parser.End`, and `parse(_:)` given a whole collection slice by value, fail when input remains and report how many elements are left.
-- `Parser.Between` and `Parser.Surrounded` don't restore input when they fail.
-- `Parser.Separated` returns an empty array and leaves the input untouched when the first element fails, unless `minimum` is above zero. A separator with no element after it is left unconsumed, unless `trailing` is `.allowed`. At `maximum` it stops before the next separator. An element failure is never thrown.
-- `Parser.Chain.Left`, `Parser.Chain.Right` and `Parser.Expression.Climbing` fail only when the first operand fails. When an operator or its right side fails, the input goes back to before that operator and the result so far is returned. When an operator and its operand together consume nothing, the loop stops, so empty operators can't loop forever.
-- `Parser.Expression.Climbing` tries operators from highest precedence down and takes the first that matches. `.none` associativity behaves like `.left`, so a chain of non-associative operators is accepted. Prefix operators bind tighter than any binary operator and may repeat. Each postfix operator is tried once, in order, after an operand, so prefix binds tighter than postfix.
-- The chain and climbing parsers need an input that is ``Checkpoint.`Protocol` `` with an `Equatable` checkpoint. This package doesn't give `Substring.UTF8View` that conformance; its tests add one.
-- `Parser.Trace` prints to standard output unless given another output. The offset it prints is the number of elements still left in the input, not the distance from the start.
-- `Parser.Profile.Stats` is a shared reference. Copies of one profiled parser record into the same stats, and recording from many tasks at once loses no updates. Failed parses count toward the durations as well.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
-### Machine
+## Install
 
-- Execution is iterative. Every combinator, and every entry through `Parser.Machine.Reference.expression(in:)`, pushes a frame onto a heap stack; no combinator recurses natively. Only the code inside a leaf runs on the native stack, so a parser compiled with the `.leaf` witness turns the whole source parser into one leaf and gains no stack safety for its internals.
-- `Parser.Machine.choice` is ordered, committed choice. It takes at least one alternative. Alternatives are tried left to right, each starting from the input position at which the choice began. The first success wins and is final: a later failure in an enclosing sequence never returns to try the remaining alternatives. When every alternative fails, the last alternative's failure propagates.
-- A failure rewinds the input only to the position saved by the nearest enclosing `Parser.Machine.choice`, `Parser.Machine.many` or `Parser.Machine.optional`. `Parser.Machine.sequence` saves no position: when its second part fails with no enclosing recovery point, the input stays where the failing leaf left it.
-- `Parser.Machine.many` never fails. It stops at the first failing iteration and rewinds to the end of the last successful one. It also stops after an iteration that succeeded without consuming input, and that iteration's value is included in the result.
-- `Parser.Machine.optional` never fails. When its child fails it rewinds to where it started and yields `nil`.
-- A failure thrown by a `map(throwing:in:)` transform is recovered exactly like a leaf failure.
-- `limited(depth:failure:)` bounds the nested entries through references; entering the self-reference of `Parser.Machine.recursive` counts two. A program without a limit has none. Reaching the limit is a failure that an enclosing `choice`, `many` or `optional` can recover from; if nothing recovers it, `failure(depth)` is thrown.
-- `Parser.Machine.Compiled<P>` compiles its source at most once, on the first `parse` or `prepared()`. All copies share the same program.
-- `Parser.Machine.Incremental` memoizes every node visit, keyed by input checkpoint and node. A success records the output and end checkpoint; a hit seeks the input to that end checkpoint and replays the output without running the leaves or the `map`, `combine` and `flatMap` closures beneath it. A failure is recorded with the grammar's `Failure`, and a hit replays it through the same recovery as a fresh failure. A depth-limit failure is never recorded.
-- The memo table persists across calls on the same `Parser.Machine.Incremental` value and has no eviction. It does not see the input's contents: after the input changes, the caller must call `invalidate` before parsing again, or stale results are returned. `clear()` empties it; the `capacity` initialiser only reserves space.
-- `invalidate(_:)` and `invalidate(from:)` keep a success only if it ended at or before the edit's `start`, and a failure only if it began before `start`. Nothing after `start` is shifted by the edit's length; the edit's `replaced` range and `end` are not consulted beyond its `start`.
+- `.package(url: "https://github.com/rule-codes/parser", branch: "main")`
+- `.product(name: "Parser", package: "parser")`
+
+## Products
+
+- `Parser` (library)
+
+## Traits
+
+- `Tagged`
+- `Repetition`
+- `Append`
+- `Either`
+- `Pair`
+- `Skip`
+- `Always`
+- `FlatMap`
+- `Lazy`
+- `Map`
+- `Optic`
+- `Predicate`
+- `Search`
+- `Iterator`
+- `Collection`
+- `CollectionLeaves`
+- `IteratorLeaves`
+- `Product`
+- `Choice`
+- `Machine`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Parser
+
+- `Always.Parser` (struct)
+- `Always.Parser.Failure` (typealias)
+- `Always.Parser.Output` (typealias)
+- `Append.AppendFailure` (typealias)
+- `Append.Parser` (struct)
+- `Append.Parser.Input` (typealias)
+- `Array.Parser` (struct)
+- `Array.Parser.Error` (typealias)
+- `Array.Parser.Failure` (typealias)
+- `Array.Parser.Output` (typealias)
+- `ArraySlice.Parser` (struct)
+- `ArraySlice.Parser.Error` (typealias)
+- `ArraySlice.Parser.Failure` (typealias)
+- `ArraySlice.Parser.Output` (typealias)
+- `Character.Parser` (struct)
+- `Character.Parser.Error` (typealias)
+- `Character.Parser.Failure` (typealias)
+- `Character.Parser.Input` (typealias)
+- `Character.Parser.Output` (typealias)
+- `Either.Parser` (struct)
+- `Either.Parser.Failure` (typealias)
+- `Either.Parser.Input` (typealias)
+- `Either.Parser.Output` (typealias)
+- `FlatMap.Parser` (struct)
+- `FlatMap.Parser.Failure` (typealias)
+- `FlatMap.Parser.Input` (typealias)
+- `FlatMap.Parser.Output` (typealias)
+- `Lazy.Parser` (struct)
+- `Lazy.Parser.Input` (typealias)
+- `Lazy.Parser.Output` (typealias)
+- `Map.Error.Parser` (struct)
+- `Map.Error.Parser.Input` (typealias)
+- `Map.Error.Parser.Output` (typealias)
+- `Map.Parser` (struct)
+- `Map.Parser.Input` (typealias)
+- `Map.Parser.Output` (typealias)
+- `Optional.Parser` (struct)
+- `Optional.Parser.Failure` (typealias)
+- `Optional.Parser.Input` (typealias)
+- `Optional.Parser.Output` (typealias)
+- `Pair.Parser` (struct)
+- `Pair.Parser.Input` (typealias)
+- `Pair.Parser.Output` (typealias)
+- `Parser` (enum)
+- `Parser.Backtracking` (struct)
+- `Parser.Backtracking.Failure` (typealias)
+- `Parser.Backtracking.Input` (typealias)
+- `Parser.Backtracking.Output` (typealias)
+- `Parser.Between` (struct)
+- `Parser.Between.Failure` (typealias)
+- `Parser.Between.Input` (typealias)
+- `Parser.Between.Output` (typealias)
+- `Parser.Builder` (struct)
+- `Parser.Chain` (enum)
+- `Parser.Chain.Access` (struct)
+- `Parser.Chain.Left` (struct)
+- `Parser.Chain.Left.Failure` (typealias)
+- `Parser.Chain.Left.Input` (typealias)
+- `Parser.Chain.Left.Output` (typealias)
+- `Parser.Chain.Right` (struct)
+- `Parser.Chain.Right.Failure` (typealias)
+- `Parser.Chain.Right.Input` (typealias)
+- `Parser.Chain.Right.Output` (typealias)
+- `Parser.Choice` (enum)
+- `Parser.Choice.Two` (struct)
+- `Parser.Choice.Two.Error` (enum)
+- `Parser.Choice.Two.Failure` (typealias)
+- `Parser.Choice.Two.Input` (typealias)
+- `Parser.Choice.Two.Output` (typealias)
+- `Parser.Condition` (enum)
+- `Parser.Condition.Error` (enum)
+- `Parser.Constraint` (enum)
+- `Parser.Constraint.Error` (enum)
+- `Parser.End` (struct)
+- `Parser.End.Error` (enum)
+- `Parser.End.Failure` (typealias)
+- `Parser.End.Output` (typealias)
+- `Parser.Expression` (enum)
+- `Parser.Expression.Associativity` (enum)
+- `Parser.Expression.Climbing` (struct)
+- `Parser.Expression.Climbing.Failure` (typealias)
+- `Parser.Expression.Climbing.Input` (typealias)
+- `Parser.Expression.Climbing.Operand` (typealias)
+- `Parser.Expression.Climbing.Output` (typealias)
+- `Parser.Expression.Operator` (struct)
+- `Parser.Expression.Postfix` (struct)
+- `Parser.Expression.Prefix` (struct)
+- `Parser.First` (enum)
+- `Parser.First.Element` (struct)
+- `Parser.First.Element.Failure` (typealias)
+- `Parser.First.Element.Input` (typealias)
+- `Parser.First.Element.Output` (typealias)
+- `Parser.First.Error` (enum)
+- `Parser.First.Where` (struct)
+- `Parser.First.Where.Error` (enum)
+- `Parser.First.Where.Failure` (typealias)
+- `Parser.First.Where.Input` (typealias)
+- `Parser.First.Where.Output` (typealias)
+- `Parser.Literal` (struct)
+- `Parser.Literal.Error` (enum)
+- `Parser.Literal.Failure` (typealias)
+- `Parser.Literal.Output` (typealias)
+- `Parser.Machine` (enum)
+- `Parser.Machine.Builder` (struct)
+- `Parser.Machine.Compiled` (struct)
+- `Parser.Machine.Compiled.Failure` (typealias)
+- `Parser.Machine.Compiled.Input` (typealias)
+- `Parser.Machine.Compiled.Output` (typealias)
+- `Parser.Machine.Edit` (struct)
+- `Parser.Machine.Expression` (struct)
+- `Parser.Machine.Incremental` (struct)
+- `Parser.Machine.Leaf` (struct)
+- `Parser.Machine.Node` (typealias)
+- `Parser.Machine.Prepared` (struct)
+- `Parser.Machine.Program` (typealias)
+- `Parser.Machine.Reference` (struct)
+- `Parser.Machine.Witness` (struct)
+- `Parser.Many` (struct)
+- `Parser.Many.Error` (enum)
+- `Parser.Many.Failure` (typealias)
+- `Parser.Many.Input` (typealias)
+- `Parser.Many.Output` (typealias)
+- `Parser.Many.Separated` (struct)
+- `Parser.Many.Separated.Error` (enum)
+- `Parser.Many.Separated.Failure` (typealias)
+- `Parser.Many.Separated.Input` (typealias)
+- `Parser.Many.Separated.Output` (typealias)
+- `Parser.Match` (enum)
+- `Parser.Match.Error` (enum)
+- `Parser.Not` (struct)
+- `Parser.Not.Error` (enum)
+- `Parser.Not.Failure` (typealias)
+- `Parser.Not.Input` (typealias)
+- `Parser.Not.Output` (typealias)
+- `Parser.Optionally` (struct)
+- `Parser.Optionally.Failure` (typealias)
+- `Parser.Optionally.Input` (typealias)
+- `Parser.Optionally.Output` (typealias)
+- `Parser.Peek` (struct)
+- `Parser.Peek.Failure` (typealias)
+- `Parser.Peek.Input` (typealias)
+- `Parser.Peek.Output` (typealias)
+- `Parser.Prefix` (enum)
+- `Parser.Prefix.Before` (struct)
+- `Parser.Prefix.Before.Failure` (typealias)
+- `Parser.Prefix.Before.Output` (typealias)
+- `Parser.Prefix.Through` (struct)
+- `Parser.Prefix.Through.Error` (enum)
+- `Parser.Prefix.Through.Failure` (typealias)
+- `Parser.Prefix.Through.Output` (typealias)
+- `Parser.Prefix.While` (struct)
+- `Parser.Prefix.While.Error` (enum)
+- `Parser.Prefix.While.Failure` (typealias)
+- `Parser.Prefix.While.Output` (typealias)
+- `Parser.Profile` (struct)
+- `Parser.Profile.Failure` (typealias)
+- `Parser.Profile.Input` (typealias)
+- `Parser.Profile.Output` (typealias)
+- `Parser.Profile.Stats` (class)
+- `Parser.Rest` (struct)
+- `Parser.Rest.Failure` (typealias)
+- `Parser.Rest.Output` (typealias)
+- `Parser.Separated` (struct)
+- `Parser.Separated.Failure` (typealias)
+- `Parser.Separated.Input` (typealias)
+- `Parser.Separated.Output` (typealias)
+- `Parser.Separated.Trailing` (enum)
+- `Parser.Surrounded` (struct)
+- `Parser.Surrounded.Failure` (typealias)
+- `Parser.Surrounded.Input` (typealias)
+- `Parser.Surrounded.Output` (typealias)
+- `Parser.Trace` (struct)
+- `Parser.Trace.Failure` (typealias)
+- `Parser.Trace.Input` (typealias)
+- `Parser.Trace.Output` (typealias)
+- `Parser.Witness` (struct)
+- `Parsing` (protocol)
+- `Predicate.Parser` (struct)
+- `Predicate.Parser.Error` (typealias)
+- `Predicate.Parser.Failure` (typealias)
+- `Predicate.Parser.Output` (typealias)
+- `Repetition.Parser` (struct)
+- `Repetition.Parser.Failure` (typealias)
+- `Repetition.Parser.Input` (typealias)
+- `Repetition.Parser.Output` (typealias)
+- `Result.Parser` (struct)
+- `Search.Selection.Parser` (struct)
+- `Search.Selection.Parser.Failure` (typealias)
+- `Search.Selection.Parser.Output` (typealias)
+- `Skip.Parser` (struct)
+- `Skip.Parser.Input` (typealias)
+- `Skip.Parser.Output` (typealias)
+- `Slice.Parser` (struct)
+- `Slice.Parser.Error` (enum)
+- `Slice.Parser.Failure` (typealias)
+- `Slice.Parser.Output` (typealias)
+- `String.Parser` (struct)
+- `String.Parser.Error` (typealias)
+- `String.Parser.Failure` (typealias)
+- `String.Parser.Input` (typealias)
+- `String.Parser.Output` (typealias)
+- `Substring.Parser` (struct)
+- `Substring.Parser.Error` (typealias)
+- `Substring.Parser.Failure` (typealias)
+- `Substring.Parser.Input` (typealias)
+- `Substring.Parser.Output` (typealias)
+- `Tagged.Parser` (struct)
