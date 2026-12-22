@@ -17,7 +17,7 @@
                 throw .left(error)
             }
             guard input.isEmpty else {
-                throw .right(.expectedEnd(remaining: input.parserRemainingCount))
+                throw .right(.expectedEnd(remaining: Int(clamping: input.count)))
             }
             return output
         }
@@ -31,7 +31,7 @@
             var input = input
             let output = try parse(&input)
             guard input.isEmpty else {
-                throw .expectedEnd(remaining: input.parserRemainingCount)
+                throw .expectedEnd(remaining: Int(clamping: input.count))
             }
             return output
         }

@@ -1,6 +1,4 @@
 #if Machine
-    import Machine
-    import Ordinal
 
     extension Parser.Machine.Memoization {
 

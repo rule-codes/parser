@@ -96,4 +96,15 @@
     func makeInput(_ string: Swift::String) -> Sample.Input {
         Sample.Input(utf8: string)
     }
+
+    extension Parser.Machine.Outcome {
+        var isSuccess: Bool {
+            switch self {
+            case .success: true
+            case .failure: false
+            }
+        }
+
+        var isFailure: Bool { !isSuccess }
+    }
 #endif

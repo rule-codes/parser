@@ -183,19 +183,6 @@ where
         where Output == Source {
             map(adapter.forward)
         }
-    }
-
-#endif
-
-#if Optic
-    public import Optic
-
-    extension Parser::Parsing
-    where
-        Self: ~Copyable,
-        Input: ~Copyable & ~Escapable,
-        Output: ~Copyable & ~Escapable
-    {
 
         @inlinable
         public consuming func map<
@@ -214,20 +201,6 @@ where
         where Output == Source {
             map(isomorphism.forward)
         }
-    }
-
-#endif
-
-#if Optic
-    public import Either
-    public import Optic
-
-    extension Parser::Parsing
-    where
-        Self: ~Copyable,
-        Input: ~Copyable & ~Escapable,
-        Output: ~Copyable & ~Escapable
-    {
 
         @inlinable
         public consuming func map<

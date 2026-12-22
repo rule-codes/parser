@@ -1,14 +1,10 @@
 #if Machine
     public import Cardinal
-    import Checkpoint
     public import Cursor
-    import Graph
-    import Iterator
     public import Machine
     internal import Memory_Small
     internal import Stack
     internal import Storage
-    import Tagged
 
     extension Parser.Machine {
 
@@ -89,16 +85,6 @@
             var depth = 0
             var pending: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
 
-            let nodeCount = program.graph.count
-
-            func check() {
-                precondition(depth >= 0)
-                precondition(current < nodeCount)
-                if let limit {
-                    precondition(depth - 1 <= limit.depth)
-                }
-            }
-
             func recover(
                 frames: inout Stack<Parser.Machine.Frame<Input, Failure, Never>>,
                 arena: inout Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena,
@@ -152,8 +138,6 @@
             }
 
             while true {
-                check()
-
                 if let handle = pending {
                     pending = nil
                     let value = arena.release(handle)
@@ -175,11 +159,9 @@
                             switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                             case .continue(let recovered):
                                 current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-                                check()
 
                             case .ready(let recoveredHandle):
                                 pending = recoveredHandle
-                                check()
 
                             case .propagate:
                                 throw error
@@ -255,7 +237,6 @@
 
                     case .recursiveExit:
                         depth -= 1
-                        check()
                         pending = arena.allocate(value)
 
                     case .extra(let never):
@@ -276,11 +257,9 @@
                         switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                         case .continue(let recovered):
                             current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-                            check()
 
                         case .ready(let handle):
                             pending = handle
-                            check()
 
                         case .propagate:
                             throw error
@@ -357,7 +336,6 @@
                     current = child
 
                 case .ref, .hole:
-                    let target: Parser.Machine.Node<Input, Failure>.ID = if case .ref(let id) = node { id } else { root }
                     if let limit, depth >= limit.depth {
                         let tooDeep = limit.failure()
                         switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
@@ -373,8 +351,7 @@
                     } else {
                         depth += 1
                         frames.push(.recursiveExit)
-                        current = target
-                        check()
+                        current = root
                     }
                 }
             }

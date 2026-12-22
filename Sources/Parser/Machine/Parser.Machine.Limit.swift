@@ -1,5 +1,4 @@
 #if Machine
-    import Machine
 
     extension Parser.Machine {
 

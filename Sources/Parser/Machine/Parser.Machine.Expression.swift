@@ -1,7 +1,5 @@
 #if Machine
-    import Checkpoint
     public import Cursor
-    import Iterator
     public import Machine
 
     extension Parser.Machine {

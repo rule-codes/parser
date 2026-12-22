@@ -1,7 +1,5 @@
 #if Machine
-    import Checkpoint
     public import Cursor
-    import Iterator
     public import Machine
 
     extension Parser.Machine {
@@ -10,8 +8,14 @@
             @usableFromInline
             package let run: (inout Input) throws(Failure) -> Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>
 
+            let lookahead: Parser.Machine.Lookahead
+
             @usableFromInline
-            package init(_ run: @escaping (inout Input) throws(Failure) -> Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>) {
+            package init(
+                lookahead: Parser.Machine.Lookahead,
+                _ run: @escaping (inout Input) throws(Failure) -> Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>
+            ) {
+                self.lookahead = lookahead
                 self.run = run
             }
         }

@@ -1,11 +1,13 @@
 #if Either
     public import Cardinal
+    public import Checkpoint
 
     extension Parser {
         @frozen public struct Separated<Element: Parsing, Separator: Parsing>
         where
             Element.Input == Separator.Input,
-            Element.Input: Copyable
+            Element.Input: Copyable & Checkpoint.`Protocol`,
+            Element.Input.Checkpoint: Equatable
         {
 
             @usableFromInline
@@ -52,7 +54,14 @@
             let minCount = Int(clamping: minimum)
             let maxCount = maximum.map { Int(clamping: $0) }
 
-            let firstSaved = input
+            if maxCount == 0 {
+                if minCount > 0 {
+                    throw .left(.countTooLow(expected: minCount, got: 0))
+                }
+                return results
+            }
+
+            let firstSaved = input.checkpoint
             do throws(Element.Failure) {
                 let first = try element.parse(&input)
                 results.append(first)
@@ -62,36 +71,35 @@
                     throw .left(.countTooLow(expected: minCount, got: 0))
                 }
 
-                input = firstSaved
+                input.seek(to: firstSaved)
                 return results
             }
 
             while maxCount.map({ results.count < $0 }) ?? true {
-                let saved = input
+                let saved = input.checkpoint
 
                 do throws(Separator.Failure) {
                     _ = try separator.parse(&input)
                 } catch {
 
-                    input = saved
+                    input.seek(to: saved)
                     break
                 }
 
-                let elementSaved = input
+                let elementSaved = input.checkpoint
                 do throws(Element.Failure) {
                     let next = try element.parse(&input)
+                    guard input.checkpoint != saved else { break }
                     results.append(next)
                 } catch {
 
-                    guard trailing == .allowed else {
-
-                        input = saved
-                        break
-                    }
-
-                    input = elementSaved
+                    input.seek(to: trailing == .allowed ? elementSaved : saved)
                     break
                 }
+            }
+
+            if trailing == .allowed, results.count == maxCount {
+                consumeTrailingSeparator(&input)
             }
 
             if results.count < minCount {
@@ -99,6 +107,25 @@
             }
 
             return results
+        }
+
+        @inlinable
+        func consumeTrailingSeparator(_ input: inout Input) {
+            let saved = input.checkpoint
+            do throws(Separator.Failure) {
+                _ = try separator.parse(&input)
+            } catch {
+                input.seek(to: saved)
+                return
+            }
+
+            let end = input.checkpoint
+            do throws(Element.Failure) {
+                _ = try element.parse(&input)
+                input.seek(to: saved)
+            } catch {
+                input.seek(to: end)
+            }
         }
     }
 
@@ -110,7 +137,7 @@
             by separator: S,
             trailing: Parser.Separated<Self, S>.Trailing = .forbidden
         ) -> Parser.Separated<Self, S>
-        where S.Input == Input, Input: Copyable {
+        where S.Input == Input, Input: Copyable & Checkpoint.`Protocol`, Input.Checkpoint: Equatable {
             Parser.Separated(
                 element: self,
                 separator: separator,

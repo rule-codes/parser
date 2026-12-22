@@ -13,119 +13,119 @@ extension Parser.Expression.Climbing: Parsing {
 
     @inlinable
     public func parse(_ input: inout Input) throws(Failure) -> Output {
-        try parseExpression(&input, minPrecedence: 0)
-    }
 
-    @inlinable
-    func parseExpression(
-        _ input: inout Input,
-        minPrecedence: Int
-    ) throws(Failure) -> Operand {
-        let entry = input.checkpoint
-
-        var lhs = try parsePrimary(&input)
-
-        for postfix in postfixOps {
-            let saved = input
-            do throws(Op.Failure) {
-                _ = try postfix.parser.parse(&input)
-                lhs = postfix.apply(lhs)
-            } catch {
-                input = saved
-            }
-        }
-
-        var nonAssociative: Int?
+        var suspended: [Suspension] = []
+        var floor = Bound(precedence: 0, inclusive: true)
+        var ceiling: Bound?
+        var entry = input.checkpoint
+        var lhs = try parseOperand(&input)
 
         while true {
+            let before = input.checkpoint
 
-            var matchedOp: Parser.Expression.Operator<Operand, Op>?
-            var opSaved = input
-
-            for op in operators where Int(clamping: op.precedence) >= minPrecedence {
-                let saved = input
-                do throws(Op.Failure) {
-                    _ = try op.parser.parse(&input)
-                    matchedOp = op
-                    opSaved = saved
-                    break
+            if let op = longest(&input, operators, \.parser),
+                floor.admits(minimum: op.precedence),
+                ceiling?.admits(maximum: op.precedence) ?? true,
+                input.checkpoint != entry
+            {
+                let after = input.checkpoint
+                do throws(Failure) {
+                    let rhs = try parseOperand(&input)
+                    suspended.append(Suspension(lhs: lhs, op: op, before: before, floor: floor, entry: entry))
+                    floor = Bound(precedence: op.precedence, inclusive: op.associativity == .right)
+                    ceiling = nil
+                    entry = after
+                    lhs = rhs
+                    continue
                 } catch {
-                    input = saved
+                    input.seek(to: before)
                 }
+            } else {
+                input.seek(to: before)
             }
 
-            guard let op = matchedOp else {
+            while true {
+                guard let outer = suspended.popLast() else { return lhs }
+                floor = outer.floor
+                entry = outer.entry
+
+                guard input.checkpoint != outer.before else {
+                    lhs = outer.lhs
+                    continue
+                }
+
+                lhs = outer.op.apply(outer.lhs, lhs)
+                ceiling = Bound(precedence: outer.op.precedence, inclusive: outer.op.associativity != .none)
                 break
-            }
-
-            guard input.checkpoint != entry else {
-                input = opSaved
-                break
-            }
-
-            guard nonAssociative != Int(clamping: op.precedence) else {
-                input = opSaved
-                break
-            }
-
-            let nextPrecedence: Int
-            switch op.associativity {
-            case .left:
-                nextPrecedence = Int(clamping: op.precedence) + 1
-
-            case .right:
-                nextPrecedence = Int(clamping: op.precedence)
-
-            case .none:
-                nextPrecedence = Int(clamping: op.precedence) + 1
-            }
-
-            let rhs: Operand
-            do throws(Failure) {
-                rhs = try parseExpression(&input, minPrecedence: nextPrecedence)
-            } catch {
-
-                input = opSaved
-                break
-            }
-
-            guard input.checkpoint != opSaved.checkpoint else {
-                input = opSaved
-                break
-            }
-
-            lhs = op.apply(lhs, rhs)
-            if case .none = op.associativity {
-                nonAssociative = Int(clamping: op.precedence)
             }
         }
-
-        return lhs
     }
 
     @inlinable
-    func parsePrimary(_ input: inout Input) throws(Failure) -> Operand {
+    func parseOperand(_ input: inout Input) throws(Failure) -> Operand {
 
-        for prefix in prefixOps {
-            let saved = input
-            do throws(Op.Failure) {
-                _ = try prefix.parser.parse(&input)
-            } catch {
-                input = saved
-                continue
+        var pending: [(prefix: Parser.Expression.Prefix<Operand, Op>, before: Input.Checkpoint)] = []
+
+        while true {
+            let before = input.checkpoint
+            guard let prefix = longest(&input, prefixOps, \.parser), input.checkpoint != before else {
+                input.seek(to: before)
+                break
             }
-            guard input.checkpoint != saved.checkpoint else {
-                input = saved
-                continue
-            }
+            pending.append((prefix, before))
+        }
+
+        var operand: Operand
+        while true {
+            let before = input.checkpoint
             do throws(Failure) {
-                return prefix.apply(try parsePrimary(&input))
+                operand = try atom.parse(&input)
+                break
             } catch {
-                input = saved
+                guard let last = pending.popLast() else { throw error }
+                input.seek(to: before)
+                input.seek(to: last.before)
             }
         }
 
-        return try atom.parse(&input)
+        while let last = pending.popLast() {
+            operand = last.prefix.apply(operand)
+        }
+
+        while true {
+            let before = input.checkpoint
+            guard let postfix = longest(&input, postfixOps, \.parser), input.checkpoint != before else {
+                input.seek(to: before)
+                return operand
+            }
+            operand = postfix.apply(operand)
+        }
+    }
+
+    @inlinable
+    func longest<Candidate>(
+        _ input: inout Input,
+        _ candidates: [Candidate],
+        _ parser: (Candidate) -> Op
+    ) -> Candidate? {
+        let start = input.checkpoint
+        var best: (candidate: Candidate, end: Input.Checkpoint)?
+
+        for candidate in candidates {
+            input.seek(to: start)
+            do throws(Op.Failure) {
+                _ = try parser(candidate).parse(&input)
+                let end = input.checkpoint
+                if best.map({ $0.end < end }) ?? true {
+                    best = (candidate, end)
+                }
+            } catch {
+                continue
+            }
+        }
+
+        input.seek(to: best?.end ?? start)
+        return best?.candidate
     }
 }
 

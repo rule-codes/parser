@@ -6,7 +6,7 @@ extension Parser.Expression {
     where
         Atom.Input == Op.Input,
         Atom.Input: Copyable & Checkpoint.`Protocol`,
-        Atom.Input.Checkpoint: Equatable
+        Atom.Input.Checkpoint: Comparable
     {
 
         @usableFromInline

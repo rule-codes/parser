@@ -27,6 +27,10 @@
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             var endIndex = input.startIndex
 
+            if delimiter.isEmpty {
+                return input[endIndex..<endIndex]
+            }
+
             outer: while endIndex < input.endIndex {
                 var checkIndex = endIndex
                 for element in delimiter {

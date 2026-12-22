@@ -1,13 +1,11 @@
 #if Machine
     package import Cardinal
-    import Machine
-    package import Ordinal
 
     extension Parser.Machine {
 
         @usableFromInline
         package struct Memoization<Checkpoint: Hashable, Failure: Swift::Error> {
-            var storage: [Key: Outcome<Checkpoint, Failure>]
+            var storage: [Key: Entry]
 
             package init() {
                 self.storage = [:]
@@ -24,15 +22,20 @@
             at position: Checkpoint,
             node: Ordinal
         ) -> Parser.Machine.Outcome<Checkpoint, Failure>? {
+            entry(at: position, node: node)?.outcome
+        }
+
+        func entry(at position: Checkpoint, node: Ordinal) -> Entry? {
             storage[Key(position: position, node: node)]
         }
 
         package mutating func store(
             _ outcome: Parser.Machine.Outcome<Checkpoint, Failure>,
             at position: Checkpoint,
-            node: Ordinal
+            node: Ordinal,
+            height: Int = 0
         ) {
-            storage[Key(position: position, node: node)] = outcome
+            storage[Key(position: position, node: node)] = Entry(outcome: outcome, height: height)
         }
     }
 
@@ -57,8 +60,8 @@
         }
 
         package mutating func invalidate(from position: Checkpoint) {
-            storage = storage.filter { _, outcome in
-                outcome.reach < position
+            storage = storage.filter { _, entry in
+                entry.outcome.reach.map { $0 < position } ?? false
             }
         }
     }

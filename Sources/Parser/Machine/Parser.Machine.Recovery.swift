@@ -1,7 +1,5 @@
 #if Machine
     import Machine
-    import Ordinal
-    import Tagged
 
     extension Parser.Machine {
 

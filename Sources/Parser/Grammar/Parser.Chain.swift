@@ -16,14 +16,14 @@ extension Parser.Chain.Left: Parsing {
         var result = try operand.parse(&input)
 
         while true {
-            let saved = input
+            let saved = input.checkpoint
 
             let op: Operator.Output
             do throws(Operator.Failure) {
                 op = try `operator`.parse(&input)
             } catch {
 
-                input = saved
+                input.seek(to: saved)
                 break
             }
 
@@ -32,12 +32,12 @@ extension Parser.Chain.Left: Parsing {
                 rhs = try operand.parse(&input)
             } catch {
 
-                input = saved
+                input.seek(to: saved)
                 break
             }
 
-            guard input.checkpoint != saved.checkpoint else {
-                input = saved
+            guard input.checkpoint != saved else {
+                input.seek(to: saved)
                 break
             }
 
@@ -57,36 +57,49 @@ extension Parser.Chain.Right: Parsing {
     @inlinable
     public func parse(_ input: inout Input) throws(Failure) -> Output {
 
-        let entry = input.checkpoint
+        var entry = input.checkpoint
 
-        let lhs = try operand.parse(&input)
+        var last = try operand.parse(&input)
 
-        let saved = input
+        var pending: [(lhs: Operand.Output, op: Operator.Output)] = []
 
-        let op: Operator.Output
-        do throws(Operator.Failure) {
-            op = try `operator`.parse(&input)
-        } catch {
+        while true {
+            let saved = input.checkpoint
 
-            input = saved
-            return lhs
+            let op: Operator.Output
+            do throws(Operator.Failure) {
+                op = try `operator`.parse(&input)
+            } catch {
+
+                input.seek(to: saved)
+                break
+            }
+
+            let next = input.checkpoint
+            guard next != entry else {
+                input.seek(to: saved)
+                break
+            }
+
+            let rhs: Operand.Output
+            do throws(Operand.Failure) {
+                rhs = try operand.parse(&input)
+            } catch {
+
+                input.seek(to: saved)
+                break
+            }
+
+            pending.append((last, op))
+            last = rhs
+            entry = next
         }
 
-        guard input.checkpoint != entry else {
-            input = saved
-            return lhs
+        while let step = pending.popLast() {
+            last = combine(step.lhs, step.op, last)
         }
 
-        let rhs: Operand.Output
-        do throws(Operand.Failure) {
-            rhs = try parse(&input)
-        } catch {
-
-            input = saved
-            return lhs
-        }
-
-        return combine(lhs, op, rhs)
+        return last
     }
 }
 

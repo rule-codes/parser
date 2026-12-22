@@ -20,7 +20,7 @@
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) {
             guard input.isEmpty else {
-                throw .expectedEnd(remaining: input.parserRemainingCount)
+                throw .expectedEnd(remaining: Int(clamping: input.count))
             }
         }
     }
