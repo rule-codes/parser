@@ -107,7 +107,7 @@
             Input: Cursor.`Protocol` & ~Copyable,
             Failure: Swift::Error
         {
-            let capture = builder.captures.insert(combine)
+            let capture = builder.inner.captures.insert(combine)
             let node = Node<Input, Failure>.sequence(
                 a: a.node,
                 b: b.node,
@@ -139,7 +139,7 @@
         {
             let node = Node<Input, Failure>.many(
                 child: expression.node,
-                finalize: Machine::Machine.Finalize.Array(elementType: T.self, store: &builder.captures)
+                finalize: Machine::Machine.Finalize.Array(elementType: T.self, store: &builder.inner.captures)
             )
             return Expression(node: builder.allocate(node))
         }
@@ -153,7 +153,7 @@
             Failure: Swift::Error
         {
             let some: (T) -> T? = { Swift::Optional.some($0) }
-            let capture = builder.captures.insert(some)
+            let capture = builder.inner.captures.insert(some)
             let node = Node<Input, Failure>.optional(
                 child: expression.node,
                 wrapSome: Machine::Machine.Transform.Erased(capture: capture),

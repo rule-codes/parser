@@ -1,5 +1,5 @@
 extension Parser.Expression {
-    @frozen public enum Associativity: Sendable {
+    @frozen public enum Associativity {
 
         case left
 

@@ -27,7 +27,7 @@
             _ transform: @escaping (Output) -> T,
             in builder: inout Parser.Machine.Builder<Input, Failure>
         ) -> Parser.Machine.Expression<Input, Failure, T> {
-            let capture = builder.captures.insert(transform)
+            let capture = builder.inner.captures.insert(transform)
             let node = Parser.Machine.Node<Input, Failure>.map(
                 child: self.node,
                 transform: Machine::Machine.Transform.Erased(capture: capture)
@@ -39,7 +39,7 @@
             throwing transform: @escaping (Output) throws(Failure) -> T,
             in builder: inout Parser.Machine.Builder<Input, Failure>
         ) -> Parser.Machine.Expression<Input, Failure, T> {
-            let capture = builder.captures.insert(transform)
+            let capture = builder.inner.captures.insert(transform)
             let node = Parser.Machine.Node<Input, Failure>.tryMap(
                 child: self.node,
                 transform: Machine::Machine.Transform.Throwing(capture: capture)
@@ -54,7 +54,7 @@
             let follow: (Output) -> Parser.Machine.Node<Input, Failure>.ID = { output in
                 next(output).node
             }
-            let capture = builder.captures.insert(follow)
+            let capture = builder.inner.captures.insert(follow)
             let node = Parser.Machine.Node<Input, Failure>.flatMap(
                 child: self.node,
                 next: Machine::Machine.Next.Erased(capture: capture)

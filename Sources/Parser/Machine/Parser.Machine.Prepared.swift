@@ -91,17 +91,11 @@
 
             let nodeCount = program.graph.count
 
-            func check(_ label: StaticString) {
-                precondition(depth >= 0, "[\(label)] depth went negative: \(depth)")
-                precondition(
-                    current < nodeCount,
-                    "[\(label)] current node out of bounds: \(current)"
-                )
+            func check() {
+                precondition(depth >= 0)
+                precondition(current < nodeCount)
                 if let limit {
-                    precondition(
-                        depth - 1 <= limit.depth,
-                        "[\(label)] depth exceeded limit: \(depth) > \(limit.depth)"
-                    )
+                    precondition(depth - 1 <= limit.depth)
                 }
             }
 
@@ -158,7 +152,7 @@
             }
 
             while true {
-                check("loop-start")
+                check()
 
                 if let handle = pending {
                     pending = nil
@@ -181,11 +175,11 @@
                             switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                             case .continue(let recovered):
                                 current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-                                check("after-tryMap-recover-continue")
+                                check()
 
                             case .ready(let recoveredHandle):
                                 pending = recoveredHandle
-                                check("after-tryMap-recover-ready")
+                                check()
 
                             case .propagate:
                                 throw error
@@ -261,7 +255,7 @@
 
                     case .recursiveExit:
                         depth -= 1
-                        check("after-recursiveExit-return")
+                        check()
                         pending = arena.allocate(value)
 
                     case .extra(let never):
@@ -282,11 +276,11 @@
                         switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                         case .continue(let recovered):
                             current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-                            check("after-leaf-recover-continue")
+                            check()
 
                         case .ready(let handle):
                             pending = handle
-                            check("after-leaf-recover-ready")
+                            check()
 
                         case .propagate:
                             throw error
@@ -379,7 +373,7 @@
                         depth += 1
                         frames.push(.recursiveExit)
                         current = target
-                        check("after-ref-enter")
+                        check()
                     }
                 }
             }

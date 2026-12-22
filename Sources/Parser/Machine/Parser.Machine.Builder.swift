@@ -28,11 +28,6 @@
             inner.allocate(node)
         }
 
-        package var captures: Machine::Machine.Capture.Store<Machine::Machine.Capture.Mode.Unchecked> {
-            get { inner.captures }
-            _modify { yield &inner.captures }
-        }
-
         package consuming func build() -> Parser.Machine.Program<Input, Failure> {
             inner.build()
         }

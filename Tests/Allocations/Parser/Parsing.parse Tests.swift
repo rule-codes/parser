@@ -33,20 +33,6 @@
                 }
             }
         }
-
-        @Test
-        func `Parser.Profile.parse(_:)`() {
-            let parser = Parser.Profile(Whole.Byte(), label: "a")
-            let source: ArraySlice<UInt8> = [1, 2]
-            Self.record("Parser.Profile.parse(_:)", expected: 0) {
-                var input = source
-                do throws(Whole.Byte.Error) {
-                    Benchmark.consume(try parser.parse(&input))
-                } catch {
-                    Benchmark.consume(error)
-                }
-            }
-        }
     }
 
     private enum Whole {}

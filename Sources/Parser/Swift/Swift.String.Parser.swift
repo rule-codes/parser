@@ -47,3 +47,6 @@ extension Parser::Parser {
         return end
     }
 }
+
+extension Swift::String.Parser: Swift.Equatable {}
+extension Swift::String.Parser: Swift.Hashable {}

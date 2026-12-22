@@ -1,5 +1,5 @@
 extension Parser.Constraint {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
 
         case countTooLow(expected: Int, got: Int)
 
@@ -8,3 +8,5 @@ extension Parser.Constraint {
         case validationFailed(value: String, reason: String)
     }
 }
+
+extension Parser.Constraint.Error: Swift.Hashable {}

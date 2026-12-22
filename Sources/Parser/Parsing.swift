@@ -378,13 +378,3 @@ where
     }
 
 #endif
-
-#if !hasFeature(Embedded)
-    extension Parsing {
-
-        @inlinable
-        public func profile(_ label: String) -> Parser.Profile<Self> {
-            Parser.Profile(self, label: label)
-        }
-    }
-#endif

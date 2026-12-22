@@ -497,3 +497,6 @@ extension Parser.Builder where Input: ~Copyable & ~Escapable {
         }
     #endif
 #endif
+
+extension Parser.Builder: Swift.Equatable where Input: Swift.Equatable {}
+extension Parser.Builder: Swift.Hashable where Input: Swift.Hashable {}

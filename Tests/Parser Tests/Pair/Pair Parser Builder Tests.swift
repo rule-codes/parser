@@ -32,6 +32,14 @@
             }
         }
 
+        @Test(arguments: ["xb", "ax"])
+        func `an equally typed failure is reported as it is from either side`(_ text: String) {
+            var input = text[...]
+            #expect(throws: Mismatch.self) {
+                _ = try Tokens().parse(&input)
+            }
+        }
+
         @Test
         func `equally typed failures collapse`() {
             requireFailure(Tokens(), Mismatch.self)

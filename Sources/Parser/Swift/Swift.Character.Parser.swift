@@ -35,3 +35,6 @@ extension Parser::Parser.Builder where Input == Substring {
         .init(literal)
     }
 }
+
+extension Swift::Character.Parser: Swift.Equatable {}
+extension Swift::Character.Parser: Swift.Hashable {}

@@ -1,5 +1,5 @@
 extension Parser.Match {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
 
         case literalMismatch(expected: String, found: String)
 
@@ -10,3 +10,5 @@ extension Parser.Match {
         case expectedEnd(remaining: Int)
     }
 }
+
+extension Parser.Match.Error: Swift.Hashable {}
