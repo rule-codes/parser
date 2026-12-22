@@ -1,4 +1,4 @@
-extension Swift::Collection where Element: Equatable {
+extension Swift::BidirectionalCollection where Element: Equatable {
 
     @inlinable
     public func parser<Input: Swift::Collection>(

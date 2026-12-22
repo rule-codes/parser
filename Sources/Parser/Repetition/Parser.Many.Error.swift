@@ -6,7 +6,6 @@
             case invalidBounds
             case noProgress
             case countTooLow(expected: Int, got: Int)
-            case countTooHigh(expected: Int, got: Int)
             case element(Element.Failure)
         }
     }

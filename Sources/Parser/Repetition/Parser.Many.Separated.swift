@@ -154,7 +154,7 @@
                     input.seek(to: saved)
                     break
                 }
-                guard input.checkpoint != saved else {
+                guard results.isEmpty || input.checkpoint != saved else {
                     input.seek(to: saved)
                     throw .noProgress
                 }

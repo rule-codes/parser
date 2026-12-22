@@ -24,8 +24,8 @@
         public borrowing func parse(_ input: inout Input) throws(Self.Error) {
             let saved = input.checkpoint
             do throws(Upstream.Failure) { _ = try upstream.parse(&input) } catch {
-                guard rejected(error) else { throw .upstream(error) }
                 input.seek(to: saved)
+                guard rejected(error) else { throw .upstream(error) }
                 return
             }
             input.seek(to: saved)

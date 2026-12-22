@@ -6,6 +6,8 @@
 
     enum `Parser.Not Tests` {}
 
+    private struct Refused: Swift::Error {}
+
     extension `Parser.Not Tests` {
         @Suite
         struct `Parser::Not` {
@@ -56,6 +58,20 @@
             do { _ = try parser.parse(&input) } catch {}
 
             #expect(input.first == 0x41)
+        }
+
+        @Test
+        func `never consumes input when the upstream fails with an error it does not reject`() {
+            let upstream = Parser::Parser.Witness<ArraySlice<UInt8>, Void, Refused> { input throws(Refused) in
+                input.removeFirst()
+                throw Refused()
+            }
+            let parser = upstream.not(rejected: { _ in false })
+            var input = ArraySlice<UInt8>([0x41, 0x42])
+
+            #expect(throws: (any Swift::Error).self) { try parser.parse(&input) }
+
+            #expect(input == [0x41, 0x42])
         }
 
         @Test

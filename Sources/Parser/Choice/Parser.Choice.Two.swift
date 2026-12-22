@@ -13,31 +13,17 @@
         {
             public let p0: P0
             public let p1: P1
-            public let rejection:
-                (
-                    first: (P0.Failure) -> Bool,
-                    second: (P1.Failure) -> Bool,
-                    serialization: (first: (P0.Failure) -> Bool, second: (P1.Failure) -> Bool)
-                )
+            public let rejection: (first: (P0.Failure) -> Bool, second: (P1.Failure) -> Bool)
 
             public init(
                 _ p0: P0,
                 _ p1: P1,
                 rejectFirst: @escaping (P0.Failure) -> Bool,
-                rejectSecond: @escaping (P1.Failure) -> Bool,
-                serializationRejectFirst: ((P0.Failure) -> Bool)? = nil,
-                serializationRejectSecond: ((P1.Failure) -> Bool)? = nil
+                rejectSecond: @escaping (P1.Failure) -> Bool
             ) {
                 self.p0 = p0
                 self.p1 = p1
-                self.rejection = (
-                    first: rejectFirst,
-                    second: rejectSecond,
-                    serialization: (
-                        first: serializationRejectFirst ?? rejectFirst,
-                        second: serializationRejectSecond ?? rejectSecond
-                    )
-                )
+                self.rejection = (first: rejectFirst, second: rejectSecond)
             }
         }
     }

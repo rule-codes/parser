@@ -6,6 +6,8 @@
 
     enum `Parser.Many.Separated Tests` {}
 
+    private struct NoSeparator: Swift::Error {}
+
     extension `Parser.Many.Separated Tests` {
         @Suite
         struct `Parser.Many.Separated` {
@@ -75,6 +77,26 @@
             let result = try parser.parse(&input)
 
             #expect(result.isEmpty)
+        }
+
+        @Test
+        func `an empty first element is accepted like a later one`() throws(any Swift::Error) {
+            let element = Parser::Parser.Witness<ArraySlice<UInt8>, Int, NoSeparator> { input throws(NoSeparator) in
+                let count = input.prefix { $0 != UInt8(ascii: ",") }.count
+                input.removeFirst(count)
+                return count
+            }
+            let separator = Parser::Parser.Witness<ArraySlice<UInt8>, Void, NoSeparator> { input throws(NoSeparator) in
+                guard input.first == UInt8(ascii: ",") else { throw NoSeparator() }
+                input.removeFirst()
+            }
+            let parser = Parser::Parser.Many.Separated(element, separator: separator, rejected: { _ in true }, separatorRejected: { _ in true })
+
+            for (text, expected) in [("", [0]), (",", [0, 0]), (",a", [0, 1]), ("a,", [1, 0]), ("a,,b", [1, 0, 1])] {
+                var input = Array(text.utf8)[...]
+                #expect(try parser.parse(&input) == expected)
+                #expect(input.isEmpty)
+            }
         }
 
         @Test

@@ -60,6 +60,6 @@
     @_exported public import Repetition
 #endif
 
-#if Repetition
+#if Repetition || Choice
     @_exported public import Checkpoint
 #endif

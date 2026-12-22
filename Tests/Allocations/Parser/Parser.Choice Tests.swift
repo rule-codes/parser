@@ -119,13 +119,11 @@
             }
         }
 
-        // CEILING: The four rejection closures are stored in a tuple with optional serialization closures, and
-        //   each conversion keeps its closure in a context.
         @Test
-        func `Parser.Choice.Two.init(_:_:rejectFirst:rejectSecond:serializationRejectFirst:serializationRejectSecond:)`() {
+        func `Parser.Choice.Two.init(_:_:rejectFirst:rejectSecond:)`() {
             Self.record(
-                "Parser.Choice.Two.init(_:_:rejectFirst:rejectSecond:serializationRejectFirst:serializationRejectSecond:)",
-                expected: 4
+                "Parser.Choice.Two.init(_:_:rejectFirst:rejectSecond:)",
+                expected: 0
             ) {
                 Benchmark.consume(
                     Parser.Choice.Two(
