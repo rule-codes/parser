@@ -430,5 +430,36 @@
                 _ = try parser.parse(&input)
             }
         }
+
+        @Test
+        func `a depth limit that another alternative recovers from still calls the failure`() throws {
+            final class Reached {
+                var limits: [Cardinal] = []
+            }
+            let reached = Reached()
+            let parser: Parser.Machine.Prepared<Sample.Input, Int, DepthError> = Parser.Machine.recursive { builder, selfRef in
+                let open = Parser.Machine.leaf(
+                    OpenParen(),
+                    mapError: { _ in DepthError.openParen },
+                    in: &builder
+                )
+                let deeper = Parser.Machine.sequence(
+                    open,
+                    selfRef.expression(in: &builder),
+                    combine: { (_: Void, value: Int) in value + 1 },
+                    in: &builder
+                )
+                return Parser.Machine.choice(deeper, open.map({ (_: Void) in 0 }, in: &builder), in: &builder)
+            }
+            .limited(depth: 0) { limit in
+                reached.limits.append(limit)
+                return DepthError.tooDeep(limit: limit)
+            }
+
+            var input = makeInput([UInt8(ascii: "("), UInt8(ascii: "(")])
+
+            #expect(try parser.parse(&input) == 0)
+            #expect(reached.limits == [0])
+        }
     }
 #endif

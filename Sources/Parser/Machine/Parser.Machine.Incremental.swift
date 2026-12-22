@@ -419,6 +419,7 @@
                 case .ref, .hole:
                     let target: Parser.Machine.Node<Input, Failure>.ID = if case .ref(let id) = node { id } else { root }
                     if let limit, depth >= limit.depth {
+                        let tooDeep = limit.failure()
                         switch recover(
                             storing: nil,
                             frames: &frames,
@@ -434,7 +435,7 @@
                             pending = handle
 
                         case .propagate:
-                            throw limit.failure()
+                            throw tooDeep
                         }
                     } else {
                         depth += 1

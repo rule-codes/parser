@@ -359,6 +359,7 @@
                 case .ref, .hole:
                     let target: Parser.Machine.Node<Input, Failure>.ID = if case .ref(let id) = node { id } else { root }
                     if let limit, depth >= limit.depth {
+                        let tooDeep = limit.failure()
                         switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                         case .continue(let recovered):
                             current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
@@ -367,7 +368,7 @@
                             pending = handle
 
                         case .propagate:
-                            throw limit.failure()
+                            throw tooDeep
                         }
                     } else {
                         depth += 1
