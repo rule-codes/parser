@@ -1,7 +1,7 @@
 #if Machine
     extension Parser.Machine {
 
-        @frozen public enum Lookahead: Sendable {
+        @frozen public enum Lookahead {
 
             case unbounded
 

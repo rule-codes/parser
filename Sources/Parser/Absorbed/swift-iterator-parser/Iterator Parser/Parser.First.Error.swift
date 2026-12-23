@@ -6,4 +6,6 @@
             case unexpected(expected: String)
         }
     }
+
+    extension Parser.First.Error: Swift.Hashable {}
 #endif

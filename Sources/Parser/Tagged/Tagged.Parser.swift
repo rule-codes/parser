@@ -29,4 +29,7 @@
             return Tagged::Tagged<Tag, Underlying>(_unchecked: value)
         }
     }
+
+    extension Tagged::Tagged.Parser: Swift.Equatable where UnderlyingParser: Swift.Equatable {}
+    extension Tagged::Tagged.Parser: Swift.Hashable where UnderlyingParser: Swift.Hashable {}
 #endif

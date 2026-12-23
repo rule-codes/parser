@@ -38,4 +38,7 @@
             Self(replaced: position..<position, end: position + length)
         }
     }
+
+    extension Parser.Machine.Edit: Swift.Equatable where Checkpoint: Swift.Equatable {}
+    extension Parser.Machine.Edit: Swift.Hashable where Checkpoint: Swift.Hashable {}
 #endif
