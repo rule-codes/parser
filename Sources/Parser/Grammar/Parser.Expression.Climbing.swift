@@ -21,18 +21,23 @@ extension Parser.Expression {
         @usableFromInline
         let postfixOps: [Postfix<Operand, Op>]
 
+        @usableFromInline
+        let ternaryOps: [Ternary<Operand, Op>]
+
         @inlinable
         public init(
             atom: Atom,
             operators: [Operator<Operand, Op>],
             prefix: [Prefix<Operand, Op>] = [],
-            postfix: [Postfix<Operand, Op>] = []
+            postfix: [Postfix<Operand, Op>] = [],
+            ternary: [Ternary<Operand, Op>] = []
         ) {
             self.atom = atom
 
             self.operators = operators.sorted { $0.precedence > $1.precedence }
             self.prefixOps = prefix
             self.postfixOps = postfix
+            self.ternaryOps = ternary
         }
     }
 }

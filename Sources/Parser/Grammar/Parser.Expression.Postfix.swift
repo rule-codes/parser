@@ -3,7 +3,7 @@ extension Parser.Expression {
 
         public let parser: Op
 
-        public let apply: (Operand) -> Operand
+        @usableFromInline let function: Function
 
         @inlinable
         public init(
@@ -11,7 +11,28 @@ extension Parser.Expression {
             apply: @escaping (Operand) -> Operand
         ) {
             self.parser = parser
-            self.apply = apply
+            self.function = .operand(apply)
+        }
+
+        @inlinable
+        public init(
+            parser: Op,
+            apply: @escaping (Operand, Op.Output) -> Operand
+        ) {
+            self.parser = parser
+            self.function = .output(apply)
+        }
+    }
+}
+
+extension Parser.Expression.Postfix {
+
+    @inlinable
+    public func apply(_ operand: Operand, _ output: Op.Output) -> Operand {
+        switch function {
+        case .operand(let apply): apply(operand)
+
+        case .output(let apply): apply(operand, output)
         }
     }
 }

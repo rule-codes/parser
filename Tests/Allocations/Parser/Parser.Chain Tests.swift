@@ -72,9 +72,9 @@
 
         // CEILING: Climbing keeps its operators sorted by precedence in a new array.
         @Test
-        func `Parser.Expression.Climbing.init(atom:operators:prefix:postfix:)`() {
+        func `Parser.Expression.Climbing.init(atom:operators:prefix:postfix:ternary:)`() {
             let operators = [Chaining.plus]
-            Self.record("Parser.Expression.Climbing.init(atom:operators:prefix:postfix:)", expected: 1) {
+            Self.record("Parser.Expression.Climbing.init(atom:operators:prefix:postfix:ternary:)", expected: 1) {
                 Benchmark.consume(Parser.Expression.Climbing(atom: Chaining.Byte(), operators: operators))
             }
         }

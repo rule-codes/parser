@@ -1,4 +1,5 @@
 public import Cardinal
+
 extension Parser.Expression {
     @frozen public struct Operator<Operand, Op: Parsing> {
 
@@ -8,7 +9,7 @@ extension Parser.Expression {
 
         public let associativity: Associativity
 
-        public let apply: (Operand, Operand) -> Operand
+        @usableFromInline let function: Function
 
         @inlinable
         public init(
@@ -20,7 +21,32 @@ extension Parser.Expression {
             self.parser = parser
             self.precedence = precedence
             self.associativity = associativity
-            self.apply = apply
+            self.function = .operands(apply)
+        }
+
+        @inlinable
+        public init(
+            parser: Op,
+            precedence: Cardinal,
+            associativity: Associativity,
+            apply: @escaping (Operand, Op.Output, Operand) -> Operand
+        ) {
+            self.parser = parser
+            self.precedence = precedence
+            self.associativity = associativity
+            self.function = .output(apply)
+        }
+    }
+}
+
+extension Parser.Expression.Operator {
+
+    @inlinable
+    public func apply(_ lhs: Operand, _ output: Op.Output, _ rhs: Operand) -> Operand {
+        switch function {
+        case .operands(let apply): apply(lhs, rhs)
+
+        case .output(let apply): apply(lhs, output, rhs)
         }
     }
 }
