@@ -89,6 +89,22 @@
             }
         }
 
+        // CEILING: A witness stores its parse as a closure, which keeps its composition in one context.
+        @Test
+        func `Parser.Witness.init(_:build:) with a transform`() {
+            Self.record(
+                "Parser.Witness.init(_: (consuming P.Output) -> Output, build: () -> P) where Output: Escapable, P.Failure == Failure, P.Input == Input, P: Parsing",
+                expected: 1
+            ) {
+                Benchmark.consume(
+                    Parser.Witness<ArraySlice<UInt8>, Int, Building.Byte.Error>(
+                        { (byte: UInt8) in Int(byte) },
+                        build: { Building.Never() }
+                    )
+                )
+            }
+        }
+
         @Test
         func `Parsing.map(_:) with a throwing transform`() {
             Self.record("Parsing.map(_: (consuming Output) throws(TransformFailure) -> NewOutput)", expected: 0) {

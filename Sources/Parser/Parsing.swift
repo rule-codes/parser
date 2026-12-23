@@ -121,7 +121,7 @@ where
             >.Adapter<Never, BackwardFailure>
         ) -> Map::Map<Self.Output, Focus, Never>.Parser<Self>
         where Output == Source, Failure == Never {
-            map { source in adapter.forward(source) }
+            map(adapter.forward)
         }
 
         @inlinable
@@ -140,7 +140,11 @@ where
             >.Adapter<Never, BackwardFailure>
         ) -> Map::Map<Self.Output, Focus, Failure>.Parser<Self>
         where Output == Source {
-            map { source in adapter.forward(source) }
+            .init(
+                upstream: self,
+                transform: { source throws(Failure) in adapter.forward(source) },
+                failure: { $0 }
+            )
         }
 
         @inlinable

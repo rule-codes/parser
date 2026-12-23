@@ -6,15 +6,26 @@
     import Testing
 
     extension Allocations {
-        // CEILING: The map keeps the optic in the context of its transform.
         @Test
         func `Parsing.map(forward:) with an adapter that cannot fail forward`() {
             let adapter = Optics.Widen.Adapter<Never, Never>(forward: { Int($0) }, backward: { UInt8(truncatingIfNeeded: $0) })
             Self.record(
                 "Parser::Parsing.map(forward: Optic::Optic<Source, Target, Focus, Replacement>.Adapter<Never, BackwardFailure>)",
-                expected: 1
+                expected: 0
             ) {
                 Benchmark.consume(Optics.Byte().map(forward: adapter))
+            }
+        }
+
+        // CEILING: The map keeps the optic in the context of its transform.
+        @Test
+        func `Parsing.map(forward:) on a parser that can fail`() {
+            let adapter = Optics.Widen.Adapter<Never, Never>(forward: { Int($0) }, backward: { UInt8(truncatingIfNeeded: $0) })
+            Self.record(
+                "Parser::Parsing.map(forward: Optic::Optic<Source, Target, Focus, Replacement>.Adapter<Never, BackwardFailure>) where BackwardFailure: Error, Focus: Escapable, Output == Source, Target: Escapable",
+                expected: 1
+            ) {
+                Benchmark.consume(Optics.Refusing().map(forward: adapter))
             }
         }
 
@@ -93,6 +104,13 @@
         struct Byte: Parsing, Sendable {
             func parse(_ input: inout ArraySlice<UInt8>) -> UInt8 {
                 input.popFirst() ?? 0
+            }
+        }
+
+        struct Refusing: Parsing, Sendable {
+            func parse(_ input: inout ArraySlice<UInt8>) throws(Refused) -> UInt8 {
+                guard let byte = input.popFirst() else { throw .refused }
+                return byte
             }
         }
 
