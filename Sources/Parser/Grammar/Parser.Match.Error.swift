@@ -1,5 +1,6 @@
 extension Parser.Match {
-    @frozen public enum Error: Swift.Error, Equatable {
+    // UNFROZEN: a list of failure kinds that will grow.
+    public enum Error: Swift.Error, Equatable {
 
         case literalMismatch(expected: String, found: String)
 

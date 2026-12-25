@@ -1,5 +1,6 @@
 extension Parser.Expression {
-    @frozen public struct Prefix<Operand, Op: Parsing> {
+    // UNFROZEN: the expression grammar is still being designed and this record will gain fields.
+    public struct Prefix<Operand, Op: Parsing> {
 
         public let parser: Op
 

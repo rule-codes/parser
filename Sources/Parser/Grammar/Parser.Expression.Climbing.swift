@@ -2,7 +2,8 @@ public import Cardinal
 public import Checkpoint
 
 extension Parser.Expression {
-    @frozen public struct Climbing<Atom: Parsing, Op: Parsing>
+    // UNFROZEN: the expression grammar is still being designed and this record will gain fields.
+    public struct Climbing<Atom: Parsing, Op: Parsing>
     where
         Atom.Input == Op.Input,
         Atom.Input: Copyable & Checkpoint.`Protocol`,

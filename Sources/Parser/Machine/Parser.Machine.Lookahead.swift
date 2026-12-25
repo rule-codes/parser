@@ -1,7 +1,8 @@
 #if Machine
     extension Parser.Machine {
 
-        @frozen public enum Lookahead {
+        // UNFROZEN: a list of lookahead kinds that will grow.
+        public enum Lookahead {
 
             case unbounded
 

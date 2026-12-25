@@ -4,7 +4,7 @@
 
     extension Parser.Machine {
 
-        @frozen
+        // UNFROZEN: the stack-safe machine is still being designed and this record will gain fields.
         public struct Builder<
             Input: Cursor.`Protocol` & ~Copyable,
             Failure: Swift::Error

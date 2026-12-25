@@ -1,6 +1,6 @@
 #if Predicate
     extension Parser {
 
-        @frozen public enum Condition {}
+        public enum Condition {}
     }
 #endif

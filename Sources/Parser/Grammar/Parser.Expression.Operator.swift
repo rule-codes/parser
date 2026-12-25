@@ -1,7 +1,8 @@
 public import Cardinal
 
 extension Parser.Expression {
-    @frozen public struct Operator<Operand, Op: Parsing> {
+    // UNFROZEN: the expression grammar is still being designed and this record will gain fields.
+    public struct Operator<Operand, Op: Parsing> {
 
         public let parser: Op
 

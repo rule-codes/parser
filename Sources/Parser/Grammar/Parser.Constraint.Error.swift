@@ -1,5 +1,6 @@
 extension Parser.Constraint {
-    @frozen public enum Error: Swift.Error, Equatable {
+    // UNFROZEN: a list of failure kinds that will grow.
+    public enum Error: Swift.Error, Equatable {
 
         case countTooLow(expected: Int, got: Int)
 

@@ -8,7 +8,7 @@
 
     extension Parser.Machine {
 
-        @frozen
+        // UNFROZEN: the stack-safe machine is still being designed and this record will gain fields.
         public struct Incremental<
             Input: Cursor.`Protocol` & ~Copyable,
             Output,

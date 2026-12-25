@@ -1,7 +1,8 @@
 public import Cardinal
 
 extension Parser.Expression {
-    @frozen public struct Ternary<Operand, Op: Parsing> {
+    // UNFROZEN: the expression grammar is still being designed and this record will gain fields.
+    public struct Ternary<Operand, Op: Parsing> {
 
         public let opening: Op
 

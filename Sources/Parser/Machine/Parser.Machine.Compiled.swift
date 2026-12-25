@@ -5,7 +5,7 @@
 
     extension Parser.Machine {
 
-        @frozen
+        // UNFROZEN: the stack-safe machine is still being designed and this record will gain fields.
         public struct Compiled<
             P: Parser::Parsing<P.Input, P.Output, P.Failure> & ~Copyable
         >: Copyable

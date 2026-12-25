@@ -4,7 +4,7 @@
 
     extension Parser {
 
-        @frozen public enum Machine {}
+        public enum Machine {}
     }
 
     extension Parser.Machine {

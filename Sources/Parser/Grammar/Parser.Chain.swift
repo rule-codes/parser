@@ -1,7 +1,7 @@
 public import Checkpoint
 
 extension Parser {
-    @frozen public enum Chain: Sendable {}
+    public enum Chain: Sendable {}
 }
 
 extension Parser.Chain.Left: Parsing {

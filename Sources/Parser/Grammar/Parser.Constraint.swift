@@ -1,3 +1,3 @@
 extension Parser {
-    @frozen public enum Constraint: Sendable {}
+    public enum Constraint: Sendable {}
 }

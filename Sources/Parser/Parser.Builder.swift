@@ -1,6 +1,6 @@
 extension Parser {
     @resultBuilder
-    @frozen public enum Builder<Input: ~Copyable & ~Escapable> {}
+    public enum Builder<Input: ~Copyable & ~Escapable> {}
 }
 
 extension Parser.Builder where Input: ~Copyable & ~Escapable {
