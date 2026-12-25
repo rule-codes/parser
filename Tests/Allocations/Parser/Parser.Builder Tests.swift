@@ -107,8 +107,21 @@
 
         @Test
         func `Parsing.map(_:) with a throwing transform`() {
-            Self.record("Parsing.map(_: (consuming Output) throws(TransformFailure) -> NewOutput)", expected: 0) {
+            Self.record(
+                "Parsing.map(_: (consuming Output) throws(TransformFailure) -> NewOutput) where NewOutput: Escapable, TransformFailure: Error",
+                expected: 0
+            ) {
                 Benchmark.consume(Building.Byte().map { (byte: UInt8) throws(Building.Byte.Error) in Int(byte) })
+            }
+        }
+
+        @Test
+        func `Parsing.map(_:) with a throwing transform on a parser that cannot fail`() {
+            Self.record(
+                "Parsing.map(_: (consuming Output) throws(TransformFailure) -> NewOutput) where Failure == Never, NewOutput: Escapable, TransformFailure: Error",
+                expected: 0
+            ) {
+                Benchmark.consume(Building.Never().map { (byte: UInt8) throws(Building.Byte.Error) in Int(byte) })
             }
         }
     }
