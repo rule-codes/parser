@@ -345,6 +345,12 @@
 
             #expect(depth == 3)
             #expect(ctx.count > 0)
+
+            var again = makeInput("((()))")
+            let replayed = try ctx(&again)
+
+            #expect(replayed == 3)
+            #expect(again.isEmpty)
         }
 
         @Test
