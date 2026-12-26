@@ -9,4 +9,6 @@
             case next
         }
     }
+
+    extension Parser.Machine.Lookahead: Swift.Sendable {}
 #endif
