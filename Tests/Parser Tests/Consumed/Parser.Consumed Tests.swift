@@ -131,6 +131,16 @@
                     _ = Rewind(to: whole).consumed().parse(&input)
                 }
             }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `a parser that moves its collection back before the start stops`() async {
+                await #expect(processExitsWith: .failure) {
+                    let whole: CollectionParserTest.Input = [1, 2, 3]
+                    var input = whole[whole.index(after: whole.startIndex)...]
+                    let rewind = Parser::Parser.Witness<CollectionParserTest.Input, Void, Never> { $0 = whole }
+                    _ = rewind.consumed().parse(&input)
+                }
+            }
         }
     #endif
 #endif
