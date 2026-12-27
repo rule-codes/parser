@@ -157,19 +157,22 @@
     }
 
     extension `Repetition.Parser Tests`.`Repetition Parser Tests` {
-        @Test func `a builder counts whole compositions and restores partial rejection`() throws {
-            let bounds: PartialRangeFrom<Cardinal> = 0...
-            let parser = bounds.parser(for: Substring.self) {
-                Step()
-                Step()
+        #if Append || Pair
+            @Test func `a builder counts whole compositions and restores partial rejection`() throws {
+                let bounds: PartialRangeFrom<Cardinal> = 0...
+                let parser = bounds.parser(for: Substring.self) {
+                    Step()
+                    Step()
+                }
+                var input: Substring = "123x"
+                let result = try parser.parse(&input)
+                #expect(result.count == 1)
+                #expect(result[0].0 == "1")
+                #expect(result[0].1 == "2")
+                #expect(input == "3x")
             }
-            var input: Substring = "123x"
-            let result = try parser.parse(&input)
-            #expect(result.count == 1)
-            #expect(result[0].0 == "1")
-            #expect(result[0].1 == "2")
-            #expect(input == "3x")
-        }
+        #endif
+
         @Test func `the operation owner is borrowed and destroyed once`() throws {
             let probe = Probe()
             let bounds: PartialRangeFrom<Cardinal> = 0...
