@@ -109,7 +109,7 @@ extension ScopedBody {
     }
 
     extension `Parsing Tests` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a leaf parser has no body to read`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Leaf().body

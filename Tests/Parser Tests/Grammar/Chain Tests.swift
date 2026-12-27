@@ -225,8 +225,7 @@ private struct One: Parsing {
     }
 }
 
-@Suite
-struct `Parser.Chain Step Tests` {
+extension `Parser.Chain Tests`.`Chain`.`Edge Case` {
     @Test
     func `an operator that steps back to its operand ends a right chain after that operand`() throws {
         var input = Substring("12").utf8

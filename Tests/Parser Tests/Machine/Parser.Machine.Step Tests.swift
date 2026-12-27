@@ -252,7 +252,7 @@
     #if os(macOS) || os(Linux) || os(Windows)
         extension `Parser.Machine.Step Tests` {
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `an expression of another builder stops the parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<UInt8>?
@@ -268,7 +268,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `an expression of another builder stops the memoized parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<UInt8>?
@@ -285,7 +285,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `a choice without alternatives stops the parse`() async {
                 await #expect(processExitsWith: .failure) {
                     let parser: Prepared<UInt8> = Parser.Machine.build { builder in Expression(node: builder.allocate(.oneOf([]))) }
@@ -294,7 +294,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `a choice without alternatives stops the memoized parse`() async {
                 await #expect(processExitsWith: .failure) {
                     let parser: Prepared<UInt8> = Parser.Machine.build { builder in Expression(node: builder.allocate(.oneOf([]))) }

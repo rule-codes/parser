@@ -356,7 +356,7 @@
         }
 
         extension `Optic Parser Tests`.`Optic Parser` {
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `an unmatched target reaches a function that never returns`() async {
                 await #expect(processExitsWith: .failure) {
                     var input: Void = ()

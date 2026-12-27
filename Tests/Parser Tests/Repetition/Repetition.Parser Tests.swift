@@ -187,7 +187,7 @@
     private struct Even: Cardinal.Range {
         var bounds: Cardinal.Bounds { .bounded(minimum: 0, maximum: 3) }
 
-        func contains(_ count: Cardinal) -> Bool { count.rawValue.isMultiple(of: 2) }
+        func contains(_ count: Cardinal) -> Bool { [0, 2].contains(count) }
     }
 
     extension `Repetition.Parser Tests`.`Repetition Parser Tests` {

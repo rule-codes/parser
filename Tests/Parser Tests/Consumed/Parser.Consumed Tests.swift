@@ -123,7 +123,7 @@
                 #expect(Rewind(to: input[3...]).consumed().parse(&input).consumed == [2, 3])
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `a parser that moves its input back before the start stops`() async {
                 await #expect(processExitsWith: .failure) {
                     let whole: ArraySlice<UInt8> = [1, 2, 3]
