@@ -334,8 +334,8 @@
             }
 
             @Test
-            func `Fixed embedding does not inherit reverse mismatch`() {
-                let fixed = Optic<Int, Int, Void, Void>.Prism.fixed(42)
+            func `Fixed embedding does not inherit reverse mismatch`() throws {
+                let fixed = try #require(Optic<Int, Int, Void, Void>.Prism.fixed(42))
                 let parser = Succeed(output: ()).map(embedding: fixed)
                 requireFailure(parser, Never.self)
 
