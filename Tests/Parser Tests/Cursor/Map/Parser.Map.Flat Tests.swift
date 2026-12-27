@@ -1,21 +1,21 @@
-#if Choice && Repetition && IteratorLeaves && Always && Map && FlatMap && Either
+#if Choice && Repetition && IteratorLeaves && Always && Map && Either
     import Parser
     import Checkpoint
     import Always
     import Cursor
     import Testing
 
-    enum `Parser.FlatMap Tests` {}
+    enum `Parser.Map.Flat Tests` {}
 
-    extension `Parser.FlatMap Tests` {
+    extension `Parser.Map.Flat Tests` {
         @Suite
-        struct `FlatMap.Parser` {
+        struct `Map.Flat.Parser` {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
         }
     }
 
-    extension `Parser.FlatMap Tests`.`FlatMap.Parser`.Unit {
+    extension `Parser.Map.Flat Tests`.`Map.Flat.Parser`.Unit {
         @Test
         func `chains parsers where second depends on first output`() throws(any Swift::Error) {
             let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
@@ -31,7 +31,7 @@
         }
     }
 
-    extension `Parser.FlatMap Tests`.`FlatMap.Parser`.`Edge Case` {
+    extension `Parser.Map.Flat Tests`.`Map.Flat.Parser`.`Edge Case` {
         @Test
         func `upstream failure prevents downstream execution`() {
             let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()

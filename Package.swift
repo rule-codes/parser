@@ -41,11 +41,6 @@ let package = Package(
             description: "Parsing integration for Always"
         ),
         .trait(
-            name: "FlatMap",
-            description: "Parsing integration for FlatMap",
-            enabledTraits: ["Either"]
-        ),
-        .trait(
             name: "Lazy",
             description: "Parsing integration for Lazy",
             enabledTraits: ["Either"]
@@ -125,10 +120,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/flatmap",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/lazy",
             branch: "main"
         ),
@@ -180,7 +171,6 @@ let package = Package(
                 .product(name: "Pair", package: "pair"),
                 .product(name: "Skip", package: "skip", condition: .when(traits: ["Skip"])),
                 .product(name: "Always", package: "always", condition: .when(traits: ["Always"])),
-                .product(name: "FlatMap", package: "flatmap"),
                 .product(name: "Lazy", package: "lazy", condition: .when(traits: ["Lazy"])),
                 .product(name: "Map", package: "map"),
                 .product(name: "Optic", package: "optic", condition: .when(traits: ["Optic"])),
@@ -215,7 +205,6 @@ let package = Package(
                 .product(name: "Search", package: "search", condition: .when(traits: ["Predicate", "Repetition", "Search"])),
                 .product(name: "Repetition", package: "repetition", condition: .when(traits: ["Predicate", "Repetition", "Search"])),
                 .product(name: "Predicate", package: "predicate", condition: .when(traits: ["Predicate"])),
-                .product(name: "FlatMap", package: "flatmap"),
                 .product(name: "Map", package: "map"),
                 .product(name: "Pair", package: "pair"),
                 .product(name: "Skip", package: "skip", condition: .when(traits: ["Append", "Skip"])),

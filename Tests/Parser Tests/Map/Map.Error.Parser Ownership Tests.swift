@@ -1,4 +1,4 @@
-#if Map && Append && Skip && FlatMap
+#if Map && Append && Skip
     import Map
     import Parser
     import Testing

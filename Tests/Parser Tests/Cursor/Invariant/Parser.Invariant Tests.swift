@@ -1,4 +1,4 @@
-#if Choice && Repetition && IteratorLeaves && Always && Map && FlatMap && Either
+#if Choice && Repetition && IteratorLeaves && Always && Map && Either
     import Parser
     import Checkpoint
     import Always
@@ -228,7 +228,7 @@
 
     extension `Parser.Invariant Tests`.`Parser.Invariant`.`Error Propagation` {
         @Test
-        func `FlatMap tags upstream error as left`() throws {
+        func `flatMap tags upstream error as left`() throws {
             let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
                 .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(0) }
             var input = ArraySlice<UInt8>([])
@@ -248,7 +248,7 @@
         }
 
         @Test
-        func `FlatMap tags downstream error as right`() throws {
+        func `flatMap tags downstream error as right`() throws {
             let parser = Always<UInt8>.Parser<ArraySlice<UInt8>>(10)
                 .flatMap { count -> CursorParserTest.Take in
                     CursorParserTest.Take(Int(count))

@@ -1,6 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
-    import FlatMap
+    import Either
     import Lazy
     import Map
     import Parser
@@ -8,37 +8,29 @@
 
     extension Allocations {
         @Test
-        func `FlatMap.Parser.init(_:upstream:)`() {
+        func `Map.Flat.Parser.init(_:upstream:)`() {
             let flatMap = Transforming.Continue({ _ in Transforming.Byte() })
-            Self.record("FlatMap.Parser.init(_:upstream:)", expected: 0) {
-                Benchmark.consume(Transforming.Continue.Parser(flatMap, upstream: Transforming.Byte()))
+            Self.record("Map.Flat.Parser.init(_:upstream:)", expected: 0) {
+                Benchmark.consume(Transforming.Continue.Flat.Parser(flatMap, upstream: Transforming.Byte()))
             }
         }
 
         @Test
-        func `FlatMap.Parser.init(upstream:transform:)`() {
-            Self.record("FlatMap.Parser.init(upstream:transform:)", expected: 0) {
+        func `Map.Flat.Parser.init(upstream:transform:)`() {
+            Self.record("Map.Flat.Parser.init(upstream:transform:)", expected: 0) {
                 Benchmark.consume(
-                    Transforming.Continue.Parser(upstream: Transforming.Byte(), transform: { _ in Transforming.Byte() })
+                    Transforming.Continue.Flat.Parser(upstream: Transforming.Byte(), transform: { _ in Transforming.Byte() })
                 )
             }
         }
 
         @Test
-        func `FlatMap.parser(_:)`() {
-            let flatMap = Transforming.Continue({ _ in Transforming.Byte() })
-            Self.record("FlatMap.parser(_:)", expected: 0) {
-                Benchmark.consume(flatMap.parser(Transforming.Byte()))
-            }
-        }
-
-        @Test
-        func `FlatMap.Parser.parse(_:)`() {
-            let parser = Transforming.Continue({ _ in Transforming.Byte() }).parser(Transforming.Byte())
+        func `Map.Flat.Parser.parse(_:)`() {
+            let parser = Transforming.Continue.Flat.Parser(upstream: Transforming.Byte(), transform: { _ in Transforming.Byte() })
             let source: ArraySlice<UInt8> = [1, 2]
-            Self.record("FlatMap.Parser.parse(_:)", expected: 0) {
+            Self.record("Map.Flat.Parser.parse(_:)", expected: 0) {
                 var input = source
-                do throws(Transforming.Continue.Parser<Transforming.Byte>.Failure) {
+                do throws(Transforming.Continue.Flat.Parser<Transforming.Byte>.Failure) {
                     Benchmark.consume(try parser.parse(&input))
                 } catch {
                     Benchmark.consume(error)
@@ -48,8 +40,20 @@
 
         @Test
         func `Parsing.flatMap(_:)`() {
-            Self.record("Parsing.flatMap(_:)", expected: 0) {
+            Self.record("Parsing.flatMap(_: (consuming Output) -> P)", expected: 0) {
                 Benchmark.consume(Transforming.Byte().flatMap { _ in Transforming.Byte() })
+            }
+        }
+
+        @Test
+        func `Parsing.flatMap(_:) with a throwing transform`() {
+            Self.record("Parsing.flatMap(_: (consuming Output) throws(TransformFailure) -> P)", expected: 0) {
+                Benchmark.consume(
+                    Transforming.Byte().flatMap { (byte: consuming UInt8) throws(Transforming.Renamed) -> Transforming.Byte in
+                        if byte == 0 { throw .renamed }
+                        return Transforming.Byte()
+                    }
+                )
             }
         }
 
@@ -166,7 +170,7 @@
             case renamed
         }
 
-        typealias Continue = FlatMap<UInt8, Byte>
+        typealias Continue = Map<UInt8, Byte, Either<Byte.Error, Byte.Error>>
 
         typealias Widen = Map<UInt8, Int, Byte.Error>
 

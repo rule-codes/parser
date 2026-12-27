@@ -1,4 +1,4 @@
-#if Choice && Repetition && IteratorLeaves && Always && Map && FlatMap && Either
+#if Choice && Repetition && IteratorLeaves && Always && Map && Either
     import Parser
     import Checkpoint
     import Always

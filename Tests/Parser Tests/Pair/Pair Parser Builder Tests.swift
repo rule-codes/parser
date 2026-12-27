@@ -1,4 +1,4 @@
-#if Pair && Append && Skip && Map && FlatMap
+#if Pair && Append && Skip && Map
     import Parser
     import Either
     import Pair

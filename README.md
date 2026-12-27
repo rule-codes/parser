@@ -24,7 +24,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Pair`
 - `Skip`
 - `Always`
-- `FlatMap`
 - `Lazy`
 - `Map`
 - `Optic`
@@ -73,16 +72,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Either.Parser.Failure` (typealias)
 - `Either.Parser.Input` (typealias)
 - `Either.Parser.Output` (typealias)
-- `FlatMap.Parser` (struct)
-- `FlatMap.Parser.Failure` (typealias)
-- `FlatMap.Parser.Input` (typealias)
-- `FlatMap.Parser.Output` (typealias)
 - `Lazy.Parser` (struct)
 - `Lazy.Parser.Input` (typealias)
 - `Lazy.Parser.Output` (typealias)
 - `Map.Error.Parser` (struct)
 - `Map.Error.Parser.Input` (typealias)
 - `Map.Error.Parser.Output` (typealias)
+- `Map.Flat` (enum)
+- `Map.Flat.Parser` (struct)
+- `Map.Flat.Parser.Input` (typealias)
+- `Map.Flat.Parser.Output` (typealias)
 - `Map.Parser` (struct)
 - `Map.Parser.Input` (typealias)
 - `Map.Parser.Output` (typealias)

@@ -24,10 +24,6 @@
     @_exported public import Always
 #endif
 
-#if FlatMap
-    @_exported public import FlatMap
-#endif
-
 #if Lazy
     @_exported public import Lazy
 #endif

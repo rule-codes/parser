@@ -1,12 +1,12 @@
-#if Map && Append && Skip && FlatMap
+#if Map && Append && Skip
     import Map
     import Parser
     import Either
     import Testing
 
-    enum `FlatMap.Parser Owner Tests` {}
+    enum `Map.Flat.Parser Owner Tests` {}
 
-    extension `FlatMap.Parser Owner Tests` {
+    extension `Map.Flat.Parser Owner Tests` {
         @Suite
         struct `Flat map retains its upstream and creates a downstream for each call` {
             @Test(arguments: [false, true])
@@ -89,12 +89,12 @@
                 let transform = { (number: consuming Int) in
                     Downstream(seed: Seed(number: number, lifetime: lifetime), fails: false, lifetime: lifetime)
                 }
-                let parser: FlatMap::FlatMap<Parser.Witness<Int, Int, Never>.Output, Downstream>.Parser<Parser.Witness<Int, Int, Never>>
+                let parser: Map::Map<Parser.Witness<Int, Int, Never>.Output, Downstream, Either<Never, Downstream.Failure>>.Flat.Parser<Parser.Witness<Int, Int, Never>>
                 parser =
                     if fluent {
                         upstream.flatMap(transform)
                     } else {
-                        FlatMap::FlatMap.Parser(upstream: upstream, transform: transform)
+                        Map::Map.Flat.Parser(upstream: upstream, transform: transform)
                     }
                 requireCopyable(parser)
                 let copied = parser
@@ -114,7 +114,11 @@
         fluent: Bool,
         failing: Stage? = nil,
         lifetime: Lifetime
-    ) -> FlatMap::FlatMap<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>.Output, Downstream>.Parser<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>> {
+    )
+        -> Map::Map<Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>.Output, Downstream, Either<Remapped, Downstream.Failure>>.Flat.Parser<
+            Map::Map<Upstream.Failure, Remapped, Never>.Error.Parser<Upstream>
+        >
+    {
         let upstream = Upstream(fails: failing == .upstream, lifetime: lifetime).failure { error -> Remapped in
             lifetime.errorMaps += 1
             return .upstream(error)
@@ -125,7 +129,7 @@
         if fluent {
             return upstream.flatMap(transform)
         }
-        return FlatMap::FlatMap.Parser(upstream: upstream, transform: transform)
+        return Map::Map.Flat.Parser(upstream: upstream, transform: transform)
     }
 
     private func discard<T: ~Copyable>(_ value: consuming T) {}

@@ -1,4 +1,4 @@
-import FlatMap
+import Map
 import Parser
 
 struct Owned: ~Copyable, Parsing {
@@ -10,7 +10,7 @@ extension Owned {
 
 func reuseConsumedUpstream() throws(Either<Never, Never>) {
     let upstream = Owned()
-    let mapped = upstream.flatMap { _ in Owned() }
+    let mapped = Map::Map.Flat.Parser(upstream: upstream) { _ in Owned() }
     var input = 0
     _ = upstream.parse(&input)
     _ = try mapped.parse(&input)

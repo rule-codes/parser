@@ -1,12 +1,12 @@
-#if FlatMap
-    import FlatMap
+#if Map
+    import Map
     import Either
     import Parser
     import Testing
 
-    enum `FlatMap.Parser Tests` {}
+    enum `Map.Flat.Parser Tests` {}
 
-    extension `FlatMap.Parser Tests` {
+    extension `Map.Flat.Parser Tests` {
         @Suite
         struct `Parser flat maps select downstream operations and distinguish stage failures` {
 

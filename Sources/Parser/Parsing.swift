@@ -49,8 +49,9 @@ where
     }
 }
 
-#if FlatMap
-    public import FlatMap
+#if Map
+    public import Either
+    public import Map
 
     extension Parsing
     where
@@ -62,13 +63,42 @@ where
         @inlinable
         public consuming func flatMap<P: Parsing & ~Copyable>(
             _ transform: @escaping (consuming Output) -> P
-        ) -> FlatMap::FlatMap<Output, P>.Parser<Self>
+        ) -> Map::Map<Output, P, Either<Failure, P.Failure>>.Flat.Parser<Self>
         where
             P.Input == Input,
             P.Input: ~Copyable & ~Escapable,
             P.Output: ~Copyable & Escapable
         {
-            .init(upstream: self, transform: transform)
+            .init(
+                Map::Map { value throws(Either<Failure, P.Failure>) in transform(value) },
+                upstream: self,
+                first: { .left($0) },
+                second: { .right($0) }
+            )
+        }
+
+        @inlinable
+        @_disfavoredOverload
+        public consuming func flatMap<P: Parsing & ~Copyable, TransformFailure: Swift::Error>(
+            _ transform: @escaping (consuming Output) throws(TransformFailure) -> P
+        ) -> Map::Map<Output, P, Either<Failure, Either<TransformFailure, P.Failure>>>.Flat.Parser<Self>
+        where
+            P.Input == Input,
+            P.Input: ~Copyable & ~Escapable,
+            P.Output: ~Copyable & Escapable
+        {
+            .init(
+                Map::Map { value throws(Either<Failure, Either<TransformFailure, P.Failure>>) in
+                    do throws(TransformFailure) {
+                        return try transform(value)
+                    } catch {
+                        throw .right(.left(error))
+                    }
+                },
+                upstream: self,
+                first: { .left($0) },
+                second: { .right(.right($0)) }
+            )
         }
     }
 

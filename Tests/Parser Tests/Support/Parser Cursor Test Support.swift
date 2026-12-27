@@ -1,4 +1,4 @@
-#if Choice && Repetition && IteratorLeaves && Always && Map && FlatMap && Either
+#if Choice && Repetition && IteratorLeaves && Always && Map && Either
     package import Parser
 
     package enum CursorParserTest {}

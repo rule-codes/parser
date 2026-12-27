@@ -1,12 +1,12 @@
-#if FlatMap
-    import FlatMap
+#if Map
+    import Map
     import Either
     import Parser
     import Testing
 
-    enum `FlatMap.Parser Ownership Tests` {}
+    enum `Map.Flat.Parser Ownership Tests` {}
 
-    extension `FlatMap.Parser Ownership Tests` {
+    extension `Map.Flat.Parser Ownership Tests` {
         @Suite
         struct `Direct and fluent flat map preserve noncopyable results` {
             @Test(arguments: [false, true])
@@ -76,7 +76,7 @@
         fluent: Bool,
         failing: Stage? = nil,
         lifetime: Lifetime
-    ) -> FlatMap::FlatMap<Seed.Output, Finish>.Parser<Seed> {
+    ) -> Map::Map<Seed.Output, Finish, Either<Seed.Failure, Finish.Failure>>.Flat.Parser<Seed> {
         let upstream = Seed(fails: failing == .upstream, lifetime: lifetime)
         let transform: (consuming LinearValue) -> Finish = { (value: consuming LinearValue) in
             lifetime.transforms += 1
@@ -85,7 +85,7 @@
         if fluent {
             return upstream.flatMap(transform)
         }
-        return FlatMap::FlatMap.Parser(upstream: upstream, transform: transform)
+        return Map::Map.Flat.Parser(upstream: upstream, transform: transform)
     }
 
     private func requireFailure<P: Parsing & ~Copyable, E: Swift::Error>(

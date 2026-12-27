@@ -1,4 +1,4 @@
-import FlatMap
+import Map
 import Parser
 
 struct Scoped: ~Copyable, ~Escapable {
@@ -23,6 +23,6 @@ extension Destination {
 }
 
 func rejectScopedDownstreamResults() {
-    _ = FlatMap::FlatMap.Parser(upstream: Source()) { _ in Destination() }
+    _ = Map::Map.Flat.Parser(upstream: Source()) { _ in Destination() }
     _ = Source().flatMap { _ in Destination() }
 }

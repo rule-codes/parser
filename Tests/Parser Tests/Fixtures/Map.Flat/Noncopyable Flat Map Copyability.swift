@@ -1,4 +1,4 @@
-import FlatMap
+import Map
 import Parser
 
 struct Owned: ~Copyable, Parsing {

@@ -1,4 +1,4 @@
-#if Pair && Append && Skip && Map && FlatMap
+#if Pair && Append && Skip && Map
     import Compiler_Test_Support
     import Parser
     import Testing
