@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Parser/Parsing.swift body fatal",
-    "digest": "6a406019413cb523-8f88c824bd82f308",
-    "claim": "precondition",
-    "reason": "body is a requirement of Parsing that can neither fail nor return nothing: for a leaf parser its type is Never, which has no value. A leaf states parse(_:) and nothing reads its body. An exit test holds it.",
-    "writer": 10009
-  },
-  {
     "place": "Sources/Parser/Collection/Parsing where Input is Collection.Slice.Protocol.swift consumed call",
     "digest": "a647241e0a1e6201-2b4c679c909d021f",
     "claim": "precondition",
@@ -14,64 +7,71 @@
     "writer": 10009
   },
   {
+    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
+    "digest": "1669ecbecdf44e60-74b5f8144901a1c1",
+    "claim": "precondition",
+    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
+    "writer": 10009
+  },
+  {
+    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
+    "digest": "5052acdb503b8d20-74b5f8144901a1c1",
+    "claim": "precondition",
+    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
+    "writer": 10009
+  },
+  {
     "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction index",
-    "digest": "eeade34becd88639-900e42f83009544b",
+    "digest": "5eeb81a65c51f2c8-74b5f8144901a1c1",
     "claim": "safe",
     "reason": "`if index < alternatives.count` on the lines above keeps index below the end, and index is never negative: a frame is pushed with `index: 1` where the choice starts and with `index: index + 1` here.",
     "writer": 10009
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
-    "digest": "a464b0f19cc9df77-900e42f83009544b",
-    "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
-    "writer": 10009
-  },
-  {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
-    "digest": "5f4b3ef8971e5098-900e42f83009544b",
-    "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
-    "writer": 10009
-  },
-  {
     "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction index",
-    "digest": "08c16387d6b4aaa5-900e42f83009544b",
+    "digest": "81499053dc56cfa9-74b5f8144901a1c1",
     "claim": "precondition",
     "reason": "An empty list of alternatives has nothing to match and no failure to throw: the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary. Parser.Machine.choice always gives at least one.",
     "writer": 10009
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse index",
-    "digest": "de1fe3b8565c1084-277d18eb16b72712",
-    "claim": "safe",
-    "reason": "`if index < alternatives.count` on the lines above keeps index below the end, and index is never negative: a frame is pushed with `index: 1` where the choice starts and with `index: index + 1` here.",
-    "writer": 10009
-  },
-  {
     "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse call",
-    "digest": "3f6b195226532413-277d18eb16b72712",
+    "digest": "6d0d680c9d20f8e2-b87f5d5f7f6c3fea",
     "claim": "precondition",
     "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary.",
     "writer": 10009
   },
   {
     "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse call",
-    "digest": "660d4093dde007f0-277d18eb16b72712",
+    "digest": "ed0ec57b0884aa8b-b87f5d5f7f6c3fea",
     "claim": "precondition",
     "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary.",
     "writer": 10009
   },
   {
     "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse index",
-    "digest": "ae0c6259c7c787d7-277d18eb16b72712",
+    "digest": "13b516a92ebd9766-b87f5d5f7f6c3fea",
     "claim": "precondition",
     "reason": "An empty list of alternatives has nothing to match and no failure to throw: parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary. Parser.Machine.choice always gives at least one.",
     "writer": 10009
   },
   {
+    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse index",
+    "digest": "cecbb8249aa8a148-b87f5d5f7f6c3fea",
+    "claim": "safe",
+    "reason": "`if index < alternatives.count` on the lines above keeps index below the end, and index is never negative: a frame is pushed with `index: 1` where the choice starts and with `index: index + 1` here.",
+    "writer": 10009
+  },
+  {
+    "place": "Sources/Parser/Parsing.swift body fatal",
+    "digest": "6a406019413cb523-8f88c824bd82f308",
+    "claim": "precondition",
+    "reason": "body is a requirement of Parsing that can neither fail nor return nothing: for a leaf parser its type is Never, which has no value. A leaf states parse(_:) and nothing reads its body. An exit test holds it.",
+    "writer": 10009
+  },
+  {
     "place": "Sources/Parser/Repetition/Repetition.Parser.swift parse arithmetic",
-    "digest": "8c9b689f274f21c4-85ad66dcaa171edb",
+    "digest": "8c9b689f274f21c4-bd0e3b7297a1953f",
     "claim": "safe",
     "reason": "`guard count.rawValue != UInt.max` stands at the top of the same pass and nothing writes count between it and this line. Without that guard, or with &+, the loop was 34 to 46% slower (1.04 to 1.39 microseconds, median of five).",
     "writer": 10009
