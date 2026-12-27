@@ -54,12 +54,11 @@
             }
         }
 
-        // CEILING: The parse passes Search two closures that capture the input, and each keeps a context.
         @Test
         func `Search.Selection.Parser.parse(_:)`() {
             let parser = Search<[UInt8]>([2]).selecting(.start).parser(for: ArraySlice<UInt8>.self)
             let source: ArraySlice<UInt8> = [1, 2, 3]
-            Self.record("Search.Selection.Parser.parse(_:)", expected: 4) {
+            Self.record("Search.Selection.Parser.parse(_:)", expected: 0) {
                 var input = source
                 do throws(Search<[UInt8]>.Error) {
                     Benchmark.consume(try parser.parse(&input))

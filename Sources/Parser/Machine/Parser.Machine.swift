@@ -124,8 +124,11 @@
             Input: Cursor.`Protocol` & ~Copyable,
             Failure: Swift::Error
         {
-            let node = Node<Input, Failure>.oneOf([first.node] + rest.map { $0.node })
-            return Expression(node: builder.allocate(node))
+            var nodes: [Node<Input, Failure>.ID] = []
+            nodes.reserveCapacity(rest.count + 1)
+            nodes.append(first.node)
+            for expression in rest { nodes.append(expression.node) }
+            return Expression(node: builder.allocate(.oneOf(nodes)))
         }
 
         public static func many<Input, Failure, T>(

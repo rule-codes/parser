@@ -20,6 +20,7 @@
 
         public typealias Failure = Search<Pattern>.Error
 
+        @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Input {
             let end = try wrapped.end(
                 from: input.startIndex,

@@ -92,7 +92,7 @@
             Benchmark.consume(
                 Counted.build { builder in
                     let first = Parser.Machine.leaf(Counted.Byte(), in: &builder)
-                    Self.record("Parser.Machine.choice(_:_:in:)", expected: 6) {
+                    Self.record("Parser.Machine.choice(_:_:in:)", expected: 2) {
                         Benchmark.consume(Parser.Machine.choice(first, first, in: &builder))
                     }
                     return first
