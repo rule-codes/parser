@@ -253,7 +253,7 @@
         func `Parser.Machine.Incremental.callAsFunction(_:)`() {
             var incremental = Counted.byte.incremental
             let source = Counted.Input([65, 66])
-            Self.record("Parser.Machine.Incremental.callAsFunction(_:)", expected: 3) {
+            Self.record("Parser.Machine.Incremental.callAsFunction(_:)", expected: 2) {
                 var input = source
                 do throws(Counted.Byte.Error) {
                     Benchmark.consume(try incremental(&input))
