@@ -1,66 +1,38 @@
 [
   {
     "place": "Sources/Parser/Collection/Parsing where Input is Collection.Slice.Protocol.swift consumed call",
-    "digest": "a647241e0a1e6201-2b4c679c909d021f",
+    "digest": "e9cb25fdf066f615-2b4c679c909d021f",
     "claim": "precondition",
     "reason": "The upstream parser is the caller's own and may set its input to anything; one that moves it before its start leaves no consumed piece. parse(_:) is fixed by Parsing, and its Failure is the one of the upstream parser, so this cannot be thrown. An exit test holds the boundary.",
-    "writer": 10009
+    "writer": 9921
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
-    "digest": "1669ecbecdf44e60-74b5f8144901a1c1",
+    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction precondition",
+    "digest": "6281fa65f9e9598d-07461f9400df6735",
     "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
-    "writer": 10009
+    "reason": "run(_:) gives nothing only for a program that holds an expression of another builder or a choice without alternatives. Nothing can say so here: the call gives the result of the parser it wraps, as parse(_:) of Parsing does, and its Failure belongs to the caller, so the machine has no value of it to throw. Exit tests hold the boundary.",
+    "writer": 9921
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction call",
-    "digest": "5052acdb503b8d20-74b5f8144901a1c1",
-    "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary.",
-    "writer": 10009
-  },
-  {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction index",
-    "digest": "5eeb81a65c51f2c8-74b5f8144901a1c1",
+    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift run index",
+    "digest": "7cce2532d5ebdd12-ad47dd5c6506e27f",
     "claim": "safe",
     "reason": "`if index < alternatives.count` on the lines above keeps index below the end, and index is never negative: a frame is pushed with `index: 1` where the choice starts and with `index: index + 1` here.",
-    "writer": 10009
+    "writer": 9921
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Incremental.swift callAsFunction index",
-    "digest": "81499053dc56cfa9-74b5f8144901a1c1",
+    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse precondition",
+    "digest": "e2c059ccd60e7d76-bc1ef86f27c978b6",
     "claim": "precondition",
-    "reason": "An empty list of alternatives has nothing to match and no failure to throw: the call gives the result of the parser it wraps, whose Failure belongs to the caller, as parse(_:) of Parsing does. An exit test holds the boundary. Parser.Machine.choice always gives at least one.",
-    "writer": 10009
+    "reason": "run(_:) gives nothing only for a program that holds an expression of another builder or a choice without alternatives. Nothing can say so here: parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. Exit tests hold the boundary.",
+    "writer": 9921
   },
   {
-    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse call",
-    "digest": "6d0d680c9d20f8e2-b87f5d5f7f6c3fea",
-    "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary.",
-    "writer": 10009
-  },
-  {
-    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse call",
-    "digest": "ed0ec57b0884aa8b-b87f5d5f7f6c3fea",
-    "claim": "precondition",
-    "reason": "The program holds nodes of its own builder only: an Expression made in one build and returned from another names a node or a type this program does not have. Nothing in the call can say so, for parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary.",
-    "writer": 10009
-  },
-  {
-    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse index",
-    "digest": "13b516a92ebd9766-b87f5d5f7f6c3fea",
-    "claim": "precondition",
-    "reason": "An empty list of alternatives has nothing to match and no failure to throw: parse(_:) is fixed by Parsing, and its Failure belongs to the caller, so the machine has no value of it to throw. An exit test holds the boundary. Parser.Machine.choice always gives at least one.",
-    "writer": 10009
-  },
-  {
-    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift parse index",
-    "digest": "cecbb8249aa8a148-b87f5d5f7f6c3fea",
+    "place": "Sources/Parser/Machine/Parser.Machine.Prepared.swift run index",
+    "digest": "05472a8cec68ba4c-bc1ef86f27c978b6",
     "claim": "safe",
     "reason": "`if index < alternatives.count` on the lines above keeps index below the end, and index is never negative: a frame is pushed with `index: 1` where the choice starts and with `index: index + 1` here.",
-    "writer": 10009
+    "writer": 9921
   },
   {
     "place": "Sources/Parser/Parsing.swift body fatal",
@@ -71,10 +43,10 @@
   },
   {
     "place": "Sources/Parser/Repetition/Repetition.Parser.swift parse arithmetic",
-    "digest": "8c9b689f274f21c4-bd0e3b7297a1953f",
+    "digest": "8c9b689f274f21c4-eee5f8385ab757c2",
     "claim": "safe",
     "reason": "`guard count.rawValue != UInt.max` stands at the top of the same pass and nothing writes count between it and this line. Without that guard, or with &+, the loop was 34 to 46% slower (1.04 to 1.39 microseconds, median of five).",
-    "writer": 10009
+    "writer": 9921
   },
   {
     "place": "Sources/Parser/Swift/Parsing where Input is Swift.Collection.swift consumed index",

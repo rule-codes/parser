@@ -321,6 +321,16 @@
                 #expect(Result { () throws(Fault) in try memoized(&input) } == .success(1))
             }
         }
+
+        @Test
+        func `repetitions nest and each keeps its own results`() {
+            let parser: Prepared<[[UInt8]]> = Parser.Machine.build { builder in
+                let ones = Parser.Machine.many(byte(1, in: &builder), in: &builder)
+                let group = Parser.Machine.sequence(ones, byte(2, in: &builder), combine: { ones, _ in ones }, in: &builder)
+                return Parser.Machine.many(group, in: &builder)
+            }
+            expect(parser, [1, 1, 2, 2, 1, 2, 3], gives: [[1, 1], [], [1]], rest: [3])
+        }
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
@@ -355,6 +365,45 @@
                     let parser: Prepared<UInt8> = Parser.Machine.build { builder in foreign ?? byte(1, in: &builder) }
                     var memoized = parser.incremental
                     var input = Sample.Input([1])
+                    _ = Result { () throws(Fault) in try memoized(&input) }
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `a step over an expression of another type stops the parse`() async {
+                await #expect(processExitsWith: .failure) {
+                    var foreign: Expression<Swift::String>?
+                    let _: Prepared<Swift::String> = Parser.Machine.build { builder in
+                        let text: Expression<Swift::String> = Parser.Machine.pure("1", in: &builder)
+                        foreign = text
+                        return text
+                    }
+                    let parser: Prepared<Int> = Parser.Machine.build { builder in
+                        _ = byte(1, in: &builder)
+                        let text = foreign ?? Parser.Machine.pure("1", in: &builder)
+                        return text.map({ $0.utf8.count }, in: &builder)
+                    }
+                    var input = Sample.Input([1])
+                    _ = Result { () throws(Fault) in try parser.parse(&input) }
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `a step over an expression of another type stops the memoized parse`() async {
+                await #expect(processExitsWith: .failure) {
+                    var foreign: Expression<Swift::String>?
+                    let _: Prepared<Swift::String> = Parser.Machine.build { builder in
+                        let text: Expression<Swift::String> = Parser.Machine.pure("1", in: &builder)
+                        foreign = text
+                        return text
+                    }
+                    let parser: Prepared<Int> = Parser.Machine.build { builder in
+                        _ = byte(1, in: &builder)
+                        let text = foreign ?? Parser.Machine.pure("1", in: &builder)
+                        return text.map({ $0.utf8.count }, in: &builder)
+                    }
+                    var input = Sample.Input([1])
+                    var memoized = parser.incremental
                     _ = Result { () throws(Fault) in try memoized(&input) }
                 }
             }

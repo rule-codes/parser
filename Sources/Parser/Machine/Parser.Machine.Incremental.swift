@@ -63,19 +63,25 @@
     extension Parser.Machine.Incremental where Input: ~Copyable {
 
         public mutating func callAsFunction(_ input: inout Input) throws(Failure) -> Output {
+            guard let output = try run(&input) else {
+                preconditionFailure("Parser.Machine: the program holds an expression of another builder or a choice without alternatives")
+            }
+            return output
+        }
+    }
+
+    extension Parser.Machine.Incremental where Input: ~Copyable {
+
+        mutating func run(_ input: inout Input) throws(Failure) -> Output? {
 
             let program = parser.program
             let root = parser.root
             let limit = parser.limit
-
-            var current = root
-
             let reserve = parser.reserve
             var frames = Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>(minimumCapacity: .init(reserve.frames))
             var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: reserve.values)
-
             var depth = Parser.Machine.Depth()
-            var pending: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
+            var results: [[Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>]] = []
             var observed = Parser.Machine.Observation(reach: input.checkpoint)
 
             func close(_ scope: Parser.Machine.Scope<Input.Checkpoint>) -> Parser.Machine.Observation<Input.Checkpoint> {
@@ -85,176 +91,136 @@
                 return closed
             }
 
-            func recover(
-                storing failure: Failure?,
-                frames: inout Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>,
-                arena: inout Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena,
-                input: inout Input,
-                depth: inout Parser.Machine.Depth,
-                memoization: inout Parser.Machine.Memoization<Input.Checkpoint, Failure>
-            ) -> Parser.Machine.Recovery {
+            func collected() -> [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] {
+                var values: [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] = []
+                if let last = results.popLast() { values = last }
+                return values
+            }
+
+            func recover(from failure: Failure) throws(Failure) -> Parser.Machine.Step {
                 while let frame = frames.pop() {
                     switch consume frame {
                     case .oneOf(let alternatives, let index, let savedCheckpoint):
-                        if index < alternatives.count {
-                            input.seek(to: savedCheckpoint)
-                            frames.push(
-                                .oneOf(
-                                    alternatives: alternatives,
-                                    index: index + 1,
-                                    savedCheckpoint: savedCheckpoint
-                                )
+                        guard index < alternatives.count else { continue }
+                        input.seek(to: savedCheckpoint)
+                        frames.push(
+                            .oneOf(
+                                alternatives: alternatives,
+                                index: index + 1,
+                                savedCheckpoint: savedCheckpoint
                             )
-                            return .continue(alternatives[index].retag(Parser.Machine.Recovery.self))
-                        }
+                        )
+                        return Parser.Machine.Step(visiting: alternatives[index])
 
-                    case .many(_, let savedCheckpoint, let resultHandles, let finalize):
+                    case .many(_, let savedCheckpoint, _, let finalize):
                         input.seek(to: savedCheckpoint)
-                        var results: [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] = []
-                        results.reserveCapacity(resultHandles.count)
-                        for handle in resultHandles {
-                            results.append(arena.release(handle))
-                        }
-                        let finalValue = finalize.finalize(using: program.captures, results)
-                        return .ready(arena.allocate(finalValue))
+                        return Parser.Machine.Step(finalize.finalize(using: program.captures, collected()))
 
-                    case .optional(let savedCheckpoint, _, let noneHandle):
+                    case .optional(let savedCheckpoint, _, let handle), .fold(_, let savedCheckpoint, let handle, _):
                         input.seek(to: savedCheckpoint)
-                        return .ready(noneHandle)
-
-                    case .fold(_, let savedCheckpoint, let accHandle, _):
-                        input.seek(to: savedCheckpoint)
-                        return .ready(accHandle)
+                        return Parser.Machine.Step(arena.release(handle))
 
                     case .recursiveExit:
                         depth.ascend()
                         observed.ascend()
+                        continue
 
                     case .extra(let scope):
-
                         let closed = close(scope)
-                        if let failure, let height = closed.height {
+                        if let height = closed.height {
                             memoization.store(.failure(failure, reach: closed.reach), at: scope.start, node: scope.node, height: height)
                         }
+                        continue
 
                     case .map, .tryMap, .flatMap, .sequence:
                         continue
                     }
                 }
-                return .propagate
+                throw failure
             }
 
-            while true {
-                if let handle = pending {
-                    pending = nil
-                    let value = arena.release(handle)
+            var step = Parser.Machine.Step(visiting: root)
 
+            while true {
+                switch step {
+                case .value(let value):
                     guard let frame = frames.pop() else {
                         return value[as: Output.self]
                     }
 
                     switch consume frame {
                     case .map(let transform):
-                        let transformed = transform.apply(using: program.captures, value)
-                        pending = arena.allocate(transformed)
+                        step = Parser.Machine.Step(transform.apply(using: program.captures, value))
 
                     case .tryMap(let transform):
                         do throws(Failure) {
-                            let transformed = try transform.apply(using: program.captures, value)
-                            pending = arena.allocate(transformed)
+                            step = Parser.Machine.Step(try transform.apply(using: program.captures, value))
                         } catch {
-                            switch recover(
-                                storing: error,
-                                frames: &frames,
-                                arena: &arena,
-                                input: &input,
-                                depth: &depth,
-                                memoization: &memoization
-                            ) {
-                            case .continue(let recovered):
-                                current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-
-                            case .ready(let recoveredHandle):
-                                pending = recoveredHandle
-
-                            case .propagate:
-                                throw error
-                            }
+                            step = try recover(from: error)
                         }
 
-                    case .flatMap(let next):
-                        let erasedID = next.next(using: program.captures, value)
-                        current = erasedID.retag(Parser.Machine.Node<Input, Failure>.self)
+                    case .flatMap(let follow):
+                        step = Parser.Machine.Step(visiting: follow.next(using: program.captures, value))
 
                     case .sequence(.second(let b, let combine)):
-                        let firstHandle = arena.allocate(value)
-                        frames.push(.sequence(.combine(firstHandle: firstHandle, combine: combine)))
-                        current = b
+                        frames.push(.sequence(.combine(firstHandle: arena.allocate(value), combine: combine)))
+                        step = Parser.Machine.Step(visiting: b)
 
                     case .sequence(.combine(let firstHandle, let combine)):
-                        let first = arena.release(firstHandle)
-                        let combined = combine.combine(using: program.captures, first, value)
-                        pending = arena.allocate(combined)
+                        step = Parser.Machine.Step(
+                            arena.release(firstHandle).flatMap { combine.combine(using: program.captures, $0, value) }
+                        )
 
                     case .oneOf:
-                        pending = arena.allocate(value)
+                        step = .value(value)
 
-                    case .many(let child, let priorCheckpoint, var resultHandles, let finalize):
-                        let handle = arena.allocate(value)
-                        resultHandles.append(handle)
+                    case .many(let child, let priorCheckpoint, _, let finalize):
+                        var values = collected()
+                        values.append(value)
                         let checkpoint = input.checkpoint
                         if checkpoint == priorCheckpoint {
-
-                            var results: [Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>] = []
-                            results.reserveCapacity(resultHandles.count)
-                            for resultHandle in resultHandles {
-                                results.append(arena.release(resultHandle))
-                            }
-                            let finalValue = finalize.finalize(using: program.captures, results)
-                            pending = arena.allocate(finalValue)
+                            step = Parser.Machine.Step(finalize.finalize(using: program.captures, values))
                         } else {
+                            results.append(values)
                             frames.push(
                                 .many(
                                     child: child,
                                     savedCheckpoint: checkpoint,
-                                    resultHandles: resultHandles,
+                                    resultHandles: [],
                                     finalize: finalize
                                 )
                             )
-                            current = child
+                            step = Parser.Machine.Step(visiting: child)
                         }
 
                     case .fold(let child, let priorCheckpoint, let accHandle, let combine):
-                        let acc = arena.release(accHandle)
-                        let newAcc = combine.combine(using: program.captures, acc, value)
+                        let accumulated = arena.release(accHandle)
+                            .flatMap { combine.combine(using: program.captures, $0, value) }
                         let checkpoint = input.checkpoint
-                        if checkpoint == priorCheckpoint {
-
-                            pending = arena.allocate(newAcc)
-                        } else {
+                        if checkpoint != priorCheckpoint, let accumulated {
                             frames.push(
                                 .fold(
                                     child: child,
                                     savedCheckpoint: checkpoint,
-                                    accumulatorHandle: arena.allocate(newAcc),
+                                    accumulatorHandle: arena.allocate(accumulated),
                                     combine: combine
                                 )
                             )
-                            current = child
+                            step = Parser.Machine.Step(visiting: child)
+                        } else {
+                            step = Parser.Machine.Step(accumulated)
                         }
 
                     case .optional(_, let wrapSome, let noneHandle):
                         _ = arena.release(noneHandle)
-                        let wrapped = wrapSome.apply(using: program.captures, value)
-                        pending = arena.allocate(wrapped)
+                        step = Parser.Machine.Step(wrapSome.apply(using: program.captures, value))
 
                     case .recursiveExit:
                         depth.ascend()
                         observed.ascend()
-                        pending = arena.allocate(value)
+                        step = .value(value)
 
                     case .extra(let scope):
-
                         let closed = close(scope)
                         if let height = closed.height {
                             let outcome = Parser.Machine.Outcome<Input.Checkpoint, Failure>.success(
@@ -264,173 +230,118 @@
                             )
                             memoization.store(outcome, at: scope.start, node: scope.node, height: height)
                         }
-                        pending = arena.allocate(value)
+                        step = .value(value)
                     }
 
-                    continue
-                }
+                case .absent:
+                    return nil
 
-                if let entry = memoization.entry(at: input.checkpoint, node: current.underlying),
-                    limit?.admits(height: entry.height, at: depth) ?? true
-                {
-                    let cached = entry.outcome
-                    observed.absorb(reach: cached.reach, height: entry.height)
-                    switch cached {
-                    case .success(let output, let endPosition, _):
+                case .visit(let id):
+                    let current = id.retag(Parser.Machine.Node<Input, Failure>.self)
+                    if let entry = memoization.entry(at: input.checkpoint, node: current.underlying),
+                        limit?.admits(height: entry.height, at: depth) ?? true
+                    {
+                        observed.absorb(reach: entry.outcome.reach, height: entry.height)
+                        switch entry.outcome {
+                        case .success(let output, let endPosition, _):
+                            input.seek(to: endPosition)
+                            step = .value(output)
 
-                        input.seek(to: endPosition)
-                        pending = arena.allocate(output)
+                        case .failure(let failure, _):
+                            step = try recover(from: failure)
+                        }
                         continue
-
-                    case .failure(let failure, _):
-
-                        switch recover(
-                            storing: failure,
-                            frames: &frames,
-                            arena: &arena,
-                            input: &input,
-                            depth: &depth,
-                            memoization: &memoization
-                        ) {
-                        case .continue(let recovered):
-                            current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-                            continue
-
-                        case .ready(let handle):
-                            pending = handle
-                            continue
-
-                        case .propagate:
-                            throw failure
-                        }
-                    }
-                }
-
-                frames.push(.extra(Parser.Machine.Scope(node: current.underlying, start: input.checkpoint, outer: observed)))
-                observed = Parser.Machine.Observation(reach: input.checkpoint)
-
-                let node = program[current]
-
-                switch node {
-                case .leaf(let leaf):
-                    do throws(Failure) {
-                        let value = try leaf.run(&input)
-                        observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
-                        pending = arena.allocate(value)
-                    } catch {
-                        observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
-                        switch recover(
-                            storing: error,
-                            frames: &frames,
-                            arena: &arena,
-                            input: &input,
-                            depth: &depth,
-                            memoization: &memoization
-                        ) {
-                        case .continue(let recovered):
-                            current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-
-                        case .ready(let handle):
-                            pending = handle
-
-                        case .propagate:
-                            throw error
-                        }
                     }
 
-                case .pure(let value):
-                    pending = arena.allocate(value)
+                    frames.push(.extra(Parser.Machine.Scope(node: current.underlying, start: input.checkpoint, outer: observed)))
+                    observed = Parser.Machine.Observation(reach: input.checkpoint)
 
-                case .map(let child, let transform):
-                    frames.push(.map(transform: transform))
-                    current = child
+                    switch program[current] {
+                    case .leaf(let leaf):
+                        do throws(Failure) {
+                            step = .value(try leaf.run(&input))
+                            observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
+                        } catch {
+                            observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
+                            step = try recover(from: error)
+                        }
 
-                case .tryMap(let child, let transform):
-                    frames.push(.tryMap(transform: transform))
-                    current = child
+                    case .pure(let value):
+                        step = .value(value)
 
-                case .flatMap(let child, let next):
-                    frames.push(.flatMap(next: next))
-                    current = child
+                    case .map(let child, let transform):
+                        frames.push(.map(transform: transform))
+                        step = Parser.Machine.Step(visiting: child)
 
-                case .sequence(let a, let b, let combine):
-                    frames.push(.sequence(.second(b: b, combine: combine)))
-                    current = a
+                    case .tryMap(let child, let transform):
+                        frames.push(.tryMap(transform: transform))
+                        step = Parser.Machine.Step(visiting: child)
 
-                case .oneOf(let alternatives):
-                    let checkpoint = input.checkpoint
-                    if alternatives.count > 1 {
+                    case .flatMap(let child, let follow):
+                        frames.push(.flatMap(next: follow))
+                        step = Parser.Machine.Step(visiting: child)
+
+                    case .sequence(let a, let b, let combine):
+                        frames.push(.sequence(.second(b: b, combine: combine)))
+                        step = Parser.Machine.Step(visiting: a)
+
+                    case .oneOf(let alternatives):
+                        if alternatives.count > 1 {
+                            frames.push(
+                                .oneOf(
+                                    alternatives: alternatives,
+                                    index: 1,
+                                    savedCheckpoint: input.checkpoint
+                                )
+                            )
+                        }
+                        step = Parser.Machine.Step(visiting: alternatives.first)
+
+                    case .many(let child, let finalize):
+                        results.append([])
                         frames.push(
-                            .oneOf(
-                                alternatives: alternatives,
-                                index: 1,
-                                savedCheckpoint: checkpoint
+                            .many(
+                                child: child,
+                                savedCheckpoint: input.checkpoint,
+                                resultHandles: [],
+                                finalize: finalize
                             )
                         )
-                    }
-                    current = alternatives[0]
+                        step = Parser.Machine.Step(visiting: child)
 
-                case .many(let child, let finalize):
-                    let checkpoint = input.checkpoint
-                    frames.push(
-                        .many(
-                            child: child,
-                            savedCheckpoint: checkpoint,
-                            resultHandles: [],
-                            finalize: finalize
+                    case .fold(let child, let initial, let combine):
+                        frames.push(
+                            .fold(
+                                child: child,
+                                savedCheckpoint: input.checkpoint,
+                                accumulatorHandle: arena.allocate(initial),
+                                combine: combine
+                            )
                         )
-                    )
-                    current = child
+                        step = Parser.Machine.Step(visiting: child)
 
-                case .fold(let child, let initial, let combine):
-                    let checkpoint = input.checkpoint
-                    frames.push(
-                        .fold(
-                            child: child,
-                            savedCheckpoint: checkpoint,
-                            accumulatorHandle: arena.allocate(initial),
-                            combine: combine
+                    case .optional(let child, let wrapSome, let noneValue):
+                        frames.push(
+                            .optional(
+                                savedCheckpoint: input.checkpoint,
+                                wrapSome: wrapSome,
+                                noneHandle: arena.allocate(noneValue)
+                            )
                         )
-                    )
-                    current = child
+                        step = Parser.Machine.Step(visiting: child)
 
-                case .optional(let child, let wrapSome, let noneValue):
-                    let checkpoint = input.checkpoint
-                    let noneHandle = arena.allocate(noneValue)
-                    frames.push(
-                        .optional(
-                            savedCheckpoint: checkpoint,
-                            wrapSome: wrapSome,
-                            noneHandle: noneHandle
-                        )
-                    )
-                    current = child
+                    case .none:
+                        step = .absent
 
-                case .ref, .hole:
-                    if let limit, depth.count >= limit.depth {
-                        let tooDeep = limit.failure()
-                        observed.height = nil
-                        switch recover(
-                            storing: nil,
-                            frames: &frames,
-                            arena: &arena,
-                            input: &input,
-                            depth: &depth,
-                            memoization: &memoization
-                        ) {
-                        case .continue(let recovered):
-                            current = recovered.retag(Parser.Machine.Node<Input, Failure>.self)
-
-                        case .ready(let handle):
-                            pending = handle
-
-                        case .propagate:
-                            throw tooDeep
+                    case .ref, .hole:
+                        if let limit, depth.count >= limit.depth {
+                            observed.height = nil
+                            step = try recover(from: limit.failure())
+                        } else {
+                            depth.descend()
+                            frames.push(.recursiveExit)
+                            step = Parser.Machine.Step(visiting: root)
                         }
-                    } else {
-                        depth.descend()
-                        frames.push(.recursiveExit)
-                        current = root
                     }
                 }
             }
