@@ -9,8 +9,8 @@
         where Input.Element: ~Copyable, Operation == Predicate<Input.Element> {
             Parser::Parser.Witness { input throws(Repetition<Bounds, Void>.Error) in
                 let end = try self.end(inCollection: input)
-                let output = input[input.startIndex..<end]
-                input = input[end..<input.endIndex]
+                let output = input[..<end]
+                input = input[end...]
                 return output
             }
         }

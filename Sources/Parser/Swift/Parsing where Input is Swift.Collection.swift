@@ -2,7 +2,7 @@ extension Parsing where Input: Swift::Collection, Input.SubSequence == Input {
 
     @inlinable
     public func consumed() -> Parser::Parser.Consumed<Self> {
-        .init(self) { whole, rest in whole[whole.startIndex..<rest.startIndex] }
+        .init(self) { whole, rest in whole[..<rest.startIndex] }
     }
 }
 

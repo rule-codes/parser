@@ -22,7 +22,7 @@
 
         @Test
         func `insert at position replaces an empty range`() {
-            let insert = Parser.Machine.Edit<Int>.insert(at: 10, length: 3)
+            let insert = Parser.Machine.Edit<Int>.insert(10..<13)
             #expect(insert.start == 10)
             #expect(insert.replaced.upperBound == 10)
             #expect(insert.end == 13)
@@ -30,7 +30,7 @@
 
         @Test
         func `delete from range creates edit whose new end is its start`() {
-            let delete = Parser.Machine.Edit<Int>.delete(from: 10, to: 15)
+            let delete = Parser.Machine.Edit<Int>.delete(10..<15)
             #expect(delete.start == 10)
             #expect(delete.replaced.upperBound == 15)
             #expect(delete.end == 10)
@@ -40,7 +40,7 @@
     extension `Parser.Machine.Edit Tests`.`Edge Case` {
         @Test
         func `insert with zero length is a no-op edit`() {
-            let edit = Parser.Machine.Edit<Int>.insert(at: 5, length: 0)
+            let edit = Parser.Machine.Edit<Int>.insert(5..<5)
             #expect(edit.start == 5)
             #expect(edit.replaced.upperBound == 5)
             #expect(edit.end == 5)
@@ -48,7 +48,7 @@
 
         @Test
         func `delete from same position is a no-op edit`() {
-            let edit = Parser.Machine.Edit<Int>.delete(from: 5, to: 5)
+            let edit = Parser.Machine.Edit<Int>.delete(5..<5)
             #expect(edit.start == 5)
             #expect(edit.replaced.upperBound == 5)
             #expect(edit.end == 5)

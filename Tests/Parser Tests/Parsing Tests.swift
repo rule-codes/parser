@@ -1,7 +1,7 @@
 import Parser
 import Testing
 
-enum `Parsing Tests` {}
+@Suite struct `Parsing Tests` {}
 
 extension `Parsing Tests` {
     @Suite
@@ -102,3 +102,18 @@ extension ScopedBody {
         }
     }
 }
+
+#if os(macOS) || os(Linux) || os(Windows)
+    private struct Leaf: Parsing {
+        func parse(_ input: inout Substring) {}
+    }
+
+    extension `Parsing Tests` {
+        @Test
+        func `a leaf parser has no body to read`() async {
+            await #expect(processExitsWith: .failure) {
+                _ = Leaf().body
+            }
+        }
+    }
+#endif

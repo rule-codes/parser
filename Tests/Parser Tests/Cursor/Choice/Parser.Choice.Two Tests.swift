@@ -78,4 +78,32 @@
             #expect(input.isEmpty)
         }
     }
+
+    extension `Parser.Choice.Two Tests`.`Parser.Choice.Two`.`Edge Case` {
+        @Test
+        func `a failure that is no rejection ends the choice where it stands`() {
+            func failure(first: Bool, second: Bool) -> (part: Int, rest: ArraySlice<UInt8>) {
+                let parser = Parser::Parser.Choice.Two(
+                    CursorParserTest.Take(2),
+                    CursorParserTest.Take(3),
+                    rejectFirst: { _ in first },
+                    rejectSecond: { _ in second }
+                )
+                var input = ArraySlice<UInt8>([1])
+                do throws(Parser::Parser.Choice.Two<CursorParserTest.Take, CursorParserTest.Take>.Error) {
+                    _ = try parser.parse(&input)
+                    return (0, input)
+                } catch {
+                    switch error {
+                    case .first: return (1, input)
+                    case .second: return (2, input)
+                    case .rejected: return (3, input)
+                    }
+                }
+            }
+            #expect(failure(first: false, second: true) == (1, []))
+            #expect(failure(first: true, second: false) == (2, []))
+            #expect(failure(first: true, second: true) == (3, [1]))
+        }
+    }
 #endif

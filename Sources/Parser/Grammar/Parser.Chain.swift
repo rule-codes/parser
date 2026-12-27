@@ -36,10 +36,7 @@ extension Parser.Chain.Left: Parsing {
                 break
             }
 
-            guard input.checkpoint != saved else {
-                input.seek(to: saved)
-                break
-            }
+            guard input.checkpoint != saved else { break }
 
             result = combine(result, op, rhs)
         }

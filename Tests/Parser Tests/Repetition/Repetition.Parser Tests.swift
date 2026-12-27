@@ -183,4 +183,22 @@
             #expect(probe.destroyed == 1)
         }
     }
+
+    private struct Even: Cardinal.Range {
+        var bounds: Cardinal.Bounds { .bounded(minimum: 0, maximum: 3) }
+
+        func contains(_ count: Cardinal) -> Bool { count.rawValue.isMultiple(of: 2) }
+    }
+
+    extension `Repetition.Parser Tests`.`Repetition Parser Tests` {
+        @Test func `a count the range leaves out is refused at the maximum`() throws {
+            let parser = Even().parser { Step() }
+            var two: Substring = "12x"
+            #expect(try parser.parse(&two) == ["1", "2"])
+            var three: Substring = "1234"
+            #expect(throws: Either<Repetition<Even, Step>.Error, Fatal>.left(.insufficient(actual: 3))) {
+                _ = try parser.parse(&three)
+            }
+        }
+    }
 #endif

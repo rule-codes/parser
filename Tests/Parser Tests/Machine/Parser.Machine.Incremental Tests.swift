@@ -237,7 +237,7 @@
             var original = Sample.Input([65, 66, 67, 68, 69])
             _ = try ctx(&original)
 
-            ctx.invalidate(.delete(from: 1, to: 2))
+            ctx.invalidate(.delete(1..<2))
             var edited = Sample.Input([65, 67, 68, 69])
             let incrementalResult = try ctx(&edited)
 

@@ -24,8 +24,8 @@ extension Swift::Substring.Parser {
 extension Swift::Substring.Parser {
     @inlinable
     public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
-        guard let end = Parser::Parser.prefix(of: input, matching: wrapped) else { throw .mismatch }
-        input = input[end...]
+        guard let rest = input.rest(after: wrapped) else { throw .mismatch }
+        input = rest
     }
 }
 

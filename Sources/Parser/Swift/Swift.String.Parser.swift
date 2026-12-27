@@ -24,8 +24,8 @@ extension Swift::String.Parser {
 extension Swift::String.Parser {
     @inlinable
     public borrowing func parse(_ input: inout Substring) throws(Self.Error) {
-        guard let end = Parser::Parser.prefix(of: input, matching: wrapped) else { throw .mismatch }
-        input = input[end...]
+        guard let rest = input.rest(after: wrapped) else { throw .mismatch }
+        input = rest
     }
 }
 
@@ -33,18 +33,6 @@ extension Parser::Parser.Builder where Input == Substring {
     @inlinable
     public static func buildExpression(_ literal: Swift::String) -> Swift::String.Parser {
         .init(literal)
-    }
-}
-
-extension Parser::Parser {
-    @inlinable
-    package static func prefix(of input: Substring, matching text: some StringProtocol) -> Substring.Index? {
-        var end = input.startIndex
-        for character in text {
-            guard end != input.endIndex, input[end] == character else { return nil }
-            input.formIndex(after: &end)
-        }
-        return end
     }
 }
 

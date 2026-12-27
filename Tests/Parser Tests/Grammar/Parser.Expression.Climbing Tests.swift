@@ -244,3 +244,41 @@ private func parse(
     let output = try grammar(associativity: associativity).parse(&input)
     return (output, String(decoding: input, as: UTF8.self))
 }
+
+extension `Parser.Expression.Climbing Tests` {
+
+    @Test
+    func `a conditional whose opening begins with an infix operator is found from the same place`() throws {
+        let parser = Parser.Expression.Climbing(
+            atom: Atom(),
+            operators: [binary("?", 3)],
+            ternary: [
+                .init(opening: Token(.symbol("??")), closing: Token(.symbol(":")), precedence: 1, associativity: .right) {
+                    "(\($0) then \($1) else \($2))"
+                }
+            ]
+        )
+        var input = Substring("a??b?c:d").utf8
+        #expect(try parser.parse(&input) == "(a then (b?c) else d)")
+        #expect(input.isEmpty)
+    }
+
+    @Test
+    func `a prefix symbol without an operand is read again as an operand`() throws {
+        let sign = Parser.Witness<Substring.UTF8View, String, Parser.Match.Error> { input throws(Parser.Match.Error) in
+            guard let byte = input.popFirst() else { throw .predicateFailed(description: "operand") }
+            guard byte != UInt8(ascii: "!") else { throw .predicateFailed(description: "operand") }
+            return String(UnicodeScalar(byte))
+        }
+        let parser = Parser.Expression.Climbing(
+            atom: sign,
+            operators: [],
+            prefix: [.init(parser: Token(.symbol("-"))) { symbol, operand in "(\(symbol[0])\(operand))" }]
+        )
+        for (text, tree, rest) in [("--", "(--)", ""), ("-", "-", ""), ("-!", "-", "!")] {
+            var input = Substring(text).utf8
+            #expect(try parser.parse(&input) == tree)
+            #expect(String(Substring(input)) == rest)
+        }
+    }
+}

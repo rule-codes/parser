@@ -12,7 +12,7 @@
             }
 
             package init(capacity: Cardinal) {
-                self.storage = Dictionary(minimumCapacity: capacity)
+                self.storage = Dictionary(minimumCapacity: Swift.min(Int(clamping: capacity.rawValue), 1 << 20))
             }
         }
     }

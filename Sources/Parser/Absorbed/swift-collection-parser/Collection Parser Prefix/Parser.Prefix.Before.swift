@@ -46,7 +46,7 @@
                 break
             }
 
-            let result = input[input.startIndex..<endIndex]
+            let result = input[..<endIndex]
             input = input[endIndex...]
             return result
         }

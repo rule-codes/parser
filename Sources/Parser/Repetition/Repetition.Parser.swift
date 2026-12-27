@@ -65,10 +65,7 @@
                         throw .right(fatal)
                     }
                 }
-                guard input.checkpoint != saved else {
-                    input.seek(to: saved)
-                    throw .left(.noProgress)
-                }
+                guard input.checkpoint != saved else { throw .left(.noProgress) }
                 count = Cardinal(count.rawValue + 1)
             }
             guard wrapped.bounds.contains(count) else { throw .left(.insufficient(actual: count)) }

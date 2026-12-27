@@ -44,7 +44,7 @@
                     input.formIndex(after: &checkIndex)
                 }
 
-                let result = input[input.startIndex..<checkIndex]
+                let result = input[..<checkIndex]
                 input = input[checkIndex...]
                 return result
             }

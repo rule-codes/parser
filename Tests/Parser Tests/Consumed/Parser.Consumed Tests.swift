@@ -106,4 +106,31 @@
             }
         }
     }
+
+    private struct Rewind: Parsing {
+        let to: ArraySlice<UInt8>
+
+        func parse(_ input: inout ArraySlice<UInt8>) {
+            input = to
+        }
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        extension `Parser.Consumed Tests` {
+            @Test
+            func `a parser may take the whole input`() {
+                var input: ArraySlice<UInt8> = [1, 2, 3][1...]
+                #expect(Rewind(to: input[3...]).consumed().parse(&input).consumed == [2, 3])
+            }
+
+            @Test
+            func `a parser that moves its input back before the start stops`() async {
+                await #expect(processExitsWith: .failure) {
+                    let whole: ArraySlice<UInt8> = [1, 2, 3]
+                    var input = whole[1...]
+                    _ = Rewind(to: whole).consumed().parse(&input)
+                }
+            }
+        }
+    #endif
 #endif

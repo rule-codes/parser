@@ -196,4 +196,51 @@
             #expect(String(decoding: input, as: UTF8.self) == ":x")
         }
     }
+
+    extension `Parser.Separated Tests`.`Separated`.`Edge Case` {
+        private typealias Constraint = Parser.Constraint.Error
+
+        @Test(arguments: ["", "x"])
+        func `no element is too few where one is needed`(text: String) {
+            let parser = Parser.Separated(element: DigitParser(), separator: CommaParser(), minimum: 2)
+            var input = Substring(text).utf8
+            #expect(throws: Either<Constraint, Parser.Match.Error>.left(.countTooLow(expected: 2, got: 0))) {
+                _ = try parser.parse(&input)
+            }
+        }
+
+        @Test
+        func `a maximum of zero below the minimum is too few`() {
+            let parser = Parser.Separated(element: DigitParser(), separator: CommaParser(), minimum: 1, maximum: 0)
+            var input = Substring("1,2").utf8
+            #expect(throws: Either<Constraint, Parser.Match.Error>.left(.countTooLow(expected: 1, got: 0))) {
+                _ = try parser.parse(&input)
+            }
+        }
+
+        @Test(arguments: [("1,2", ""), ("1,2x", "x"), ("1,2,", ""), ("1,2,x", "x"), ("1,2,3", ",3")])
+        func `an allowed trailing separator is taken after the last element only`(text: String, rest: String) throws {
+            let parser = Parser.Separated(element: DigitParser(), separator: CommaParser(), maximum: 2, trailing: .allowed)
+            var input = Substring(text).utf8
+            #expect(try parser.parse(&input) == [1, 2])
+            #expect(String(Substring(input)) == rest)
+        }
+    }
+
+    private struct Pair: Parsing {
+        func parse(_ input: inout Substring.UTF8View) throws(Parser.Match.Error) -> Int {
+            let first = try DigitParser().parse(&input)
+            return first * 10 + (try DigitParser().parse(&input))
+        }
+    }
+
+    extension `Parser.Separated Tests`.`Separated`.`Edge Case` {
+        @Test
+        func `half an element after an allowed trailing separator stays in the input`() throws {
+            let parser = Parser.Separated(element: Pair(), separator: CommaParser(), maximum: 2, trailing: .allowed)
+            var input = Substring("12,34,5").utf8
+            #expect(try parser.parse(&input) == [12, 34])
+            #expect(String(Substring(input)) == "5")
+        }
+    }
 #endif

@@ -350,4 +350,23 @@
         _ failure: E.Type
     ) where P.Failure == E {}
 
+    #if os(macOS) || os(Linux) || os(Windows)
+        private struct Tried: Parsing {
+            func parse(_ input: inout Void) throws(CancellationError) -> Node { .empty }
+        }
+
+        extension `Optic Parser Tests`.`Optic Parser` {
+            @Test
+            func `an unmatched target reaches a function that never returns`() async {
+                await #expect(processExitsWith: .failure) {
+                    var input: Void = ()
+                    _ = Succeed(output: Node.empty).map(matching: leaf, failure: { _ -> Never in fatalError("unmatched") }).parse(&input)
+                }
+                await #expect(processExitsWith: .failure) {
+                    var input: Void = ()
+                    _ = try Tried().map(matching: leaf, failure: { _ -> Never in fatalError("unmatched") }).parse(&input)
+                }
+            }
+        }
+    #endif
 #endif

@@ -78,4 +78,16 @@
             #expect(result == nil)
         }
     }
+
+    extension `Parser.Optionally Tests`.`Parser::Optionally`.`Edge Case` {
+        @Test
+        func `a failure that is no rejection is thrown`() {
+            let parser = Parser::Parser.Optionally(CursorParserTest.Take(2), rejected: { _ in false })
+            var input = ArraySlice<UInt8>([1])
+            #expect(throws: CursorParserTest.Take.Error.countTooLow(expected: 2, got: 1)) {
+                _ = try parser.parse(&input)
+            }
+            #expect(input.isEmpty)
+        }
+    }
 #endif

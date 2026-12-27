@@ -34,8 +34,8 @@
         where Input.Element: ~Copyable {
             Parser::Parser.Witness { input throws(Repetition<Self, Void>.Error) in
                 let end = try self.end(inCollection: input)
-                let output = input[input.startIndex..<end]
-                input = input[end..<input.endIndex]
+                let output = input[..<end]
+                input = input[end...]
                 return output
             }
         }

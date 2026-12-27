@@ -123,32 +123,24 @@ extension Parser.Expression.Climbing: Parsing {
 
         while true {
             let before = input.checkpoint
-            guard let prefix = longest(&input, prefixOps, \.parser), input.checkpoint != before else {
-                input.seek(to: before)
-                break
-            }
+            guard let prefix = longest(&input, prefixOps, \.parser), input.checkpoint != before else { break }
             pending.append((prefix.candidate, prefix.output, before))
         }
 
         var operand: Operand
         while true {
-            let before = input.checkpoint
             do throws(Failure) {
                 operand = try atom.parse(&input)
                 break
             } catch {
                 guard let last = pending.popLast() else { throw error }
-                input.seek(to: before)
                 input.seek(to: last.before)
             }
         }
 
         while true {
             let before = input.checkpoint
-            guard let postfix = longest(&input, postfixOps, \.parser), input.checkpoint != before else {
-                input.seek(to: before)
-                break
-            }
+            guard let postfix = longest(&input, postfixOps, \.parser), input.checkpoint != before else { break }
             operand = postfix.candidate.apply(operand, postfix.output)
         }
 

@@ -272,7 +272,7 @@
             } catch {
                 Benchmark.consume(error)
             }
-            let edit = Parser.Machine.Edit<Ordinal>.delete(from: Ordinal(0), to: Ordinal(1))
+            let edit = Parser.Machine.Edit<Ordinal>.delete(Ordinal(0)..<Ordinal(1))
             Self.record("Parser.Machine.Incremental.invalidate(_:)", expected: 0) {
                 incremental.invalidate(edit)
             }

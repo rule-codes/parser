@@ -2,10 +2,10 @@
 
     extension Parser.Machine {
 
-        struct Scope<Checkpoint> {
+        struct Scope<Checkpoint: Comparable> {
             let node: Ordinal
             let start: Checkpoint
-            let depth: Int
+            let outer: Observation<Checkpoint>
         }
     }
 #endif

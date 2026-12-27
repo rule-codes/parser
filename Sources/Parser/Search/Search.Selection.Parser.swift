@@ -27,12 +27,7 @@
                     position == input.endIndex ? nil : input.index(after: position)
                 },
                 matching: { delimiter, position in
-                    var end = position
-                    for element in delimiter {
-                        guard end != input.endIndex, input[end] == element else { return nil }
-                        input.formIndex(after: &end)
-                    }
-                    return end
+                    input.end(of: delimiter, from: position)
                 }
             )
             let output = input[..<end]

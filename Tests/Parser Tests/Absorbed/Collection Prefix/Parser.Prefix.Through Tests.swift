@@ -58,4 +58,17 @@
             #expect(input.isEmpty)
         }
     }
+
+    extension `Parser.Prefix.Through Tests`.`Parser.Prefix.Through`.`Edge Case` {
+        @Test
+        func `an input that ends inside the delimiter fails and is left as it was`() {
+            let parser = Parser::Parser.Prefix.Through<CollectionParserTest.Input>(Swift::Array("\r\n".utf8))
+            var input = CollectionParserTest.Input(utf8: "header\r")
+
+            #expect(throws: Parser::Parser.Prefix.Through<CollectionParserTest.Input>.Error.self) {
+                try parser.parse(&input)
+            }
+            #expect(input == CollectionParserTest.Input(utf8: "header\r"))
+        }
+    }
 #endif

@@ -26,16 +26,13 @@
         }
 
         @inlinable
-        public static func delete(from start: Checkpoint, to end: Checkpoint) -> Self {
-            Self(replaced: start..<end, end: start)
+        public static func delete(_ range: Range<Checkpoint>) -> Self {
+            Self(replaced: range, end: range.lowerBound)
         }
-    }
-
-    extension Parser.Machine.Edit where Checkpoint: Numeric {
 
         @inlinable
-        public static func insert(at position: Checkpoint, length: Checkpoint) -> Self {
-            Self(replaced: position..<position, end: position + length)
+        public static func insert(_ range: Range<Checkpoint>) -> Self {
+            Self(replaced: range.lowerBound..<range.lowerBound, end: range.upperBound)
         }
     }
 

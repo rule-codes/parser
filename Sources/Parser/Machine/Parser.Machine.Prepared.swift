@@ -60,8 +60,16 @@
             Self(
                 program: program,
                 root: root,
-                limit: Parser.Machine.Limit(depth: Int(exactly: depth) ?? .max) { failure(depth) }
+                limit: Parser.Machine.Limit(depth: depth) { failure(depth) }
             )
+        }
+    }
+
+    extension Parser.Machine.Prepared where Input: ~Copyable {
+
+        var reserve: (frames: Cardinal, values: Cardinal) {
+            let levels = Swift.min(limit?.depth.magnitude ?? 10_000, 10_000)
+            return (Cardinal(levels * 4), Cardinal(levels * 8))
         }
     }
 
@@ -71,25 +79,18 @@
 
             var current = root
 
-            let depthEstimate = Swift.min(limit?.depth ?? 10000, 10000) * 4
-            let frameCapacity: Index<Parser.Machine.Frame<Input, Failure, Never>>.Count
-            do {
-                frameCapacity = try Index<Parser.Machine.Frame<Input, Failure, Never>>.Count(depthEstimate)
-            } catch {
+            let reserve = reserve
+            var frames = Stack<Parser.Machine.Frame<Input, Failure, Never>>(minimumCapacity: .init(reserve.frames))
+            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: reserve.values)
 
-                frameCapacity = .zero
-            }
-            var frames = Stack<Parser.Machine.Frame<Input, Failure, Never>>(minimumCapacity: frameCapacity)
-            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: Cardinal(UInt(clamping: depthEstimate * 2)))
-
-            var depth = 0
+            var depth = Parser.Machine.Depth()
             var pending: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
 
             func recover(
                 frames: inout Stack<Parser.Machine.Frame<Input, Failure, Never>>,
                 arena: inout Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena,
                 input: inout Input,
-                depth: inout Int
+                depth: inout Parser.Machine.Depth
             ) -> Parser.Machine.Recovery {
                 while let frame = frames.pop() {
                     switch consume frame {
@@ -125,7 +126,7 @@
                         return .ready(accHandle)
 
                     case .recursiveExit:
-                        depth -= 1
+                        depth.ascend()
 
                     case .extra(let never):
                         switch never {}
@@ -236,7 +237,7 @@
                         pending = arena.allocate(wrapped)
 
                     case .recursiveExit:
-                        depth -= 1
+                        depth.ascend()
                         pending = arena.allocate(value)
 
                     case .extra(let never):
@@ -336,7 +337,7 @@
                     current = child
 
                 case .ref, .hole:
-                    if let limit, depth >= limit.depth {
+                    if let limit, depth.count >= limit.depth {
                         let tooDeep = limit.failure()
                         switch recover(frames: &frames, arena: &arena, input: &input, depth: &depth) {
                         case .continue(let recovered):
@@ -349,7 +350,7 @@
                             throw tooDeep
                         }
                     } else {
-                        depth += 1
+                        depth.descend()
                         frames.push(.recursiveExit)
                         current = root
                     }

@@ -70,33 +70,18 @@
 
             var current = root
 
-            let depthEstimate = Swift.min(limit?.depth ?? 10000, 10000) * 4
-            let frameCapacity: Index<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>.Count
-            do {
-                frameCapacity = try Index<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>.Count(depthEstimate)
-            } catch {
+            let reserve = parser.reserve
+            var frames = Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>(minimumCapacity: .init(reserve.frames))
+            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: reserve.values)
 
-                frameCapacity = .zero
-            }
-            var frames = Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>(minimumCapacity: frameCapacity)
-            var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: Cardinal(UInt(clamping: depthEstimate * 2)))
-
-            var depth = 0
+            var depth = Parser.Machine.Depth()
             var pending: Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Handle? = nil
-            var reach: Input.Checkpoint? = input.checkpoint
-            var deepest = 0
-            var enclosing: [(reach: Input.Checkpoint?, deepest: Int)] = []
-            enclosing.reserveCapacity(depthEstimate)
+            var observed = Parser.Machine.Observation(reach: input.checkpoint)
 
-            func observe(_ position: Input.Checkpoint?) {
-                reach = reach.flatMap { current in position.map { max(current, $0) } }
-            }
-
-            func close(from start: Int) -> (reach: Input.Checkpoint?, height: Int?) {
-                let closed = (reach: reach, height: deepest == .max ? nil : deepest - start)
-                let outer = enclosing.removeLast()
-                observe(outer.reach)
-                deepest = Swift.max(deepest, outer.deepest)
+            func close(_ scope: Parser.Machine.Scope<Input.Checkpoint>) -> Parser.Machine.Observation<Input.Checkpoint> {
+                let closed = observed
+                observed = scope.outer
+                observed.absorb(reach: closed.reach, height: closed.height)
                 return closed
             }
 
@@ -105,7 +90,7 @@
                 frames: inout Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>,
                 arena: inout Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena,
                 input: inout Input,
-                depth: inout Int,
+                depth: inout Parser.Machine.Depth,
                 memoization: inout Parser.Machine.Memoization<Input.Checkpoint, Failure>
             ) -> Parser.Machine.Recovery {
                 while let frame = frames.pop() {
@@ -142,11 +127,12 @@
                         return .ready(accHandle)
 
                     case .recursiveExit:
-                        depth -= 1
+                        depth.ascend()
+                        observed.ascend()
 
                     case .extra(let scope):
 
-                        let closed = close(from: scope.depth)
+                        let closed = close(scope)
                         if let failure, let height = closed.height {
                             memoization.store(.failure(failure, reach: closed.reach), at: scope.start, node: scope.node, height: height)
                         }
@@ -263,13 +249,14 @@
                         pending = arena.allocate(wrapped)
 
                     case .recursiveExit:
-                        depth -= 1
+                        depth.ascend()
+                        observed.ascend()
                         pending = arena.allocate(value)
 
                     case .extra(let scope):
 
-                        observe(input.checkpoint)
-                        let closed = close(from: scope.depth)
+                        observed.extend(to: input.checkpoint)
+                        let closed = close(scope)
                         if let height = closed.height {
                             let outcome = Parser.Machine.Outcome<Input.Checkpoint, Failure>.success(
                                 output: value,
@@ -285,11 +272,10 @@
                 }
 
                 if let entry = memoization.entry(at: input.checkpoint, node: current.underlying),
-                    limit.map({ entry.height <= $0.depth - depth }) ?? true
+                    limit?.admits(height: entry.height, at: depth) ?? true
                 {
                     let cached = entry.outcome
-                    observe(cached.reach)
-                    deepest = Swift.max(deepest, depth + entry.height)
+                    observed.absorb(reach: cached.reach, height: entry.height)
                     switch cached {
                     case .success(let output, let endPosition, _):
 
@@ -321,10 +307,8 @@
                     }
                 }
 
-                frames.push(.extra(Parser.Machine.Scope(node: current.underlying, start: input.checkpoint, depth: depth)))
-                enclosing.append((reach, deepest))
-                reach = input.checkpoint
-                deepest = depth
+                frames.push(.extra(Parser.Machine.Scope(node: current.underlying, start: input.checkpoint, outer: observed)))
+                observed = Parser.Machine.Observation(reach: input.checkpoint)
 
                 let node = program[current]
 
@@ -332,10 +316,10 @@
                 case .leaf(let leaf):
                     do throws(Failure) {
                         let value = try leaf.run(&input)
-                        observe(leaf.lookahead == .next ? input.checkpoint : nil)
+                        observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
                         pending = arena.allocate(value)
                     } catch {
-                        observe(leaf.lookahead == .next ? input.checkpoint : nil)
+                        observed.extend(to: leaf.lookahead == .next ? input.checkpoint : nil)
                         switch recover(
                             storing: error,
                             frames: &frames,
@@ -424,9 +408,9 @@
                     current = child
 
                 case .ref, .hole:
-                    if let limit, depth >= limit.depth {
+                    if let limit, depth.count >= limit.depth {
                         let tooDeep = limit.failure()
-                        deepest = .max
+                        observed.height = nil
                         switch recover(
                             storing: nil,
                             frames: &frames,
@@ -445,8 +429,7 @@
                             throw tooDeep
                         }
                     } else {
-                        depth += 1
-                        deepest = Swift.max(deepest, depth)
+                        depth.descend()
                         frames.push(.recursiveExit)
                         current = root
                     }

@@ -22,7 +22,7 @@
         public borrowing func parse(_ input: inout Input) throws(Self.Error) -> T {
             guard let element = input.first else { throw .empty }
             guard wrapped(element) else { throw .rejected }
-            input = input[input.index(after: input.startIndex)...]
+            input = input.dropFirst()
             return element
         }
     }

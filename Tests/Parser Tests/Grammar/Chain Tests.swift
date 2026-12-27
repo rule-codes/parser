@@ -209,3 +209,29 @@ extension `Parser.Chain Tests`.`Chain`.`Edge Case` {
         #expect(String(decoding: input, as: UTF8.self) == "+3")
     }
 }
+
+private struct Back: Parsing {
+    let start: Substring.UTF8View
+
+    func parse(_ input: inout Substring.UTF8View) {
+        input = start
+    }
+}
+
+private struct One: Parsing {
+    func parse(_ input: inout Substring.UTF8View) throws(Parser.Match.Error) -> String {
+        guard let byte = input.popFirst() else { throw .predicateFailed(description: "byte") }
+        return String(UnicodeScalar(byte))
+    }
+}
+
+@Suite
+struct `Parser.Chain Step Tests` {
+    @Test
+    func `an operator that steps back to its operand ends a right chain after that operand`() throws {
+        var input = Substring("12").utf8
+        let parser = One().chain.right(Back(start: input)) { first, _, second in first + second }
+        #expect(try parser.parse(&input) == "1")
+        #expect(String(Substring(input)) == "2")
+    }
+}

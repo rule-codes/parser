@@ -142,4 +142,69 @@
             }
         }
     }
+
+    private struct Seen: Equatable {
+        let error: String
+        let rest: ArraySlice<UInt8>
+    }
+
+    extension `Parser.Many.Separated Tests`.`Parser.Many.Separated`.`Edge Case` {
+        private typealias Take = CursorParserTest.Take
+
+        @Test
+        func `half a separator is given back when it is rejected`() throws {
+            let parser = Parser::Parser.Many.Separated(Take(1), separator: Take(2), rejected: { _ in true }, separatorRejected: { _ in true })
+            var input: ArraySlice<UInt8> = [1, 0, 0, 2, 9]
+            #expect(try parser.parse(&input) == [[1], [2]])
+            #expect(input == [9])
+        }
+
+        @Test
+        func `each failure that is no rejection says which part failed`() {
+            func seen(_ range: ClosedRange<Int>, _ input: ArraySlice<UInt8>) -> Seen? {
+                let parser = Parser::Parser.Many.Separated(
+                    range,
+                    Take(1),
+                    separator: Take(2),
+                    rejected: { _ in false },
+                    separatorRejected: { _ in false }
+                )
+                var input = input
+                do throws(Parser::Parser.Many<ArraySlice<UInt8>, Take>.Separated<Take>.Error) {
+                    _ = try parser.parse(&input)
+                    return nil
+                } catch {
+                    switch error {
+                    case .invalidBounds: return Seen(error: "bounds", rest: input)
+                    case .noProgress: return Seen(error: "progress", rest: input)
+                    case .countTooLow: return Seen(error: "count", rest: input)
+                    case .element: return Seen(error: "element", rest: input)
+                    case .separator: return Seen(error: "separator", rest: input)
+                    }
+                }
+            }
+            #expect(seen(0...2, [1, 0, 0, 2]) == nil)
+            #expect(seen(0...2, []) == Seen(error: "element", rest: []))
+            #expect(seen(0...2, [1, 0, 0]) == Seen(error: "element", rest: []))
+            #expect(seen(0...2, [1, 0]) == Seen(error: "separator", rest: []))
+            #expect(seen(-1...2, [1]) == Seen(error: "bounds", rest: [1]))
+        }
+
+        @Test
+        func `bounds in the wrong order are refused`() {
+            var input: ArraySlice<UInt8> = [1]
+            let separated = Parser::Parser.Many.Separated(
+                minimum: 2,
+                maximum: 1,
+                element: Take(1),
+                separator: Take(1),
+                rejected: { _ in true },
+                separatorRejected: { _ in true }
+            )
+            #expect(throws: Parser::Parser.Many<ArraySlice<UInt8>, Take>.Separated<Take>.Error.invalidBounds) { try separated.parse(&input) }
+            let many = Parser::Parser.Many<ArraySlice<UInt8>, Take>(minimum: 2, maximum: 1, element: Take(1), rejected: { _ in true })
+            #expect(throws: Parser::Parser.Many<ArraySlice<UInt8>, Take>.Error.invalidBounds) { try many.parse(&input) }
+            #expect(input == [1])
+        }
+    }
 #endif
