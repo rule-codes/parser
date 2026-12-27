@@ -167,6 +167,10 @@
             }
             expect(digits, [1, 2, 1, 5], gives: 7121, rest: [5])
             expect(digits, [5], gives: 7, rest: [5])
+            let pairs = folding { builder in
+                Parser.Machine.sequence(byte(1, in: &builder), byte(2, in: &builder), combine: { $0 + $1 }, in: &builder)
+            }
+            expect(pairs, [1, 2, 1, 5], gives: 73, rest: [1, 5])
             expect(folding { builder in Parser.Machine.pure(3, in: &builder) }, [5], gives: 73, rest: [5])
         }
 
@@ -181,6 +185,76 @@
             expect(nested.limited(depth: 3) { _ in .deep }, [1, 1, 1, 1], gives: 3, rest: [1])
             expect(nested.limited(depth: 0) { _ in .deep }, [1, 1], gives: 0, rest: [1, 1])
             expect(nested.limited(depth: Cardinal(UInt.max)) { _ in .deep }, [1, 1], gives: 2, rest: [])
+        }
+
+        @Test
+        func `a depth limit counts the levels above a place, not those beside it`() {
+            let tree: Prepared<Int> = Parser.Machine.recursive { builder, reference in
+                let left = Parser.Machine.sequence(byte(1, in: &builder), reference.expression(in: &builder), combine: { $1 }, in: &builder)
+                let both = Parser.Machine.sequence(left, reference.expression(in: &builder), combine: { $0 + $1 + 1 }, in: &builder)
+                return Parser.Machine.choice(both, byte(0, in: &builder).map({ Int($0) }, in: &builder), in: &builder)
+            }
+            let bytes: [UInt8] = [1, 1, 0, 0, 1, 0, 0, 9]
+            expect(tree.limited(depth: 2) { _ in .deep }, bytes, gives: 3, rest: [9])
+            expect(tree.limited(depth: 1) { _ in .deep }, bytes, fails: .mismatch)
+        }
+
+        @Test
+        func `a level that failed is left before the next alternative starts`() {
+            let parser: Prepared<Int> = Parser.Machine.recursive { builder, reference in
+                let near = Parser.Machine.sequence(byte(1, in: &builder), reference.expression(in: &builder), combine: { $1 + 1 }, in: &builder)
+                let mark = Parser.Machine.sequence(byte(1, in: &builder), byte(5, in: &builder), combine: { $0 + $1 }, in: &builder)
+                let far = Parser.Machine.sequence(mark, reference.expression(in: &builder), combine: { $1 + 10 }, in: &builder)
+                return Parser.Machine.choice(near, far, byte(0, in: &builder).map({ Int($0) }, in: &builder), in: &builder)
+            }
+            expect(parser.limited(depth: 1) { _ in .deep }, [1, 5, 0, 9], gives: 10, rest: [9])
+        }
+
+        @Test
+        func `a failure found near the top is not replayed where the limit leaves less room`() {
+            let parser: Prepared<Int> = Parser.Machine.recursive { builder, reference in
+                Parser.Machine.sequence(byte(1, in: &builder), reference.expression(in: &builder), combine: { $1 + 1 }, in: &builder)
+            }
+            var memoized = parser.limited(depth: 1) { _ in .deep }.incremental
+            var tail = Sample.Input([1, 1, 5])
+            tail.position = 1
+            #expect(Result { () throws(Fault) in try memoized(&tail) } == .failure(.mismatch))
+            var whole = Sample.Input([1, 1, 5])
+            #expect(Result { () throws(Fault) in try memoized(&whole) } == .failure(.deep))
+        }
+
+        @Test
+        func `a remembered failure goes on to the next alternative or ends an optional`() {
+            let next: Prepared<UInt8> = Parser.Machine.build { builder in
+                let one = byte(1, in: &builder)
+                let pair = Parser.Machine.sequence(one, byte(2, in: &builder), combine: { $0 + $1 }, in: &builder)
+                return Parser.Machine.choice(one, pair, byte(3, in: &builder), in: &builder)
+            }
+            expect(next, [3, 9], gives: 3, rest: [9])
+            let absent: Prepared<UInt8?> = Parser.Machine.build { builder in
+                let one = byte(1, in: &builder)
+                return Parser.Machine.choice(one.map({ $0 }, in: &builder), Parser.Machine.optional(one, in: &builder), in: &builder)
+            }
+            expect(absent, [3, 9], gives: nil, rest: [3, 9])
+        }
+
+        @Test
+        func `an outcome made from a remembered part reaches as far as that part looked`() {
+            let parser: Prepared<UInt8> = Parser.Machine.build { builder in
+                func near(_ expected: UInt8, in builder: inout Builder) -> Expression<UInt8> {
+                    Parser.Machine.leaf(Sample.Match(expected: expected), mapError: { _ in .mismatch }, lookahead: .next, in: &builder)
+                }
+                let far = byte(1, in: &builder)
+                let first = Parser.Machine.sequence(far, near(2, in: &builder), combine: { $0 + $1 }, in: &builder)
+                let second = Parser.Machine.sequence(far, near(3, in: &builder), combine: { $0 + $1 }, in: &builder)
+                return Parser.Machine.choice(first, second, in: &builder)
+            }
+            var memoized = parser.incremental
+            var input = Sample.Input([1, 3])
+            #expect(Result { () throws(Fault) in try memoized(&input) } == .success(4))
+            #expect(memoized.count == 6)
+            memoized.invalidate(from: 50)
+            #expect(memoized.count == 2)
         }
 
         @Test

@@ -255,7 +255,6 @@
 
                     case .extra(let scope):
 
-                        observed.extend(to: input.checkpoint)
                         let closed = close(scope)
                         if let height = closed.height {
                             let outcome = Parser.Machine.Outcome<Input.Checkpoint, Failure>.success(

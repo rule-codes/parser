@@ -236,6 +236,14 @@
 
     extension `Parser.Separated Tests`.`Separated`.`Edge Case` {
         @Test
+        func `half a trailing separator stays in the input`() throws {
+            let parser = Parser.Separated(element: DigitParser(), separator: DoubleColonParser(), maximum: 2, trailing: .allowed)
+            var input = Substring("1::2:3").utf8
+            #expect(try parser.parse(&input) == [1, 2])
+            #expect(String(Substring(input)) == ":3")
+        }
+
+        @Test
         func `half an element after an allowed trailing separator stays in the input`() throws {
             let parser = Parser.Separated(element: Pair(), separator: CommaParser(), maximum: 2, trailing: .allowed)
             var input = Substring("12,34,5").utf8

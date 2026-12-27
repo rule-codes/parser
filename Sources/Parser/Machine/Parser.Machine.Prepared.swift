@@ -128,9 +128,6 @@
                     case .recursiveExit:
                         depth.ascend()
 
-                    case .extra(let never):
-                        switch never {}
-
                     case .map, .tryMap, .flatMap, .sequence:
                         continue
                     }
@@ -239,9 +236,6 @@
                     case .recursiveExit:
                         depth.ascend()
                         pending = arena.allocate(value)
-
-                    case .extra(let never):
-                        switch never {}
                     }
 
                     continue

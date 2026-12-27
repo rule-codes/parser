@@ -225,7 +225,24 @@ private struct One: Parsing {
     }
 }
 
+private struct Two: Parsing {
+    func parse(_ input: inout Substring.UTF8View) throws(Parser.Match.Error) -> String {
+        let first = try One().parse(&input)
+        return first + (try One().parse(&input))
+    }
+}
+
 extension `Parser.Chain Tests`.`Chain`.`Edge Case` {
+    @Test
+    func `half an operand gives back its operator too`() throws {
+        var right = Substring("12+34+5").utf8
+        #expect(try Two().chain.right(One()) { "(\($0)\($1)\($2))" }.parse(&right) == "(12+34)")
+        #expect(String(Substring(right)) == "+5")
+        var left = Substring("12+34+5").utf8
+        #expect(try Two().chain.left(One()) { "(\($0)\($1)\($2))" }.parse(&left) == "(12+34)")
+        #expect(String(Substring(left)) == "+5")
+    }
+
     @Test
     func `an operator that steps back to its operand ends a right chain after that operand`() throws {
         var input = Substring("12").utf8
