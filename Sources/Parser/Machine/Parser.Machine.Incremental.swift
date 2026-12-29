@@ -78,7 +78,7 @@
             let root = parser.root
             let limit = parser.limit
             let reserve = parser.reserve
-            var frames = Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>(minimumCapacity: .init(reserve.frames))
+            var frames = Stack<Parser.Machine.Frame<Input, Failure, Parser.Machine.Scope<Input.Checkpoint>>>(minimumCapacity: .init(clamping: .init(reserve.frames)))
             var arena = Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>.Arena(capacity: reserve.values)
             var depth = Parser.Machine.Depth()
             var results: [[Machine::Machine.Value<Machine::Machine.Capture.Mode.Unchecked>]] = []
