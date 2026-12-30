@@ -29,4 +29,7 @@
             return element
         }
     }
+
+    extension Parser::Parser.First.Element: Swift.Equatable where Source: Swift.Equatable {}
+    extension Parser::Parser.First.Element: Swift.Hashable where Source: Swift.Hashable {}
 #endif

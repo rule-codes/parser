@@ -24,4 +24,6 @@
             }
         }
     }
+
+    extension Parser.Literal: Swift.Equatable where Input: Swift.Equatable {}
 #endif

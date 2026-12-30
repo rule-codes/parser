@@ -23,4 +23,7 @@
             return result
         }
     }
+
+    extension Parser.Rest: Swift.Equatable where Input: Swift.Equatable {}
+    extension Parser.Rest: Swift.Hashable where Input: Swift.Hashable {}
 #endif

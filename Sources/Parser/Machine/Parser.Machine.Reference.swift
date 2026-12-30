@@ -27,4 +27,7 @@
             return Parser.Machine.Expression(node: builder.allocate(node))
         }
     }
+
+    extension Parser.Machine.Reference: Swift.Equatable where Input: Swift.Equatable, Failure: Swift.Equatable, Output: Swift.Equatable {}
+    extension Parser.Machine.Reference: Swift.Hashable where Input: Swift.Hashable, Failure: Swift.Hashable, Output: Swift.Hashable {}
 #endif

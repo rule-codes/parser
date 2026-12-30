@@ -32,4 +32,8 @@
     extension Parsing where Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable, Output: ~Copyable & Escapable {
         public func backtracking() -> Parser.Backtracking<Self> { Parser.Backtracking(self) }
     }
+
+    extension Parser.Backtracking: Swift.Sendable where Upstream: Swift.Sendable {}
+    extension Parser.Backtracking: Swift.Equatable where Upstream: Swift.Equatable {}
+    extension Parser.Backtracking: Swift.Hashable where Upstream: Swift.Hashable {}
 #endif

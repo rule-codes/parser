@@ -51,4 +51,6 @@
             return result
         }
     }
+
+    extension Parser::Parser.Prefix.Before: Swift.Equatable where Input: Swift.Equatable {}
 #endif

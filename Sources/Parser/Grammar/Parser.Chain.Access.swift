@@ -31,3 +31,7 @@ extension Parser.Chain.Access {
         Parser.Chain.Right(operand: operand, operator: op, combine: combine)
     }
 }
+
+extension Parser.Chain.Access: Swift.Sendable where Operand: Swift.Sendable {}
+extension Parser.Chain.Access: Swift.Equatable where Operand: Swift.Equatable {}
+extension Parser.Chain.Access: Swift.Hashable where Operand: Swift.Hashable {}

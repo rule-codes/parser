@@ -145,4 +145,8 @@
             )
         }
     }
+
+    extension Parser.Separated: Swift.Sendable where Element: Swift.Sendable, Separator: Swift.Sendable {}
+    extension Parser.Separated: Swift.Equatable where Element: Swift.Equatable, Separator: Swift.Equatable {}
+    extension Parser.Separated: Swift.Hashable where Element: Swift.Hashable, Separator: Swift.Hashable {}
 #endif

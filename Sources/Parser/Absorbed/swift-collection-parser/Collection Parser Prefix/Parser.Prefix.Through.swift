@@ -52,4 +52,6 @@
             throw .predicateFailed(description: "delimiter not found")
         }
     }
+
+    extension Parser::Parser.Prefix.Through: Swift.Equatable where Input: Swift.Equatable {}
 #endif

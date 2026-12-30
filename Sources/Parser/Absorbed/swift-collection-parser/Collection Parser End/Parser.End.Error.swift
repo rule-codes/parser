@@ -6,4 +6,6 @@
             case expectedEnd(remaining: Int)
         }
     }
+
+    extension Parser::Parser.End.Error: Swift.Hashable where Input: Swift.Hashable {}
 #endif

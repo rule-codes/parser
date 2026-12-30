@@ -8,4 +8,6 @@
             case predicateFailed(description: String)
         }
     }
+
+    extension Parser::Parser.Prefix.Through.Error: Swift.Hashable where Input: Swift.Hashable {}
 #endif

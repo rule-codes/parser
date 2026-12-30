@@ -78,4 +78,8 @@
             Parser.Between(open: open, content: self, close: close)
         }
     }
+
+    extension Parser.Between: Swift.Sendable where Open: Swift.Sendable, Content: Swift.Sendable, Close: Swift.Sendable {}
+    extension Parser.Between: Swift.Equatable where Open: Swift.Equatable, Content: Swift.Equatable, Close: Swift.Equatable {}
+    extension Parser.Between: Swift.Hashable where Open: Swift.Hashable, Content: Swift.Hashable, Close: Swift.Hashable {}
 #endif

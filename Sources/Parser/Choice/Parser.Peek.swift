@@ -48,4 +48,8 @@
             Parser::Parser.Peek(self)
         }
     }
+
+    extension Parser.Peek: Swift.Sendable where Upstream: Swift.Sendable {}
+    extension Parser.Peek: Swift.Equatable where Upstream: Swift.Equatable {}
+    extension Parser.Peek: Swift.Hashable where Upstream: Swift.Hashable {}
 #endif

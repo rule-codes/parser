@@ -7,4 +7,6 @@
             case predicateFailed(expected: String)
         }
     }
+
+    extension Parser::Parser.First.Where.Error: Swift.Hashable where Source: Swift.Hashable {}
 #endif
