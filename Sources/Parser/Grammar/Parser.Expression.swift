@@ -86,12 +86,12 @@ extension Parser.Expression.Climbing: Parsing {
     @inlinable
     func infix(_ input: inout Input) -> Pending? {
         let start = input.checkpoint
-        let binary = longest(&input, operators, \.parser)
+        let binary = longest(&input, operators, { $0.parser })
         guard !ternaryOps.isEmpty else { return binary.map { .binary($0.candidate, $0.output) } }
 
         let end = input.checkpoint
         input.seek(to: start)
-        if let ternary = longest(&input, ternaryOps, \.opening), binary == nil || end < input.checkpoint {
+        if let ternary = longest(&input, ternaryOps, { $0.opening }), binary == nil || end < input.checkpoint {
             return .middle(ternary.candidate, opening: ternary.output)
         }
         input.seek(to: end)
@@ -123,7 +123,7 @@ extension Parser.Expression.Climbing: Parsing {
 
         while true {
             let before = input.checkpoint
-            guard let prefix = longest(&input, prefixOps, \.parser), input.checkpoint != before else { break }
+            guard let prefix = longest(&input, prefixOps, { $0.parser }), input.checkpoint != before else { break }
             pending.append((prefix.candidate, prefix.output, before))
         }
 
@@ -140,7 +140,7 @@ extension Parser.Expression.Climbing: Parsing {
 
         while true {
             let before = input.checkpoint
-            guard let postfix = longest(&input, postfixOps, \.parser), input.checkpoint != before else { break }
+            guard let postfix = longest(&input, postfixOps, { $0.parser }), input.checkpoint != before else { break }
             operand = postfix.candidate.apply(operand, postfix.output)
         }
 
