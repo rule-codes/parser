@@ -32,4 +32,6 @@
 
     extension Tagged::Tagged.Parser: Swift.Equatable where UnderlyingParser: Swift.Equatable {}
     extension Tagged::Tagged.Parser: Swift.Hashable where UnderlyingParser: Swift.Hashable {}
+
+    extension Tagged::Tagged.Parser: Swift.Sendable where UnderlyingParser: Swift.Sendable {}
 #endif

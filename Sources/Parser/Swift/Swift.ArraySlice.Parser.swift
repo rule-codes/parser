@@ -33,3 +33,5 @@ where Input: Swift::Collection, Input.SubSequence == Input, Input.Element: Equat
         .init(literal)
     }
 }
+
+extension Swift::ArraySlice.Parser: Swift.Equatable where Input: Swift.Equatable {}
