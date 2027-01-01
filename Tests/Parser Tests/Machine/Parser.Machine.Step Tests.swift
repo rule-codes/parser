@@ -3,6 +3,7 @@
     import Machine
     import Ordinal
     import Parser
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private enum Fault: Swift::Error, Equatable {
@@ -336,7 +337,7 @@
     #if os(macOS) || os(Linux) || os(Windows)
         extension `Parser.Machine.Step Tests` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `an expression of another builder stops the parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<UInt8>?
@@ -352,7 +353,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `an expression of another builder stops the memoized parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<UInt8>?
@@ -369,7 +370,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a step over an expression of another type stops the parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<Swift::String>?
@@ -388,7 +389,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a step over an expression of another type stops the memoized parse`() async {
                 await #expect(processExitsWith: .failure) {
                     var foreign: Expression<Swift::String>?
@@ -408,7 +409,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a choice without alternatives stops the parse`() async {
                 await #expect(processExitsWith: .failure) {
                     let parser: Prepared<UInt8> = Parser.Machine.build { builder in Expression(node: builder.allocate(.oneOf([]))) }
@@ -417,7 +418,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a choice without alternatives stops the memoized parse`() async {
                 await #expect(processExitsWith: .failure) {
                     let parser: Prepared<UInt8> = Parser.Machine.build { builder in Expression(node: builder.allocate(.oneOf([]))) }

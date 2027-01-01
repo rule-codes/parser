@@ -1,4 +1,5 @@
 import Parser
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `Parsing Tests` {}
@@ -109,7 +110,7 @@ extension ScopedBody {
     }
 
     extension `Parsing Tests` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a leaf parser has no body to read`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Leaf().body

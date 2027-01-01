@@ -3,6 +3,7 @@
     import Parser
     import Either
     import Optic
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private enum UpstreamFailure: Swift.Error, Equatable {
@@ -356,7 +357,7 @@
         }
 
         extension `Optic Parser Tests`.`Optic Parser` {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `an unmatched target reaches a function that never returns`() async {
                 await #expect(processExitsWith: .failure) {
                     var input: Void = ()

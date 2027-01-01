@@ -1,6 +1,7 @@
 #if CollectionLeaves && Choice && Map
     import Collection
     import Parser
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -123,7 +124,7 @@
                 #expect(Rewind(to: input[3...]).consumed().parse(&input).consumed == [2, 3])
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a parser that moves its input back before the start stops`() async {
                 await #expect(processExitsWith: .failure) {
                     let whole: ArraySlice<UInt8> = [1, 2, 3]
@@ -132,7 +133,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a parser that moves its collection back before the start stops`() async {
                 await #expect(processExitsWith: .failure) {
                     let whole: CollectionParserTest.Input = [1, 2, 3]

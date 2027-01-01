@@ -3,6 +3,7 @@
     import Parser
     import Iterator
     import Either
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite struct `Predicate+Iteration Tests` {
@@ -16,7 +17,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `rejection consumes exactly one element`() throws {
+        @Test(.hang) func `rejection consumes exactly one element`() throws {
             var input = Input(elements: [1, 2, 3])
             let parser = Predicate<Int> { $0.isMultiple(of: 2) }.parser(for: Input.self)
             do throws(Either<Parser.Condition.Error, Fault>) {
@@ -32,7 +33,7 @@
             #expect(input.elements == [3])
         }
 
-        @Test(.timeLimit(.minutes(1))) func `source failure and exhaustion remain distinct`() {
+        @Test(.hang) func `source failure and exhaustion remain distinct`() {
             let parser = Predicate<Int> { _ in true }.parser(for: Input.self)
             var empty = Input(elements: [])
             do throws(Either<Parser.Condition.Error, Fault>) {
