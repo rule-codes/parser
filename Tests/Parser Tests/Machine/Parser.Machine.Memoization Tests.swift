@@ -12,7 +12,6 @@
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 
     extension `Parser.Machine.Memoization Tests`.Unit {
