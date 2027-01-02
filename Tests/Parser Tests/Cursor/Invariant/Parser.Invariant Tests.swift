@@ -29,7 +29,7 @@
     extension `Parser.Invariant Tests`.`Parser.Invariant`.`Input Position` {
         @Test
         func `Always does not advance input`() throws {
-            let parser = Always<Int>.Parser<ArraySlice<UInt8>>(99)
+            let parser = Always<Int>.Parser<ArraySlice<UInt8>>(Always(99))
             var input = ArraySlice<UInt8>([0x01, 0x02, 0x03])
             let checkpoint = input.checkpoint
 
@@ -197,7 +197,7 @@
                 CursorParserTest.Take(Int(count))
             }
 
-            let lhs = Always<UInt8>.Parser<ArraySlice<UInt8>>(value).flatMap(f)
+            let lhs = Always<UInt8>.Parser<ArraySlice<UInt8>>(Always(value)).flatMap(f)
             let rhs = f(value)
 
             var input1 = ArraySlice<UInt8>([0x01, 0x02, 0x03, 0x04, 0x05, 0x06])
@@ -213,7 +213,7 @@
         @Test
         func `flatMap right identity`() throws(any Swift::Error) {
             let base = Parser::Parser.First.Element<ArraySlice<UInt8>>()
-            let lifted = base.flatMap { Always<UInt8>.Parser<ArraySlice<UInt8>>($0) }
+            let lifted = base.flatMap { Always<UInt8>.Parser<ArraySlice<UInt8>>(Always($0)) }
 
             var input1 = ArraySlice<UInt8>([0x42, 0x43])
             var input2 = ArraySlice<UInt8>([0x42, 0x43])
@@ -230,7 +230,7 @@
         @Test
         func `flatMap tags upstream error as left`() throws {
             let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
-                .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(0) }
+                .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(Always(0)) }
             var input = ArraySlice<UInt8>([])
 
             #expect {
@@ -249,7 +249,7 @@
 
         @Test
         func `flatMap tags downstream error as right`() throws {
-            let parser = Always<UInt8>.Parser<ArraySlice<UInt8>>(10)
+            let parser = Always<UInt8>.Parser<ArraySlice<UInt8>>(Always(10))
                 .flatMap { count -> CursorParserTest.Take in
                     CursorParserTest.Take(Int(count))
                 }

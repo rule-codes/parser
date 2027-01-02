@@ -35,7 +35,7 @@
         @Test
         func `upstream failure prevents downstream execution`() {
             let parser = Parser::Parser.First.Element<ArraySlice<UInt8>>()
-                .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(0) }
+                .flatMap { _ in Always<Int>.Parser<ArraySlice<UInt8>>(Always(0)) }
             var input = ArraySlice<UInt8>([])
 
             #expect(throws: (any Swift::Error).self) {
@@ -45,7 +45,7 @@
 
         @Test
         func `downstream failure propagates as right error`() {
-            let parser = Always<UInt8>.Parser<ArraySlice<UInt8>>(5)
+            let parser = Always<UInt8>.Parser<ArraySlice<UInt8>>(Always(5))
                 .flatMap { count -> CursorParserTest.Take in
                     CursorParserTest.Take(Int(count))
                 }

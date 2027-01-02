@@ -75,7 +75,7 @@
             let parser = Parser::Parser.Many<ArraySlice<UInt8>, Always<Int>.Parser<ArraySlice<UInt8>>>(
                 rejected: { $0 },
                 element: {
-                    Always<Int>.Parser<ArraySlice<UInt8>>(42)
+                    Always<Int>.Parser<ArraySlice<UInt8>>(Always(42))
                 }
             )
             var input = ArraySlice<UInt8>([0x41])

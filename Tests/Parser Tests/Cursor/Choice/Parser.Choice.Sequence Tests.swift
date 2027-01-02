@@ -27,8 +27,8 @@
         @Test
         func `builder-composed alternation parses through the first matching branch`() throws(any Swift::Error) {
             let alternation = Parser::Parser.Choice.Two(
-                Always<Void>.Parser<ArraySlice<UInt8>>(()).map { _ in Choice.a },
-                Always<Void>.Parser<ArraySlice<UInt8>>(()).map { _ in Choice.b },
+                Always<Void>.Parser<ArraySlice<UInt8>>(Always()).map { _ in Choice.a },
+                Always<Void>.Parser<ArraySlice<UInt8>>(Always()).map { _ in Choice.b },
                 rejectFirst: { $0 },
                 rejectSecond: { $0 }
             )

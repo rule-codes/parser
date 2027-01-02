@@ -49,7 +49,7 @@ extension Parser.Builder where Input: ~Copyable & ~Escapable {
 
         @inlinable
         public static func buildBlock() -> Always::Always<Void>.Parser<Input> {
-            Always::Always(()).parser()
+            Always::Always().parser()
         }
     }
 

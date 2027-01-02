@@ -16,7 +16,7 @@
     extension `Always.Parser Tests`.`Always.Parser`.Unit {
         @Test
         func `returns provided value without consuming input`() {
-            let parser = Always<Int>.Parser<[UInt8]>(42)
+            let parser = Always<Int>.Parser<[UInt8]>(Always(42))
             var input: [UInt8] = [0x01, 0x02, 0x03]
 
             let result = parser.parse(&input)
@@ -27,7 +27,7 @@
 
         @Test
         func `produces Void output`() {
-            let parser = Always<Void>.Parser<[UInt8]>(())
+            let parser = Always<Void>.Parser<[UInt8]>(Always())
             var input: [UInt8] = [0xFF]
 
             parser.parse(&input)
@@ -47,7 +47,7 @@
     extension `Always.Parser Tests`.`Always.Parser`.`Edge Case` {
         @Test
         func `succeeds on empty input`() {
-            let parser = Always<String>.Parser<[UInt8]>("hello")
+            let parser = Always<String>.Parser<[UInt8]>(Always("hello"))
             var input: [UInt8] = []
 
             let result = parser.parse(&input)

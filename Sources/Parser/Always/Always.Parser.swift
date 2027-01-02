@@ -12,11 +12,6 @@
             public init(_ base: Always::Always<Value>) {
                 self.base = base
             }
-
-            @inlinable
-            public init(_ value: Value) {
-                self.base = Always::Always(value)
-            }
         }
 
         @inlinable
@@ -34,7 +29,7 @@
     extension Always::Always.Parser {
         @inlinable
         public borrowing func parse(_ input: inout Input) -> Output {
-            base.value
+            base(input)
         }
     }
 
