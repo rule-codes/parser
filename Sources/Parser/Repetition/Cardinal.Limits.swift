@@ -2,7 +2,7 @@
     public import Cardinal
     public import Repetition
 
-    extension Cardinal.Range {
+    extension Cardinal.Limits {
         public func parser<
             Input: Swift::Collection
         >(
@@ -29,7 +29,7 @@
     public import Repetition
     public import Collection
 
-    extension Cardinal.Range {
+    extension Cardinal.Limits {
         public func parser<Input: Collection.Slice.`Protocol`>(forCollection input: Input.Type) -> Parser::Parser.Witness<Input, Input, Repetition<Self, Void>.Error>
         where Input.Element: ~Copyable {
             Parser::Parser.Witness { input throws(Repetition<Self, Void>.Error) in
@@ -48,7 +48,7 @@
     public import Iterator
     public import Either
 
-    extension Cardinal.Range {
+    extension Cardinal.Limits {
         public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
         ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Repetition<Self, Void>.Error, I.Failure>>
@@ -68,7 +68,7 @@
     public import Either
     public import Checkpoint
 
-    extension Cardinal.Range {
+    extension Cardinal.Limits {
         public func parser<P: Parsing & ~Copyable, Rejection: Swift::Error, Fatal: Swift::Error>(
             _ build: () -> P
         ) -> Repetition<Self, P>.Parser<Rejection, Fatal>

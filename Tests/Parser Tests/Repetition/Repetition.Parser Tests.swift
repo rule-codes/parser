@@ -1,4 +1,5 @@
 #if Repetition
+    import Cardinal_Test_Support
     import Parser
     import Testing
 
@@ -187,21 +188,28 @@
         }
     }
 
-    private struct Even: Cardinal.Range {
+    private struct Even: Cardinal.Limits {
         var bounds: Cardinal.Bounds { .bounded(minimum: 0, maximum: 3) }
 
         func contains(_ count: Cardinal) -> Bool { [0, 2].contains(count) }
     }
 
     extension `Repetition.Parser Tests`.`Repetition Parser Tests` {
-        @Test func `a count the range leaves out is refused at the maximum`() throws {
+        @Test func `the range of a parser keeps the law of its bounds`() throws {
+            let range = Cardinal(2)...Cardinal(3)
+            var input: Substring = "1234"
+            #expect(try range.parser { Step() }.parse(&input) == ["1", "2", "3"])
+            for count: Cardinal in [0, 1, 2, 3, 4, 6, .max] { #expect(Cardinal.Laws.bounds(range, decide: count)) }
+        }
+
+        @Test func `a range cannot leave out a count between its bounds`() throws {
             let parser = Even().parser { Step() }
             var two: Substring = "12x"
             #expect(try parser.parse(&two) == ["1", "2"])
             var three: Substring = "1234"
-            #expect(throws: Either<Repetition<Even, Step>.Error, Fatal>.left(.insufficient(actual: 3))) {
-                _ = try parser.parse(&three)
-            }
+            #expect(!Even().contains(3))
+            #expect(try parser.parse(&three) == ["1", "2", "3"])
+            #expect(three == "4")
         }
     }
 #endif

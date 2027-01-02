@@ -7,7 +7,7 @@
     import Testing
 
     @Suite
-    struct `Cardinal.Range.Parser Tests` {
+    struct `Cardinal.Limits.Parser Tests` {
         @Test
         func `a builder selects and consumes a prefix`() throws {
             var input: Substring = "abc--def"

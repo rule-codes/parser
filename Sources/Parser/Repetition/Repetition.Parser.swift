@@ -6,7 +6,7 @@
 
     extension Repetition
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Parsing & ~Copyable,
         Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
@@ -23,7 +23,7 @@
 
     extension Repetition.Parser
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Parsing & ~Copyable,
         Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
@@ -38,7 +38,7 @@
 
     extension Repetition.Parser
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Parsing & ~Copyable,
         Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
@@ -75,7 +75,7 @@
 
     extension Repetition.Parser: Copyable
     where
-        Bounds: Cardinal.Range,
+        Bounds: Cardinal.Limits,
         Operation: Parsing<Operation.Input, Operation.Output, Operation.Failure> & Copyable,
         Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,

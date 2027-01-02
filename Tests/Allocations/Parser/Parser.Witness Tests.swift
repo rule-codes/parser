@@ -81,9 +81,9 @@
 
         // CEILING: The parser keeps the range in the context of its closure.
         @Test
-        func `Cardinal.Range.parser(forCollection:) keeps its range`() {
+        func `Cardinal.Limits.parser(forCollection:) keeps its range`() {
             let range = Cardinal.one...
-            Self.record("Cardinal.Range.parser(forCollection:)", expected: 1) {
+            Self.record("Cardinal.Limits.parser(forCollection:)", expected: 1) {
                 Benchmark.consume(range.parser(forCollection: Collection.Slice.Bounded<UInt8>.self))
             }
         }
