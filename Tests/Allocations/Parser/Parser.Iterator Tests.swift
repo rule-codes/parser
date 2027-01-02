@@ -87,9 +87,9 @@
 
         // CEILING: The parser keeps the range in the context of its closure.
         @Test
-        func `Cardinal.Range.parser(for: Iterator.Buffered.Type)`() {
+        func `Cardinal.Limits.parser(for: Iterator.Buffered.Type)`() {
             let range = Cardinal.one...
-            Self.record("Cardinal.Range.parser(for: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type)", expected: 1) {
+            Self.record("Cardinal.Limits.parser(for: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type)", expected: 1) {
                 Benchmark.consume(range.parser(for: Iterating.Buffer.self))
             }
         }

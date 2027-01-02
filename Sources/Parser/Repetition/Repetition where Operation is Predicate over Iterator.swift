@@ -5,7 +5,7 @@
     public import Iterator
     public import Either
 
-    extension Repetition where Bounds: Cardinal.Range {
+    extension Repetition where Bounds: Cardinal.Limits {
         public func parser<I: Iterator::Iterator.`Protocol` & ~Copyable & ~Escapable>(
             for input: Iterator::Iterator.Buffered<I, I.Element, I.Failure>.Type
         ) -> Parser::Parser.Witness<Iterator::Iterator.Buffered<I, I.Element, I.Failure>, [I.Element], Either<Repetition<Bounds, Void>.Error, I.Failure>>

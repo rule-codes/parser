@@ -212,6 +212,7 @@ let package = Package(
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal Test Support", package: "cardinal", condition: .when(traits: ["Repetition"])),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Machine", package: "machine", condition: .when(traits: ["Machine"])),
                 .product(name: "Append", package: "append"),

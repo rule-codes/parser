@@ -4,7 +4,7 @@
     public import Predicate
     public import Collection
 
-    extension Repetition where Bounds: Cardinal.Range {
+    extension Repetition where Bounds: Cardinal.Limits {
         public func parser<Input: Collection.Slice.`Protocol`>(forCollection input: Input.Type) -> Parser::Parser.Witness<Input, Input, Repetition<Bounds, Void>.Error>
         where Input.Element: ~Copyable, Operation == Predicate<Input.Element> {
             Parser::Parser.Witness { input throws(Repetition<Bounds, Void>.Error) in

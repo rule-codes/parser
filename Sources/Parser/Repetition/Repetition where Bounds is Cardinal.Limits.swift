@@ -4,7 +4,7 @@
     public import Predicate
     import Collection
 
-    extension Repetition where Bounds: Cardinal.Range {
+    extension Repetition where Bounds: Cardinal.Limits {
         public func parser<Input: Swift::Collection>(
             for input: Input.Type
         ) -> Parser::Parser.Witness<Input, Input, Repetition<Bounds, Void>.Error>

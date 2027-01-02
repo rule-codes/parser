@@ -12,7 +12,7 @@
         func `Parser.Many.init(minimum:maximum:element:rejected:)`() {
             Self.record("Parser.Many.init(minimum:maximum:element:rejected:)", expected: 0) {
                 Benchmark.consume(
-                    Parser.Many(minimum: .zero, maximum: Cardinal(UInt(4)), element: Repeating.Byte(), rejected: { _ in true })
+                    Parser.Many(minimum: .zero, maximum: Cardinal(4), element: Repeating.Byte(), rejected: { _ in true })
                 )
             }
         }
@@ -85,7 +85,7 @@
                 Benchmark.consume(
                     Parser.Many<ArraySlice<UInt8>, Repeating.Byte>.Separated(
                         minimum: .zero,
-                        maximum: Cardinal(UInt(4)),
+                        maximum: Cardinal(4),
                         element: Repeating.Byte(),
                         separator: Repeating.Byte(),
                         rejected: { _ in true },
@@ -202,17 +202,17 @@
         }
 
         @Test
-        func `Cardinal.Range.parser(for: Input.Type)`() {
+        func `Cardinal.Limits.parser(for: Input.Type)`() {
             let range = Cardinal.one...
-            Self.record("Cardinal.Range.parser(for: Input.Type)", expected: 1) {
+            Self.record("Cardinal.Limits.parser(for: Input.Type)", expected: 1) {
                 Benchmark.consume(range.parser(for: ArraySlice<UInt8>.self))
             }
         }
 
         @Test
-        func `Cardinal.Range.parser(_:)`() {
+        func `Cardinal.Limits.parser(_:)`() {
             let range = Cardinal.one...
-            Self.record("Cardinal.Range.parser(_:)", expected: 0) {
+            Self.record("Cardinal.Limits.parser(_:)", expected: 0) {
                 let parser: Repetition<PartialRangeFrom<Cardinal>, Repeating.Step>.Parser<Repeating.Stop, Never> =
                     range.parser { Repeating.Step() }
                 Benchmark.consume(parser)
@@ -220,9 +220,9 @@
         }
 
         @Test
-        func `Cardinal.Range.parser(for:_:)`() {
+        func `Cardinal.Limits.parser(for:_:)`() {
             let range = Cardinal.one...
-            Self.record("Cardinal.Range.parser(for:_:)", expected: 0) {
+            Self.record("Cardinal.Limits.parser(for:_:)", expected: 0) {
                 let parser: Repetition<PartialRangeFrom<Cardinal>, Repeating.Step>.Parser<Repeating.Stop, Never> =
                     range.parser(for: ArraySlice<UInt8>.self) { Repeating.Step() }
                 Benchmark.consume(parser)
