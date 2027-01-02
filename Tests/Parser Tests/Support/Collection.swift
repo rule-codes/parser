@@ -38,11 +38,11 @@
         package typealias Element = UInt8
 
         package var startIndex: Index::Index<UInt8> {
-            Index::Index<UInt8>(_unchecked: Ordinal::Ordinal(UInt(_start)))
+            Index::Index<UInt8>(UInt(_start))
         }
 
         package var endIndex: Index::Index<UInt8> {
-            Index::Index<UInt8>(_unchecked: Ordinal::Ordinal(UInt(_end)))
+            Index::Index<UInt8>(UInt(_end))
         }
 
         package subscript(_ position: Index::Index<UInt8>) -> UInt8 {

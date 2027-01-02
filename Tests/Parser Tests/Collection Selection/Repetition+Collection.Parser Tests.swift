@@ -11,7 +11,7 @@
     @Suite struct `Search.Selection+Collection Tests` {
         @Test func `bounded selection consumes exactly its output`() throws {
             var input = Fixture.Input(utf8: "abcd")
-            let output = try (Cardinal(UInt(2))...Cardinal(UInt(2))).parser(forCollection: Fixture.Input.self).parse(&input)
+            let output = try (Cardinal(2)...Cardinal(2)).parser(forCollection: Fixture.Input.self).parse(&input)
             #expect(output == Fixture.Input(utf8: "ab"))
             #expect(input == Fixture.Input(utf8: "cd"))
         }
@@ -52,7 +52,7 @@
     extension `Search.Selection+Collection Tests` {
         @Test func `selection borrows a noncopyable collection`() throws {
             let source = Owned(wrapped: Fixture.Input(utf8: "aa--"))
-            let countEnd = try (Cardinal(UInt(2))...Cardinal(UInt(2))).end(inCollection: source)
+            let countEnd = try (Cardinal(2)...Cardinal(2)).end(inCollection: source)
             let predicateEnd = try Repetition((Cardinal.zero...), operation: Predicate<UInt8> { $0 == 97 }).end(inCollection: source)
             let delimiterEnd = try Search(Array("--".utf8)).selecting(.start).end(inCollection: source)
             #expect(countEnd == predicateEnd)
@@ -70,12 +70,12 @@
             #expect(output == Fixture.Input(Array([1, 2, 3].prefix(count))))
             #expect(input == Fixture.Input(Array([1, 2, 3].dropFirst(count))))
             var empty = Fixture.Input([])
-            #expect(try (Cardinal.zero...Cardinal(UInt(0))).parser(forCollection: Fixture.Input.self).parse(&empty) == Fixture.Input([]))
+            #expect(try (Cardinal.zero...Cardinal.zero).parser(forCollection: Fixture.Input.self).parse(&empty) == Fixture.Input([]))
         }
         @Test func `insufficient count does not consume input`() {
             var input = Fixture.Input([1, 2])
             do throws(Repetition<ClosedRange<Cardinal>, Void>.Error) {
-                _ = try (Cardinal(UInt(3))...Cardinal(UInt(3))).parser(forCollection: Fixture.Input.self).parse(&input)
+                _ = try (Cardinal(3)...Cardinal(3)).parser(forCollection: Fixture.Input.self).parse(&input)
                 Issue.record("Expected insufficient input")
             } catch { #expect(error == .insufficient(actual: 2)) }
             #expect(input == Fixture.Input([1, 2]))

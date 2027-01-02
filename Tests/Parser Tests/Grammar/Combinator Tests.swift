@@ -149,7 +149,7 @@
         func `repetition stops at a rejected element and keeps the bounds it was given`() throws {
             let rejected: (Missing) -> Bool = { _ in true }
             let parsers = [
-                Parser.Many(minimum: Cardinal(UInt(1)), maximum: Cardinal(UInt(2)), element: digit(), rejected: rejected),
+                Parser.Many(minimum: Cardinal.one, maximum: Cardinal(2), element: digit(), rejected: rejected),
                 Parser.Many(1..., digit(), rejected: rejected),
             ]
             for (parser, expected) in zip(parsers, [[1, 2], [1, 2, 3]]) {
@@ -165,8 +165,8 @@
             let separator: (Absent) -> Bool = { _ in true }
             let parsers: [Separated] = [
                 Separated(
-                    minimum: Cardinal(UInt(1)),
-                    maximum: Cardinal(UInt(9)),
+                    minimum: Cardinal.one,
+                    maximum: Cardinal(9),
                     element: digit(),
                     separator: comma(),
                     rejected: element,

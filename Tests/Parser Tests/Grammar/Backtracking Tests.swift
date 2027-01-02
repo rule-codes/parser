@@ -60,7 +60,7 @@ struct `Backtracking Tests` {
 
     @Test
     func `the largest precedence is a precedence`() throws {
-        let result = try parse("1+2", operators: [binary("+", Cardinal(UInt.max), .left)])
+        let result = try parse("1+2", operators: [binary("+", Cardinal.max, .left)])
         #expect(result == ("(1+2)", ""))
     }
 

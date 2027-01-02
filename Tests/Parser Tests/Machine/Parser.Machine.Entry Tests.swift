@@ -34,7 +34,7 @@
 
         @Test
         func `an incremental parser with a reserved capacity parses as one without`() throws {
-            var incremental = Parser.Machine.Incremental(parser: Sample.Byte().prepared(), capacity: Cardinal(UInt(8)))
+            var incremental = Parser.Machine.Incremental(parser: Sample.Byte().prepared(), capacity: Cardinal(8))
             var input = makeInput([7])
 
             #expect(try incremental(&input) == 7)
@@ -43,7 +43,7 @@
 
         @Test
         func `a depth limit beyond the largest integer limits nothing`() throws {
-            let machine = Sample.Byte().prepared().limited(depth: Cardinal(UInt.max)) { _ in .endOfInput }
+            let machine = Sample.Byte().prepared().limited(depth: Cardinal.max) { _ in .endOfInput }
             var input = makeInput([5])
 
             #expect(try machine.parse(&input) == 5)

@@ -185,7 +185,7 @@
             expect(nested.limited(depth: 4) { _ in .deep }, [1, 1, 1, 1], gives: 4, rest: [])
             expect(nested.limited(depth: 3) { _ in .deep }, [1, 1, 1, 1], gives: 3, rest: [1])
             expect(nested.limited(depth: 0) { _ in .deep }, [1, 1], gives: 0, rest: [1, 1])
-            expect(nested.limited(depth: Cardinal(UInt.max)) { _ in .deep }, [1, 1], gives: 2, rest: [])
+            expect(nested.limited(depth: Cardinal.max) { _ in .deep }, [1, 1], gives: 2, rest: [])
         }
 
         @Test
@@ -315,7 +315,7 @@
         @Test
         func `a memo of any capacity is made`() {
             let parser: Prepared<UInt8> = Parser.Machine.build { builder in byte(1, in: &builder) }
-            for capacity in [Cardinal.zero, Cardinal(UInt(Int.max)), Cardinal(UInt.max)] {
+            for capacity in [Cardinal.zero, Cardinal(UInt(Int.max)), Cardinal.max] {
                 var memoized = Parser.Machine.Incremental(parser: parser, capacity: capacity)
                 #expect(memoized.isEmpty)
                 var input = Sample.Input([1])

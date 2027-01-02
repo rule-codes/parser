@@ -26,7 +26,7 @@
                 #expect(try before.parse(&input) == Array("abc"))
                 let through = Search("--").selecting(.end).parser(for: type(of: input))
                 #expect(try through.parse(&input) == Array("--"))
-                let count = (Cardinal.zero...Cardinal(UInt(2))).parser(for: type(of: input))
+                let count = (Cardinal.zero...Cardinal(2)).parser(for: type(of: input))
                 #expect(try count.parse(&input) == Array("de"))
                 #expect(input.next() == "f")
             }
