@@ -1,4 +1,5 @@
 import Parser
+import Parser_Test_Support
 import Standard_Library_Extensions_Test_Support
 import Testing
 
@@ -118,3 +119,24 @@ extension ScopedBody {
         }
     }
 #endif
+
+extension `Parsing Tests` {
+
+    @Test
+    func `a parser gives the same answer for the same input`() {
+        #expect(Parser.Laws.determinism(Head(), on: [1, 2]))
+        #expect(Parser.Laws.determinism(Head(), on: []))
+    }
+}
+
+private struct Head: Parsing {
+
+    enum Failure: Swift::Error, Equatable {
+        case empty
+    }
+
+    func parse(_ input: inout [Int]) throws(Failure) -> Int {
+        guard !input.isEmpty else { throw .empty }
+        return input.removeFirst()
+    }
+}

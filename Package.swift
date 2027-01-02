@@ -12,7 +12,11 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Parser", targets: ["Parser"])
+        .library(name: "Parser", targets: ["Parser"]),
+        .library(
+            name: "Parser Test Support",
+            targets: ["Parser Test Support"]
+        ),
     ],
     traits: [
         .trait(name: "Tagged", description: "Parsing into tagged values"),
@@ -187,9 +191,17 @@ let package = Package(
                 .product(name: "Machine", package: "machine", condition: .when(traits: ["Machine"])),
             ]
         ),
+        .target(
+            name: "Parser Test Support",
+            dependencies: [
+                .target(name: "Parser")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Parser Tests",
             dependencies: [
+                .target(name: "Parser Test Support"),
                 .target(name: "Parser"),
                 .product(name: "Compiler Test Support", package: "compiler"),
                 .product(name: "Always", package: "always", condition: .when(traits: ["Always"])),
